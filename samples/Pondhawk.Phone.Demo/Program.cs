@@ -23,11 +23,14 @@ var login = await LoadLoginAsync(new Uri(builder.HostEnvironment.BaseAddress));
 // record those calls from the start, with StartsByItself.
 var options = new InProcessPhoneClientOptions
 {
-    Coordinator = new CoordinatorOptions { Recording = new RecordingPolicy
+    Coordinator = new CoordinatorOptions
     {
-        Enabled = true,
-        StartsByItself = call => login is { RecordIncoming: true } && call.Direction == CallDirection.Incoming,
-    } },
+        Recording = new RecordingPolicy
+        {
+            Enabled = true,
+            StartsByItself = call => login is { RecordIncoming: true } && call.Direction == CallDirection.Incoming,
+        }
+    },
 };
 
 if (login is null)
