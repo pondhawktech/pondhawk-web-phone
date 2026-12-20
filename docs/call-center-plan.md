@@ -23,6 +23,7 @@ never has agents; it is only where we test.
 | C-11 | Recordings go to **the app's S3 bucket**. The app decides who may listen and how long they are kept. |
 | C-12 | What is attached is **the app's own record**, such as a ticket or customer. No notes, outcome codes, time marks or transcripts. |
 | C-13 | **One release.** Nothing is published until this is done. |
+| C-14 | **Recording needs a PBX in AWS.** On any other PBX, recording is not supported; the rest of the phone works. |
 
 ## How it fits
 
@@ -33,9 +34,12 @@ the user interface and the app see the same thing. Like do not disturb today, it
 
 1. The PBX sends its id for an incoming call in a SIP header. For an outgoing call, the phone makes the id and sends it.
 2. The phone shows the id on the call, and the app saves it with its record. The phone keeps no link itself (D-4).
-3. The phone starts, pauses and stops recording with a SIP INFO message. It needs no server of its own.
+3. The phone starts, pauses and stops recording with a SIP INFO message. It needs no server of its own. The app's
+   settings say whether its PBX can record; if not, the phone shows no recording buttons.
 4. When the call ends, a script on the PBX uploads the recording and a small JSON file to
-   `recordings/{yyyy}/{MM}/{dd}/{id}`. The PBX knows nothing about tickets.
+   `recordings/{yyyy}/{MM}/{dd}/{id}`. The PBX knows nothing about tickets. It uses its
+   EC2 instance role, so no keys are stored; the role may only add files under `recordings/`. A bucket in another AWS
+   account also needs a bucket policy that allows that role.
 5. The app finds the recording by its id. Until it is there, the app shows that it is being prepared.
 
 ## Checked on the PBX, read-only, 2026-12-20
@@ -63,4 +67,3 @@ Steps 2 and 3 do not depend on each other.
 
 - **Pausing for card numbers**: after a transfer, the first agent's phone can no longer pause the recording.
 - Until C-5 is done, a queue goes on offering calls to an agent in wrap-up, and the phone refuses each one.
-- How a customer's PBX gets permission to write to the bucket when it does not run in AWS.
