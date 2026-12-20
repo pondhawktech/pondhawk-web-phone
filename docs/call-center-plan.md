@@ -76,8 +76,11 @@ The messages between the phone and the PBX are described in `infra/recording/REA
   file comes last, so when it is there, both are.
 
 Checked on the PBX 2026-12-20, with `110` calling itself: each request was confirmed in under 0.2 s, and the file in S3 did not
-have the pause. A transfer between agents was checked by the PBX's own tests, not yet with this phone, because it needs a second
-web phone.
+have the pause. With a second web phone, `111`: a queue call is recorded
+by itself, the recording goes on after an attended and a blind transfer, the second agent can pause and resume it, and both
+agents' apps keep the same id (`node check.mjs agents`).
+
+Not tested with this phone: recording a call with an outside number, and wrap-up after one.
 
 ## Found in step 1, 2026-12-20
 

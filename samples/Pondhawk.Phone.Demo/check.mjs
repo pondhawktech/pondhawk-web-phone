@@ -211,7 +211,7 @@ const suites = {
 };
 
 async function check(name) {
-  const page = await open(name, !onPbx.includes(name));
+  const page = await open(name, !onPbx.includes(name), { recordIncoming: name === 'agents' });
   try { await suites[name](page); if (page.errors.length) throw new Error(`errors in the page:\n${page.errors.join('\n')}`); return true; }
   catch (e) { console.log(`FAIL  ${name}: ${e.message}`); await page.picture('failed'); return false; }
   finally { await page.close(); }
