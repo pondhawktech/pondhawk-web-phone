@@ -1,15 +1,51 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
 
-  <!-- The folders are layers. DependencyRuleTests says which may use which. -->
+  <!-- The folders are layers. DependencyRuleTests says which may use which. The Razor SDK is here only to serve the JavaScript. -->
   <PropertyGroup>
-    <Description>A two-line business phone for .NET apps: the API, the call rules, a client that runs inside the app, and a simulator. Add Pondhawk.Phone.WebRtc for real calls and Pondhawk.Phone.Blazor for the user interface.</Description>
+    <Description>A two-line business phone for Blazor apps: calls over WebRTC to a PBX, the call rules, the API and a simulator. Add Pondhawk.Phone.Blazor for the user interface. Apps that use it need no JavaScript tools.</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
 
   <!-- Pondhawk.Logging brings [Sensitive], which keeps credentials out of logs. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Microsoft.JSInterop" />
     <PackageReference Include="Pondhawk.Logging" />
   </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pondhawk.Phone.Tests" />
+  </ItemGroup>
+
+  <!-- The npm files build the bundle. They must not ship as content of the package. -->
+  <ItemGroup>
+    <Content Remove="WebRtc/js/**" />
+    <None Remove="WebRtc/js/**" />
+    <None Update="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!--
+    wwwroot/dist is built, not committed. Inputs and Outputs rerun the bundle only when its sources
+    change. Set SkipJsBundle=true where there is no Node; the result then has no JavaScript in it.
+  -->
+  <Target Name="BundleJs"
+          BeforeTargets="BeforeBuild"
+          Condition="'$(SkipJsBundle)' != 'true'"
+          Inputs="WebRtc/js/phone.js;WebRtc/js/package.json;WebRtc/js/package-lock.json"
+          Outputs="wwwroot/dist/phone.js">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="WebRtc/js" Condition="!Exists('WebRtc/js/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="WebRtc/js" />
+  </Target>
+
+  <!-- The bundle appears during this build, after items were evaluated, so it is added here. -->
+  <Target Name="IncludeBundledAssets" AfterTargets="BundleJs" BeforeTargets="ResolveStaticWebAssetsInputs">
+    <ItemGroup>
+      <Content Include="wwwroot/dist/**" Exclude="@(Content)" />
+    </ItemGroup>
+  </Target>
 
 </Project>

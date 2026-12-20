@@ -13,3 +13,4 @@ TestResults/
 *.snupkg
 .DS_Store
 node_modules/
+src/Pondhawk.Phone/wwwroot/dist/

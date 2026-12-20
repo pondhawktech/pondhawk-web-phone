@@ -13,8 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Pondhawk.Phone.Blazor/Pondhawk.Phone.Blazor.csproj" />
-    <ProjectReference Include="../../src/Pondhawk.Phone/Pondhawk.Phone.csproj" />
-    <ProjectReference Include="../../src/Pondhawk.Phone.WebRtc/Pondhawk.Phone.WebRtc.csproj" />
   </ItemGroup>
 
 </Project>

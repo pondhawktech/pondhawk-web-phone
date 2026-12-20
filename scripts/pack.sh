@@ -8,10 +8,10 @@ out=$(cd "$2" && pwd)
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 
-for name in Pondhawk.Phone Pondhawk.Phone.WebRtc Pondhawk.Phone.Blazor; do
+for name in Pondhawk.Phone Pondhawk.Phone.Blazor; do
   dotnet pack "$root/src/$name" -c Release -p:Version="$version" -o "$out" --nologo -v quiet
 done
-[ "$(ls "$out"/*.nupkg | wc -l)" = 3 ] || { echo "Expected 3 packages"; exit 1; }
+[ "$(ls "$out"/*.nupkg | wc -l)" = 2 ] || { echo "Expected 2 packages"; exit 1; }
 
 # A copy outside the repository, with its own package cache, cannot find the projects by accident.
 cp -r "$root/samples/Pondhawk.Phone.Demo" "$work/demo"
@@ -29,7 +29,7 @@ cat > "$work/NuGet.config" <<XML
 </configuration>
 XML
 (cd "$work/demo" && NUGET_PACKAGES="$work/cache" dotnet publish -c Release --nologo -v quiet)
-for file in index.html _content/Pondhawk.Phone.Blazor/phone.js _content/Pondhawk.Phone.Blazor/phone.css _content/Pondhawk.Phone.WebRtc/dist/phone.js; do
+for file in index.html _content/Pondhawk.Phone.Blazor/phone.js _content/Pondhawk.Phone.Blazor/phone.css _content/Pondhawk.Phone/dist/phone.js; do
   [ -s "$work/demo/bin/Release/net10.0/publish/wwwroot/$file" ] || { echo "Missing from the app: $file"; exit 1; }
 done
 echo "Packed $version. The demo app builds from the packages: $work/demo"

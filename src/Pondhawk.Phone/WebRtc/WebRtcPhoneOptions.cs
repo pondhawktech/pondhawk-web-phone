@@ -18,5 +18,5 @@ public sealed record WebRtcPhoneOptions
     /// Where the app serves this package's JavaScript. Change it only when the app serves static
     /// assets from somewhere else.
     /// </summary>
-    public string ModulePath { get; init; } = "./_content/Pondhawk.Phone.WebRtc/dist/phone.js";
+    public string ModulePath { get; init; } = "./_content/Pondhawk.Phone/dist/phone.js";
 }

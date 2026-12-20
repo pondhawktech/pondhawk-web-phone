@@ -13,10 +13,9 @@ Only one phone can use the extension at a time: a second one silently takes over
 ## Adding the phone to an app
 
 Add the private feed `https://nuget.pkg.github.com/pondhawktech/index.json` (it needs a GitHub token that can read
-packages), then two packages:
+packages), then one package. It brings `Pondhawk.Phone`, which makes the calls:
 
-    dotnet add package Pondhawk.Phone.Blazor   # the phone's UI
-    dotnet add package Pondhawk.Phone.WebRtc   # calls through the PBX
+    dotnet add package Pondhawk.Phone.Blazor
 
 ```csharp
 builder.Services.AddPhoneUi();

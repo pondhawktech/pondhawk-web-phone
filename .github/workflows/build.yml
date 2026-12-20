@@ -31,7 +31,7 @@ jobs:
         run: dotnet test Pondhawk.WebPhone.slnx --no-build --configuration Release --blame-hang --blame-hang-timeout 3m
 
       - name: Test the JavaScript
-        working-directory: src/Pondhawk.Phone.WebRtc/js
+        working-directory: src/Pondhawk.Phone/WebRtc/js
         run: npm test
 
       - name: Pack, and build an app from the packages

@@ -5,9 +5,8 @@ separate packages. Two lines, hold, mute, keypad, both kinds of transfer, device
 
 | Package | What it is |
 |---|---|
-| `Pondhawk.Phone` | The API, the call rules and a simulator. Comes with the other two. |
-| `Pondhawk.Phone.WebRtc` | Calls through the PBX |
-| `Pondhawk.Phone.Blazor` | The user interface |
+| `Pondhawk.Phone` | Calls over WebRTC, the call rules, the API and a simulator |
+| `Pondhawk.Phone.Blazor` | The user interface. Brings the other one. |
 
 - **Add it to an app, or try the demo:** [samples/Pondhawk.Phone.Demo](samples/Pondhawk.Phone.Demo/README.md)
 - **Decisions, rules, and what we learned about browsers and the PBX:** [docs/design.md](docs/design.md)
@@ -17,7 +16,7 @@ separate packages. Two lines, hold, mute, keypad, both kinds of transfer, device
 Needs the .NET 10 SDK and Node (to bundle the JavaScript).
 
     dotnet test Pondhawk.WebPhone.slnx
-    cd src/Pondhawk.Phone.WebRtc/js && npm test
+    cd src/Pondhawk.Phone/WebRtc/js && npm test
 
 `samples/Pondhawk.Phone.PbxCheck` and the demo's `check.mjs` use the phone in headless Chrome. They call the PBX, so
 they need the VPN and the extension's password, and they do not run on GitHub.

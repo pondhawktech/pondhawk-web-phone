@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="../../src/Pondhawk.Phone/Pondhawk.Phone.csproj" />
-    <ProjectReference Include="../../src/Pondhawk.Phone.WebRtc/Pondhawk.Phone.WebRtc.csproj" />
-    <ProjectReference Include="../Pondhawk.Phone.ProviderContractTests/Pondhawk.Phone.ProviderContractTests.csproj" />
-  </ItemGroup>
-
-</Project>

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "build": "esbuild phone.js --bundle --format=esm --minify --legal-comments=linked --outfile=../wwwroot/dist/phone.js"
+    "build": "esbuild phone.js --bundle --format=esm --minify --legal-comments=linked --outfile=../../wwwroot/dist/phone.js"
   },
   "dependencies": { "jssip": "3.15.1" },
   "devDependencies": { "esbuild": "^0.25.0" }
