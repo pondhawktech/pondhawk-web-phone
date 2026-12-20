@@ -20,7 +20,7 @@ jobs:
           global-json-file: global.json
 
       - name: Test
-        run: dotnet test Pondhawk.WebPhone.slnx --configuration Release
+        run: dotnet test --solution Pondhawk.WebPhone.slnx --configuration Release
 
       - name: Pack, and build an app from the packages
         run: scripts/pack.sh "${GITHUB_REF_NAME#v}" artifacts/packages

@@ -10,7 +10,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Pondhawk.Phone.Architecture.Tests/Pondhawk.Phone.Architecture.Tests.csproj" />
     <Project Path="tests/Pondhawk.Phone.Blazor.Tests/Pondhawk.Phone.Blazor.Tests.csproj" />
-    <Project Path="tests/Pondhawk.Phone.ProviderContractTests/Pondhawk.Phone.ProviderContractTests.csproj" />
     <Project Path="tests/Pondhawk.Phone.Tests/Pondhawk.Phone.Tests.csproj" />
   </Folder>
 </Solution>

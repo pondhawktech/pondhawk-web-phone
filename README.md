@@ -15,7 +15,7 @@ separate packages. Two lines, hold, mute, keypad, both kinds of transfer, device
 
 Needs the .NET 10 SDK and Node (to bundle the JavaScript).
 
-    dotnet test Pondhawk.WebPhone.slnx
+    dotnet test --solution Pondhawk.WebPhone.slnx
     cd src/Pondhawk.Phone/WebRtc/js && npm test
 
 `samples/Pondhawk.Phone.PbxCheck` and the demo's `check.mjs` use the phone in headless Chrome. They call the PBX, so
