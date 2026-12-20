@@ -7,6 +7,7 @@ import * as JsSIP from 'jssip';
 // The browser reaches the PBX directly, so there is no STUN or TURN.
 const pcConfig = { iceServers: [] };
 const DEFAULT = 'default';
+const CALL_ID = 'X-Pondhawk-Call-Id'; // shared by the phone, the PBX and the recording
 
 const refuse = (reason, message) => ({ reason, message });
 const unknownCall = id => refuse('NotFound', `No call ${id}.`);
@@ -16,6 +17,15 @@ export function isReachable(sdp) {
   if (/^c=IN IP4 0\.0\.0\.0\s*$/m.test(sdp)) return false;
   const addresses = [...sdp.matchAll(/^a=candidate:\S+ 1 udp \S+ (\S+) /gim)].map(m => m[1]);
   return addresses.some(address => !address.endsWith('.local'));
+}
+
+/** What a message from the PBX says about recording, or null when it is about something else. */
+export function parseRecording(body) {
+  try {
+    const { type, state, id, reason } = JSON.parse(body);
+    if (type !== 'recording' || typeof state !== 'string') return null;
+    return { recording: state, recordingId: typeof id === 'string' ? id : null, cause: typeof reason === 'string' ? reason : null };
+  } catch { return null; }
 }
 
 function microphoneProblem(error) {
@@ -207,7 +217,15 @@ export function createPhone(dotnet) {
         type: 'incoming', callId: call.id,
         number: session.remote_identity?.uri?.user ?? request?.from?.uri?.user ?? '',
         name: session.remote_identity?.display_name || null,
+        recordingId: request?.getHeader?.(CALL_ID) ?? null,
       });
+    });
+    // The PBX says here whether it records. It names the call by its Call-ID, which starts JsSIP's id of the session.
+    on('newMessage', ({ originator, request }) => {
+      if (originator !== 'remote') return;
+      const call = [...calls.values()].find(c => c.session?.id?.startsWith(request.call_id));
+      const said = call && parseRecording(request.body);
+      if (said) emit({ type: 'recording', callId: call.id, ...said });
     });
     ua.start();
   }
@@ -351,7 +369,9 @@ export function createPhone(dotnet) {
       const problem = checked(destination);
       if (problem) return problem;
       const call = track(id);
-      withMicrophone(call, () => attach(call, ua.call(destination, { mediaStream: call.microphone, pcConfig })));
+      withMicrophone(call, () => attach(call, ua.call(destination, {
+        mediaStream: call.microphone, pcConfig, extraHeaders: [`${CALL_ID}: ${id}`],
+      })));
       return null;
     },
     answer(id) {
@@ -397,6 +417,10 @@ export function createPhone(dotnet) {
         sender.insertDTMF(sender.toneBuffer + tone, milliseconds, 70);
         return null;
       });
+    },
+    // The PBX answers this with 200 even when it does nothing. What it did comes as a message.
+    record(id, on) {
+      return established(id, call => { call.session.sendInfo('text/plain', undefined, { extraHeaders: [`Record: ${on ? 'on' : 'off'}`] }); });
     },
     blindTransfer(id, destination) {
       return established(id, call => checked(destination) ?? refer(call, destination));

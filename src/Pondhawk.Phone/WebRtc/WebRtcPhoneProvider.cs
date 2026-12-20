@@ -274,6 +274,13 @@ public sealed partial class WebRtcPhoneProvider : IPhoneProvider, IAudioDevicePr
             callId, "dtmf", cancellationToken, tone, (int)(request.Duration ?? DtmfTone.DefaultDuration).TotalMilliseconds);
     }
 
+    /// <inheritdoc />
+    public Task<ProviderOperationResult> SetRecordingAsync(
+        ProviderCallId callId,
+        bool enabled,
+        CancellationToken cancellationToken) =>
+        OnCallAsync(callId, "record", cancellationToken, enabled);
+
     // ---------------------------------------------------------------------
     // Devices
     // ---------------------------------------------------------------------

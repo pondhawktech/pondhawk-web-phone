@@ -57,6 +57,10 @@ public sealed partial class PhoneCoordinator
                 HandleSetDoNotDisturb(doNotDisturb, message);
                 break;
 
+            case SetRecordingCommand setRecording:
+                HandleSetRecording(setRecording, message);
+                break;
+
             case EndWrapUpCommand endWrapUp:
                 SetWrapUp(null, endWrapUp.Id);
                 Accept(message);

@@ -35,3 +35,5 @@ After the app is built, connect and register (see `StartPhoneAsync` in `Program.
 - To change any of it, set the `--phone-*` variables at the top of `phone.css`.
 - The phone floats above Telerik's windows, so a call can be answered while one is open (`--phone-z-index`).
 - `<SoftPhone Floating="false" />` puts the phone in the page instead of the corner.
+- Wrap-up is on, at 60 seconds. Recording is off. To change them, give `InProcessPhoneClient` its options, as `Program.cs`
+  does. See [docs/call-center-plan.md](../../docs/call-center-plan.md).

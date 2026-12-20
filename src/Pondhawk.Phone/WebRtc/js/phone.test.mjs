@@ -1,7 +1,7 @@
 // Copyright (c) Pond Hawk Technologies Inc. All rights reserved.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isReachable } from './phone.js';
+import { isReachable, parseRecording } from './phone.js';
 
 const sdp = (connection, ...candidates) => ['v=0', 'm=audio 5000 UDP/TLS/RTP/SAVPF 0', `c=IN IP4 ${connection}`,
   ...candidates.map(c => `a=candidate:1 1 ${c} typ host`), ''].join('\r\n');
@@ -22,4 +22,11 @@ test('0.0.0.0 means hold to the PBX', () => {
 test('no address, or TCP only', () => {
   assert.ok(!isReachable(sdp('10.0.0.3')));
   assert.ok(!isReachable(sdp('10.0.0.3', 'tcp 1518280447 10.0.0.3 9')));
+});
+test('what the PBX says about recording', () => {
+  assert.deepEqual(parseRecording('{"type": "recording", "state": "on", "id": "app-1"}'), { recording: 'on', recordingId: 'app-1', cause: null });
+  assert.equal(parseRecording('{"type": "recording", "state": "on", "reason": "failed"}').cause, 'failed');
+});
+test('other messages are not about recording', () => {
+  for (const body of ['Hello', '', undefined, 'null', '{"type": "chat", "state": "on"}', '{"type": "recording"}']) assert.equal(parseRecording(body), null);
 });

@@ -31,6 +31,7 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         {
             "denied" => [("a refused microphone stops registration, with a reason", DeniedAsync)],
             "lines" => [("two lines, devices, and a phone open twice", LinesAsync)],
+            "recording" => [("recording, paused and resumed, then a blind transfer", RecordingAsync)],
             "blind" => [("blind transfer", BlindAsync)],
             "attended" => [("attended transfer", AttendedAsync)],
             _ => [("a call survives a closed and a dead connection", ConnectionAsync)],
@@ -141,6 +142,46 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         await EndedAsync(phone, far, CallDisposition.LocalHangUp);
     }
 
+    /// <summary>
+    /// Records this phone calling itself. The PBX stops after the transfer, because the echo test is not a
+    /// person. Look in the bucket for the file.
+    /// </summary>
+    private async Task RecordingAsync()
+    {
+        await using var phone = await RegisteredAsync();
+        var (near, far) = await CallMyselfAsync(phone);
+        await UntilAsync(phone, s => Recording(s, near).State == RecordingState.Ready && Recording(s, far).State == RecordingState.Ready, "the PBX is ready to record");
+        var id = Call(phone, near).Recording.Id;
+        Need(id is not null && id == Call(phone, far).Recording.Id, $"both ends should share one id: {id}, {Call(phone, far).Recording.Id}");
+
+        await SetAsync(true, RecordingState.Recording);
+        await Task.Delay(3000);
+        await SetAsync(false, RecordingState.Paused);
+        await Task.Delay(4000);
+        await SetAsync(true, RecordingState.Recording);
+        await Task.Delay(3000);
+
+        await phone.BlindTransferAsync(far, EchoTest);
+        await EndedAsync(phone, far, CallDisposition.BlindTransferred);
+        await Task.Delay(3000);
+        log($"      after the transfer: {Call(phone, near).Recording}");
+        await phone.HangUpAsync(near);
+        await EndedAsync(phone, near, CallDisposition.LocalHangUp);
+        Need(Call(phone, near).Recording is { Exists: true } last && last.Id == id, "the ended call should name its recording");
+        log($"      recording id {id}: 6 to 8 s, without the pause of 4 s");
+
+        async Task SetAsync(bool on, RecordingState expected)
+        {
+            var started = Stopwatch.GetTimestamp();
+            var accepted = await phone.SetRecordingAsync(far, on);
+            Need(accepted.IsAccepted, $"{accepted.Failure}");
+            await UntilAsync(phone, s => Recording(s, far) is { IsPending: false } r && r.State == expected, $"recording {expected}", 5);
+            log($"      {expected} after {Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");
+        }
+
+        static CallRecordingSnapshot Recording(PhoneSnapshot snapshot, CallId call) => snapshot.Calls.Single(c => c.Id == call).Recording;
+    }
+
     private async Task AttendedAsync()
     {
         await using var phone = await RegisteredAsync();
@@ -203,7 +244,11 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         new InProcessPhoneClientOptions
         {
             // One more than a person gets, because one line is the phone calling itself.
-            Coordinator = new CoordinatorOptions { Lines = new TwoLinePolicy { MaximumCalls = 3 } },
+            Coordinator = new CoordinatorOptions
+            {
+                Lines = new TwoLinePolicy { MaximumCalls = 3 },
+                Recording = new RecordingPolicy { Enabled = true },
+            },
         });
 
     private RegistrationRequest Login() => new(

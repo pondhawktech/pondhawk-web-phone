@@ -300,6 +300,60 @@ public sealed class WebRtcPhoneProviderTests : IAsyncDisposable
         }
     }
 
+    // ---------------------------------------------------------------------
+    // Recording
+    // ---------------------------------------------------------------------
+
+    [Theory]
+    [InlineData("ready", RecordingState.Ready)]
+    [InlineData("on", RecordingState.Recording)]
+    [InlineData("paused", RecordingState.Paused)]
+    [InlineData("unavailable", RecordingState.Unavailable)]
+    public async Task The_PBX_says_whether_it_records(string said, RecordingState expected)
+    {
+        var call = await DialAsync();
+
+        _engine.Report(new EngineEvent { Type = "recording", CallId = call.Value, Recording = said, RecordingId = "app-1" });
+
+        var changed = Events().OfType<CallRecordingChangedEvent>().Single();
+        (changed.CallId, changed.State, changed.RecordingId, changed.Failure).ShouldBe((call, expected, "app-1", null));
+    }
+
+    [Fact]
+    public async Task A_state_this_version_does_not_know_is_ignored_and_a_refusal_keeps_its_reason()
+    {
+        var call = await DialAsync();
+
+        _engine.Report(new EngineEvent { Type = "recording", CallId = call.Value, Recording = "melting" });
+        _engine.Report(new EngineEvent { Type = "recording", CallId = call.Value, Recording = "ready", Cause = "disk-full" });
+
+        Events().OfType<CallRecordingChangedEvent>().Single().Failure!.Message.ShouldContain("no room");
+    }
+
+    [Theory]
+    [InlineData("pbx-1797780251-26", true)]
+    [InlineData("../../other", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public async Task Only_a_safe_id_is_passed_on_because_an_app_builds_a_file_name_from_it(string? id, bool safe)
+    {
+        await StartAsync();
+
+        _engine.Report(new EngineEvent { Type = "incoming", CallId = "c", Number = "101", RecordingId = id });
+
+        Events().OfType<IncomingCallEvent>().Single().RecordingId.ShouldBe(safe ? id : null);
+    }
+
+    [Fact]
+    public async Task A_request_to_record_goes_to_the_call()
+    {
+        var call = await DialAsync();
+
+        (await _provider.SetRecordingAsync(call, true, Token)).Accepted.ShouldBeTrue();
+
+        _engine.Operations[^1].ShouldBe($"record {call.Value} True");
+    }
+
     private Task StartAsync() => _provider.StartAsync(new ProviderStartOptions(), Token);
 
     private async Task RegisterAsync(int maximumRetries = 0)

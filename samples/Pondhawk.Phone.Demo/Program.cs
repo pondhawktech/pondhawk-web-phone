@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.JSInterop;
 using Pondhawk.Phone;
 using Pondhawk.Phone.Blazor;
+using Pondhawk.Phone.Core;
 using Pondhawk.Phone.Demo;
 using Pondhawk.Phone.InProcess;
 using Pondhawk.Phone.Simulation;
@@ -18,16 +19,23 @@ builder.Services.AddPhoneUi();
 // serve.mjs supplies the login from a private file. Without it, the far end is simulated.
 var login = await LoadLoginAsync(new Uri(builder.HostEnvironment.BaseAddress));
 
+// The agent tells the other person, and then presses Record. An app whose callers hear an announcement first can
+// record those calls from the start, with StartsByItself.
+var options = new InProcessPhoneClientOptions
+{
+    Coordinator = new CoordinatorOptions { Recording = new RecordingPolicy { Enabled = true } },
+};
+
 if (login is null)
 {
-    builder.Services.AddSingleton<SimulationPhoneProvider>();
+    builder.Services.AddSingleton(new SimulationPhoneProvider(new SimulationOptions { RecordsCalls = true }));
     builder.Services.AddSingleton<IPhoneClient>(services =>
-        new InProcessPhoneClient(services.GetRequiredService<SimulationPhoneProvider>()));
+        new InProcessPhoneClient(services.GetRequiredService<SimulationPhoneProvider>(), options));
 }
 else
 {
     builder.Services.AddSingleton<IPhoneClient>(services => new InProcessPhoneClient(new WebRtcPhoneProvider(
-        services.GetRequiredService<IJSRuntime>(), new WebRtcPhoneOptions { Server = login.Server })));
+        services.GetRequiredService<IJSRuntime>(), new WebRtcPhoneOptions { Server = login.Server }), options));
 }
 
 var app = builder.Build();

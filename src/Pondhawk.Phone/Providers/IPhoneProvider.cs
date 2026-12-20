@@ -139,6 +139,19 @@ public interface IPhoneProvider : IAsyncDisposable
         DtmfRequest request,
         CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Asks the PBX to record a call, or to pause the recording. The PBX's answer is reported as a
+    /// <see cref="CallRecordingChangedEvent"/>, which may never come.
+    /// </summary>
+    /// <param name="callId">The call to record.</param>
+    /// <param name="enabled">Whether to record.</param>
+    /// <param name="cancellationToken">Abandons the submission.</param>
+    /// <returns>Whether the request was sent.</returns>
+    Task<ProviderOperationResult> SetRecordingAsync(
+        ProviderCallId callId,
+        bool enabled,
+        CancellationToken cancellationToken);
+
     /// <summary>Transfers a call away without consulting the destination.</summary>
     /// <param name="callId">The call to transfer.</param>
     /// <param name="destination">Where to send it.</param>

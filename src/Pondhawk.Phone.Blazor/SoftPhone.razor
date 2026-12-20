@@ -13,6 +13,10 @@
             @if (LiveCalls.FirstOrDefault(c => c.ConnectedAt is not null) is { ConnectedAt: { } since })
             {
                 <CallTimer Since="since" />
+                @if (LiveCalls.Any(c => c.Recording.State == RecordingState.Recording))
+                {
+                    <span>Recording</span>
+                }
             }
             else if (!TakesCalls)
             {

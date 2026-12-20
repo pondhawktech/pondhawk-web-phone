@@ -3,6 +3,7 @@
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
+using Pondhawk.Phone.Core;
 using Pondhawk.Phone.InProcess;
 using Pondhawk.Phone.Providers;
 using Pondhawk.Phone.Simulation;
@@ -17,6 +18,7 @@ public sealed class SoftPhoneTests : IAsyncLifetime
     private readonly BunitContext _page = new();
     private readonly SimulationPhoneProvider _far = new(new SimulationOptions
     {
+        RecordsCalls = true,
         InitialDevices =
         [
             new AudioDevice("mic", "Desk microphone", AudioDeviceKind.Input, true, true, new Dictionary<string, string>()),
@@ -30,7 +32,10 @@ public sealed class SoftPhoneTests : IAsyncLifetime
 
     public SoftPhoneTests()
     {
-        _phone = new InProcessPhoneClient(_far);
+        _phone = new InProcessPhoneClient(_far, new InProcessPhoneClientOptions
+        {
+            Coordinator = new CoordinatorOptions { Recording = new RecordingPolicy { Enabled = true } },
+        });
         _page.Services.AddSingleton<IPhoneClient>(_phone);
         _page.Services.AddPhoneUi();
         _script = _page.JSInterop.SetupModule("./_content/Pondhawk.Phone.Blazor/phone.js");
@@ -235,6 +240,28 @@ public sealed class SoftPhoneTests : IAsyncLifetime
         Press(phone, "Done");
         phone.WaitForAssertion(() => phone.Find(".phone-status").TextContent.ShouldBe("Ready"), Patience);
         phone.FindAll(".phone-wrap-up").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_call_is_recorded_and_paused_and_the_closed_phone_shows_it()
+    {
+        var phone = Open();
+        WaitForReady(phone);
+        Receive(phone, "2001");
+        WaitForText(phone, "Not recorded. Tell the other person first.");
+
+        Press(phone, "Record");
+        WaitForButton(phone, "Pause recording");
+        phone.Find(".phone-recording.on [role=status]").TextContent.ShouldBe("Recording");
+
+        Ui.Close();
+        phone.WaitForAssertion(() => phone.Find(".phone-launcher").TextContent.ShouldContain("Recording"), Patience);
+        Ui.Open();
+
+        Press(phone, "Pause recording");
+        WaitForText(phone, "Recording paused");
+        WaitForButton(phone, "Resume recording");
+        phone.FindAll(".phone-recording.on").ShouldBeEmpty();
     }
 
     [Fact]

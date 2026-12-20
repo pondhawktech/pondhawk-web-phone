@@ -27,6 +27,38 @@ public enum LineState
 /// <param name="Uri">The full address of record, for diagnostics and CRM lookup.</param>
 public sealed record RemoteParty(string Number, string? DisplayName, string? Uri);
 
+/// <summary>Whether the PBX is recording a call.</summary>
+public enum RecordingState
+{
+    /// <summary>The call cannot be recorded now, or the app does not allow recording.</summary>
+    Unavailable = 0,
+
+    /// <summary>The call can be recorded, and no recording has started.</summary>
+    Ready = 1,
+
+    /// <summary>The PBX is recording.</summary>
+    Recording = 2,
+
+    /// <summary>The recording is paused. What is said now is not in it.</summary>
+    Paused = 3,
+
+    /// <summary>The PBX did not answer the last request, so the call may or may not be recorded.</summary>
+    Unknown = 4
+}
+
+/// <summary>The recording of one call, which the PBX makes and keeps.</summary>
+/// <param name="Id">
+/// The id that the phone, the PBX and the finished recording share. Save it with the app's own
+/// record, such as a ticket. It is known when an incoming call rings, or when an outgoing call is
+/// answered, and it changes after an attended transfer: the second agent's call gets the caller's id.
+/// </param>
+/// <param name="State">What the PBX last said.</param>
+/// <param name="IsPending">Whether the PBX has still to answer a request.</param>
+/// <param name="Exists">
+/// Whether something was recorded under <paramref name="Id"/>, so a file will follow when the call ends.
+/// </param>
+public sealed record CallRecordingSnapshot(string? Id, RecordingState State, bool IsPending, bool Exists);
+
 /// <summary>One call, as the phone authoritatively sees it.</summary>
 /// <remarks>
 /// This record is what a consumer building its own call history persists. It is deliberately
@@ -49,6 +81,7 @@ public sealed record RemoteParty(string Number, string? DisplayName, string? Uri
 /// <param name="EndedAt">When the call reached a terminal state, if it has.</param>
 /// <param name="Disposition">How the call ended.</param>
 /// <param name="Failure">The normalized failure, when the call failed.</param>
+/// <param name="Recording">The recording of this call.</param>
 public sealed record PhoneCallSnapshot(
     CallId Id,
     AccountId AccountId,
@@ -63,7 +96,8 @@ public sealed record PhoneCallSnapshot(
     DateTimeOffset? ConnectedAt,
     DateTimeOffset? EndedAt,
     CallDisposition Disposition,
-    PhoneFailure? Failure)
+    PhoneFailure? Failure,
+    CallRecordingSnapshot Recording)
 {
     /// <summary>Whether the call has reached a terminal state.</summary>
     public bool IsTerminal => State is CallState.Disconnected or CallState.Failed;

@@ -56,6 +56,21 @@
             <button type="button" class="end" @onclick="() => Run(p => p.HangUpAsync(Call.Id))"><PhoneIcon Name="end" />Hang up</button>
         </div>
 
+        @if (Call is { State: CallState.Connected, Recording.State: not RecordingState.Unavailable })
+        {
+            <div class="phone-recording @(Call.Recording.State == RecordingState.Recording ? "on" : "")">
+                <span role="status">@PhoneText.Of(Call.Recording)</span>
+                @if (Call.Recording.State is RecordingState.Recording or RecordingState.Unknown)
+                {
+                    <button type="button" disabled="@Call.Recording.IsPending" @onclick="() => Run(p => p.SetRecordingAsync(Call.Id, false))">Pause recording</button>
+                }
+                @if (Call.Recording.State != RecordingState.Recording)
+                {
+                    <button type="button" disabled="@Call.Recording.IsPending" @onclick="() => Run(p => p.SetRecordingAsync(Call.Id, true))">@(Call.Recording.State == RecordingState.Paused ? "Resume recording" : "Record")</button>
+                }
+            </div>
+        }
+
         @if (_open == "keypad" && Call.State == CallState.Connected && !IsHeld)
         {
             <output class="phone-digits" aria-label="Keys sent">@_sent</output>

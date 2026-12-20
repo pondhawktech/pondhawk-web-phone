@@ -55,6 +55,15 @@ internal static class PhoneText
         },
     };
 
+    public static string Of(CallRecordingSnapshot recording) => recording switch
+    {
+        { IsPending: true } => "Asking the PBX…",
+        { State: RecordingState.Recording } => "Recording",
+        { State: RecordingState.Paused } => "Recording paused",
+        { State: RecordingState.Unknown } => "May be recording",
+        _ => "Not recorded. Tell the other person first.",
+    };
+
     /// <summary>The state of a phone that can make calls.</summary>
     public static string Of(PhoneSnapshot snapshot) => snapshot switch
     {

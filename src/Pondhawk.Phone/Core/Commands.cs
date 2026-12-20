@@ -58,6 +58,11 @@ public sealed record SwitchToCallCommand(CallId CallId) : PhoneCommand;
 /// <param name="Muted">Whether the microphone should be muted.</param>
 public sealed record SetMuteCommand(bool Muted) : PhoneCommand;
 
+/// <summary>Ask the PBX to record a call, or to pause the recording.</summary>
+/// <param name="CallId">The call.</param>
+/// <param name="On">Whether to record. Recording again after a pause adds to the same file.</param>
+public sealed record SetRecordingCommand(CallId CallId, bool On) : PhoneCommand;
+
 /// <summary>Switch do-not-disturb on or off.</summary>
 /// <param name="Enabled">Whether inbound calls should be refused.</param>
 public sealed record SetDoNotDisturbCommand(bool Enabled) : PhoneCommand;

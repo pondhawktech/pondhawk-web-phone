@@ -62,7 +62,20 @@ public sealed record RegistrationStateChangedEvent(
 /// <summary>An inbound call arrived.</summary>
 /// <param name="AccountId">The identity it arrived on.</param>
 /// <param name="RemoteParty">Who is calling.</param>
-public sealed record IncomingCallEvent(AccountId AccountId, RemoteParty RemoteParty) : ProviderEvent;
+public sealed record IncomingCallEvent(AccountId AccountId, RemoteParty RemoteParty) : ProviderEvent
+{
+    /// <summary>The PBX's id for a recording of this call, when it sent one.</summary>
+    public string? RecordingId { get; init; }
+}
+
+/// <summary>The PBX said whether it records a call.</summary>
+/// <param name="State">What is true now.</param>
+/// <param name="RecordingId">The id of the recording. It can change after a transfer.</param>
+/// <param name="Failure">Why a request was refused, or why recording is not possible.</param>
+public sealed record CallRecordingChangedEvent(
+    RecordingState State,
+    string? RecordingId,
+    PhoneFailure? Failure) : ProviderEvent;
 
 /// <summary>A call moved through its lifecycle.</summary>
 /// <param name="State">The new state.</param>

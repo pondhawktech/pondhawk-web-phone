@@ -39,7 +39,10 @@ public enum SimulatedOperation
     BlindTransfer = 10,
 
     /// <summary>Connecting the original caller to the consultation party.</summary>
-    AttendedTransfer = 11
+    AttendedTransfer = 11,
+
+    /// <summary>Recording a call, or pausing the recording.</summary>
+    Record = 12
 }
 
 /// <summary>What the simulated stack should do wrong.</summary>

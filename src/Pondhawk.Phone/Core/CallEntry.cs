@@ -50,6 +50,11 @@ internal sealed class CallEntry
 
     public PhoneFailure? Failure { get; set; }
 
+    public CallRecordingSnapshot Recording { get; set; } = new(null, RecordingState.Unavailable, false, false);
+
+    /// <summary>Whether recording may still start by itself. It does so once, so a pause is respected.</summary>
+    public bool MayStartRecording { get; set; } = true;
+
     /// <summary>Whether the call has reached a terminal state.</summary>
     public bool IsTerminal => CallStateMachine.IsTerminal(State);
 
@@ -72,5 +77,6 @@ internal sealed class CallEntry
         ConnectedAt,
         EndedAt,
         Disposition,
-        Failure);
+        Failure,
+        Recording);
 }

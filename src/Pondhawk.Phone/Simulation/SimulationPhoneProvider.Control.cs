@@ -28,6 +28,7 @@ public sealed partial class SimulationPhoneProvider
         Emit(new IncomingCallEvent(call.AccountId, call.RemoteParty)
         {
             CallId = call.Id,
+            RecordingId = _options.RecordsCalls ? call.Id.Value : null,
         });
 
         return call.Id;
@@ -69,6 +70,15 @@ public sealed partial class SimulationPhoneProvider
     /// <param name="callId">The call.</param>
     public void RemoteUnhold(ProviderCallId callId) =>
         WithCall(callId, "RemoteUnhold", call => EmitHold(call, call.HoldState & ~HoldState.RemoteHeld));
+
+    /// <summary>The PBX says something about recording.</summary>
+    /// <param name="callId">The call.</param>
+    /// <param name="state">What is true now.</param>
+    /// <param name="recordingId">The id, when it is not the call's own, as after an attended transfer.</param>
+    /// <param name="failure">Why a request was refused.</param>
+    public void ReportRecording(
+        ProviderCallId callId, RecordingState state, string? recordingId = null, PhoneFailure? failure = null) =>
+        WithCall(callId, "ReportRecording", call => EmitRecording(call, state, recordingId, failure));
 
     /// <summary>Forces a registration into a given state, as a registrar or the network might.</summary>
     /// <param name="accountId">The identity.</param>

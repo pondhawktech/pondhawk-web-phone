@@ -63,6 +63,14 @@ internal static partial class CoreLog
         Message = "Incoming call from {RemoteNumber} refused: the agent is in wrap-up.")]
     public static partial void RefusedWrapUp(ILogger logger, string remoteNumber);
 
+    [LoggerMessage(EventId = 2017, Level = LogLevel.Warning,
+        Message = "The PBX did not say whether it records call {CallId}.")]
+    public static partial void RecordingUnanswered(ILogger logger, CallId callId);
+
+    [LoggerMessage(EventId = 2018, Level = LogLevel.Error,
+        Message = "The app's rule for which calls are recorded by themselves failed, so call {CallId} is not.")]
+    public static partial void RecordingRuleThrew(ILogger logger, CallId callId, Exception exception);
+
     [LoggerMessage(EventId = 2011, Level = LogLevel.Warning,
         Message = "Hold failed while answering call {CallId}; the active call was retained and the answer was abandoned.")]
     public static partial void AutoHoldFailed(ILogger logger, CallId callId);

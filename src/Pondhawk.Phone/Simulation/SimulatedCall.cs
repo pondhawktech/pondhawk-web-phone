@@ -19,6 +19,8 @@ internal sealed class SimulatedCall
 
     public HoldState HoldState { get; set; } = HoldState.None;
 
+    public bool HasRecording { get; set; }
+
     public MuteDirections Muted { get; set; } = MuteDirections.None;
 
     // The whole request, not only the digit: a duration that never reaches the provider is

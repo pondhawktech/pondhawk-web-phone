@@ -56,6 +56,10 @@ public sealed partial class PhoneCoordinator
                 HandleCallTerminated(terminated);
                 break;
 
+            case CallRecordingChangedEvent recording:
+                HandleRecordingChanged(recording);
+                break;
+
             case TransferProgressEvent progress:
                 HandleTransferProgress(progress);
                 break;
@@ -278,6 +282,7 @@ public sealed partial class PhoneCoordinator
             StartedAt = _time.GetUtcNow(),
             RemoteParty = incoming.RemoteParty,
             State = CallState.IncomingRinging,
+            Recording = new CallRecordingSnapshot(incoming.RecordingId, RecordingState.Unavailable, false, false),
         };
 
         _calls[call.Id] = call;
@@ -445,6 +450,8 @@ public sealed partial class PhoneCoordinator
         {
             HoldIfAnotherCallIsActive(call);
         }
+
+        StartRecordingByItself(call);
     }
 
     /// <summary>
@@ -555,6 +562,7 @@ public sealed partial class PhoneCoordinator
         }
 
         CancelOperationFor(call);
+        call.Recording = call.Recording with { IsPending = false };
 
         // Armed before anything below can emit. Ending a call publishes several snapshots — the
         // audio release, the call itself, the line table, any transfer built on it — and each is

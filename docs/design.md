@@ -44,6 +44,7 @@ The code refers to these by number.
 | D-4 | **The phone keeps no database.** Call history belongs to the app, which can build it from the events. |
 | D-5 | **Audio levels have their own stream**, outside the events. A lost sample is only a frame a meter did not draw. |
 | D-6 | **The user interface plays the ringtone**, on the device the user chose. The provider does not. |
+| D-7 | **The PBX records, and the phone shows only what the PBX says.** The phone never assumes that a request worked. |
 
 ## Found while calling the PBX from a bare page
 

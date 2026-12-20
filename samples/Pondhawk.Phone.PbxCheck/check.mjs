@@ -1,5 +1,5 @@
 // Runs the published check in headless Chrome, with a fake microphone.
-//   dotnet publish -c Release && node check.mjs [denied] [lines] [blind] [attended] [connection]
+//   dotnet publish -c Release && node check.mjs [denied] [lines] [blind] [attended] [recording] [connection]
 // The login comes from a private file. Only one phone can hold the extension, so checks run one after another.
 import { createServer } from 'node:http';
 import { readFile, stat, mkdtemp, rm } from 'node:fs/promises';
@@ -10,7 +10,7 @@ import { extname, join, normalize } from 'node:path';
 const root = join(import.meta.dirname, 'bin/Release/net10.0/publish/wwwroot');
 const passwordFile = process.env.PHONE_PASSWORD_FILE ?? join(homedir(), '.config/pondhawk-web-phone/password');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json' };
-const suites = process.argv.length > 2 ? process.argv.slice(2) : ['denied', 'lines', 'blind', 'attended', 'connection'];
+const suites = process.argv.length > 2 ? process.argv.slice(2) : ['denied', 'lines', 'blind', 'attended', 'recording', 'connection'];
 
 if ((await stat(passwordFile)).mode & 0o077) { console.error(`Other users can read ${passwordFile}. Run: chmod 600 ${passwordFile}`); process.exit(2); }
 const login = JSON.stringify({

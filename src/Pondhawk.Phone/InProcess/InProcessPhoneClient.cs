@@ -172,6 +172,10 @@ public sealed class InProcessPhoneClient : IPhoneClient
         SubmitAsync(new SetMuteCommand(muted) { Id = CommandId.New() }, cancellationToken);
 
     /// <inheritdoc />
+    public Task<CommandResult> SetRecordingAsync(CallId callId, bool enabled, CancellationToken cancellationToken = default) =>
+        SubmitAsync(new SetRecordingCommand(callId, enabled) { Id = CommandId.New() }, cancellationToken);
+
+    /// <inheritdoc />
     public Task<CommandResult> SetDoNotDisturbAsync(bool enabled, CancellationToken cancellationToken = default) =>
         SubmitAsync(new SetDoNotDisturbCommand(enabled) { Id = CommandId.New() }, cancellationToken);
 

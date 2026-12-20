@@ -74,6 +74,8 @@ const suites = {
     await p.until('the app opens the page of the caller', `location.pathname === '/caller/%2B18135550100' && document.querySelector('h1').innerText === 'Example customer'`);
     await p.playing('it rings'); await p.picture('incoming');
     await p.press('Answer'); await p.shows('it is answered', 'Connected'); await p.quiet('the ringing stops');
+    await p.press('Record'); await p.shows('the call is recorded', 'Pause recording'); await p.picture('recording');
+    await p.press('Pause recording'); await p.shows('and paused', 'Recording paused');
     await p.press('Keypad'); await p.press('5'); await p.until('a key is sent', `document.querySelector('.phone-digits')?.innerText === '5'`); await p.press('Keypad');
     await p.press('Extension 101 calls'); await p.shows('a second call rings', 'Hold and answer'); await p.picture('second');
     await p.press('Hold and answer'); await p.shows('the first is held', 'On hold');

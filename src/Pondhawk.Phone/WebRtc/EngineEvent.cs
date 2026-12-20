@@ -19,6 +19,12 @@ internal sealed record EngineEvent
 
     public bool Held { get; init; }
 
+    /// <summary>The id the PBX gave a recording of this call.</summary>
+    public string? RecordingId { get; init; }
+
+    /// <summary>What the PBX says about recording: <c>ready</c>, <c>on</c>, <c>paused</c> or <c>unavailable</c>.</summary>
+    public string? Recording { get; init; }
+
     public Providers.TransferProgress? Progress { get; init; }
 
     /// <summary>Who ended a call: <c>local</c>, <c>remote</c> or <c>system</c>.</summary>

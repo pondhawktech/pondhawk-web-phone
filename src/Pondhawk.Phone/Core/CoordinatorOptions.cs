@@ -39,6 +39,9 @@ public sealed record OperationDeadlines
     /// early would abandon a customer mid-handover.
     /// </remarks>
     public TimeSpan Transfer { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>How long to wait for the PBX to say whether it records.</summary>
+    public TimeSpan Recording { get; init; } = TimeSpan.FromSeconds(2);
 }
 
 /// <summary>How the runtime refuses a call while do-not-disturb is on, or during wrap-up.</summary>
@@ -68,6 +71,23 @@ public sealed record WrapUpPolicy
     public int ShortestOutsideNumber { get; init; } = 7;
 }
 
+/// <summary>Whether calls may be recorded, and which ones are recorded without asking the agent.</summary>
+public sealed record RecordingPolicy
+{
+    /// <summary>
+    /// Whether calls may be recorded at all. Off until the app says so, because recording needs a
+    /// PBX that is set up for it, and in many places everyone on the call must agree.
+    /// </summary>
+    public bool Enabled { get; init; }
+
+    /// <summary>
+    /// Which calls are recorded from the start. Choose only calls whose caller has been told, such
+    /// as those that heard a queue's announcement. For the others the agent tells them, and then
+    /// presses Record. None by default.
+    /// </summary>
+    public Func<PhoneCallSnapshot, bool> StartsByItself { get; init; } = static _ => false;
+}
+
 /// <summary>How the coordinator is configured.</summary>
 public sealed record CoordinatorOptions
 {
@@ -79,6 +99,9 @@ public sealed record CoordinatorOptions
 
     /// <summary>Wrap-up policy.</summary>
     public WrapUpPolicy WrapUp { get; init; } = new();
+
+    /// <summary>Recording policy.</summary>
+    public RecordingPolicy Recording { get; init; } = new();
 
     /// <summary>Operation deadlines.</summary>
     public OperationDeadlines Deadlines { get; init; } = new();

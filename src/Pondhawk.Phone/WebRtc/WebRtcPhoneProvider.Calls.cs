@@ -134,7 +134,10 @@ public sealed partial class WebRtcPhoneProvider
                     var incoming = new Call(e.CallId!, CallDirection.Incoming);
                     _calls[e.CallId!] = incoming;
                     EmitFor(incoming, new IncomingCallEvent(
-                        _registration.AccountId, new RemoteParty(e.Number ?? string.Empty, e.Name, null)));
+                        _registration.AccountId, new RemoteParty(e.Number ?? string.Empty, e.Name, null))
+                    {
+                        RecordingId = RecordingMap.Id(e),
+                    });
                     break;
 
                 case "devices":
@@ -153,7 +156,7 @@ public sealed partial class WebRtcPhoneProvider
                     Emit(new ProviderDiagnosticEvent("webrtc", e.Message ?? string.Empty));
                     break;
 
-                case "state" or "local-hold" or "remote-hold" or "transfer" or "ended":
+                case "state" or "local-hold" or "remote-hold" or "recording" or "transfer" or "ended":
                     if (e.CallId is not null && _calls.TryGetValue(e.CallId, out var call))
                     {
                         OnCallEvent(call, e);
@@ -185,6 +188,14 @@ public sealed partial class WebRtcPhoneProvider
                 {
                     call.Hold = hold;
                     EmitFor(call, new CallHoldStateChangedEvent(hold));
+                }
+
+                break;
+
+            case "recording":
+                if (RecordingMap.State(e) is { } recording)
+                {
+                    EmitFor(call, new CallRecordingChangedEvent(recording, RecordingMap.Id(e), RecordingMap.Failure(e)));
                 }
 
                 break;

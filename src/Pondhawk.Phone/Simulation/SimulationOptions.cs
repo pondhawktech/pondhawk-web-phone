@@ -37,6 +37,9 @@ public sealed class SimulationOptions
     /// </remarks>
     public PhoneScenario? Scenario { get; init; }
 
+    /// <summary>Whether the simulated PBX can record, as one with the recording service does. Off by default.</summary>
+    public bool RecordsCalls { get; init; }
+
     /// <summary>What the simulated stack claims it can do.</summary>
     public ProviderCapabilities Capabilities { get; init; } = new()
     {

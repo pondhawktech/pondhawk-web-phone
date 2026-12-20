@@ -316,6 +316,18 @@ public sealed partial class SimulationPhoneProvider : IPhoneProvider, IAudioDevi
     }
 
     /// <inheritdoc />
+    public Task<ProviderOperationResult> SetRecordingAsync(
+        ProviderCallId callId,
+        bool enabled,
+        CancellationToken cancellationToken) =>
+        LocalOperation(callId, SimulatedOperation.Record, $"Record({(enabled ? "on" : "off")})", call =>
+        {
+            call.HasRecording |= enabled;
+            EmitRecording(
+                call, enabled ? RecordingState.Recording : call.HasRecording ? RecordingState.Paused : RecordingState.Ready);
+        });
+
+    /// <inheritdoc />
     public Task<ProviderOperationResult> BlindTransferAsync(
         ProviderCallId callId,
         string destination,
@@ -702,7 +714,20 @@ public sealed partial class SimulationPhoneProvider : IPhoneProvider, IAudioDevi
             CallId = call.Id,
             Token = call.Token,
         });
+
+        if (_options.RecordsCalls && state == CallState.Connected)
+        {
+            EmitRecording(call, RecordingState.Ready);
+        }
     }
+
+    private void EmitRecording(
+        SimulatedCall call, RecordingState state, string? recordingId = null, PhoneFailure? failure = null) =>
+        Emit(new CallRecordingChangedEvent(state, recordingId ?? call.Id.Value, failure)
+        {
+            CallId = call.Id,
+            Token = call.Token,
+        });
 
     private void EmitHold(SimulatedCall call, HoldState holdState)
     {

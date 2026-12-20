@@ -158,6 +158,16 @@ public interface IPhoneClient : IAsyncDisposable
     Task<CommandResult> SetMutedAsync(bool muted, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Asks the PBX to record a call, or to pause the recording. The call's
+    /// <see cref="PhoneCallSnapshot.Recording"/> says what the PBX really does.
+    /// </summary>
+    /// <param name="callId">The call.</param>
+    /// <param name="enabled">Whether to record. Recording again after a pause adds to the same file.</param>
+    /// <param name="cancellationToken">Cancels the submission.</param>
+    /// <returns>Whether the phone accepted the command. It does not mean that the PBX records.</returns>
+    Task<CommandResult> SetRecordingAsync(CallId callId, bool enabled, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Switches do-not-disturb on or off. Inbound calls are refused while it is on; calls already
     /// in progress are unaffected, and outbound dialling still works.
     /// </summary>

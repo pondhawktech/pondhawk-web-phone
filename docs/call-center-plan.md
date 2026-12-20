@@ -1,7 +1,6 @@
 # Call center plan
 
-Status: **decided with the owner 2026-12-20; step 3 done. Recording waits for
-[pondhawk-pbx issue 10](https://github.com/pondhawktech/pondhawk-pbx/issues/10).** Do not disturb, wrap-up, and call recordings that an app can
+Status: **decided with the owner 2026-12-20; steps 1 to 5 done. Left: show a recording in the demo, then publish.** Do not disturb, wrap-up, and call recordings that an app can
 attach to its own records.
 
 These are features for the apps we build. Their customers have agents and their own FreePBX or Asterisk. The Pondhawk PBX
@@ -61,6 +60,25 @@ the user interface and the app see the same thing. Like do not disturb today, it
 - To change it: `new InProcessPhoneClientOptions { Coordinator = new() { WrapUp = new() { Duration = ... } } }`. Zero switches it off.
 - Tested with the simulator only. Outside calls on the PBX are not tested yet.
 
+## How recording behaves
+
+The messages between the phone and the PBX are described in `infra/recording/README.md` of `pondhawk-pbx`.
+
+- It is off until the app says `Recording = new RecordingPolicy { Enabled = true }`. The phone then shows Record once the PBX
+  says that it can record the call, so on a PBX that cannot, no button appears.
+- `StartsByItself` is the app's rule for calls that are recorded from the start. Choose only calls whose caller heard the
+  announcement. It applies once to a call, so it never undoes an agent's pause.
+- **The phone shows only what the PBX says.** With no answer in 2 seconds it shows "May be recording", and the agent can ask
+  again. A pause that failed is an error on the screen.
+- The app saves `call.Recording.Id` with its own record. After an attended transfer, the second agent's call gets the caller's
+  id, so **read it when the call ends**, not when it rings. `Exists` says whether a file will follow.
+- The file is `recordings/{yyyy}/{MM}/{dd}/{id}.wav` in the bucket, with the UTC day on which recording started. The `.json`
+  file comes last, so when it is there, both are.
+
+Checked on the PBX 2026-12-20, with `110` calling itself: each request was confirmed in under 0.2 s, and the file in S3 did not
+have the pause. A transfer between agents was checked by the PBX's own tests, not yet with this phone, because it needs a second
+web phone.
+
 ## Found in step 1, 2026-12-20
 
 Test calls from extension `110` to the echo test and to itself. No PBX setting was changed.
@@ -76,25 +94,22 @@ Test calls from extension `110` to the echo test and to itself. No PBX setting w
 - **Pausing works** by stopping the recording and starting it again with the append option. The paused part is not in the file.
 - An incoming call carries no id yet.
 
-**So the PBX needs two small features of our own**, record on and record off: separate, silent, safe to repeat, always acting on
-the caller's channel, and reporting the real state back to the phone.
-
-Not tested: those features, the report back, the id in both directions, an attended transfer, and the second agent pausing.
+**So the PBX got a small recording service of our own.**
 
 ## Steps
 
-1. **Prove recording.** On a test call, start, pause, resume and stop from a browser; send an id both ways; transfer, and see
+1. **Done: prove recording.** On a test call, start, pause, resume and stop from a browser; send an id both ways; transfer, and see
    that the recording goes on. If SIP INFO is not good enough, the PBX needs a small service, and the plan changes.
-2. **PBX setup**, through an issue on `pondhawk-pbx`: a test queue with an announcement, the id header, the
+2. **Done: PBX setup**, in [pondhawk-pbx issue 10](https://github.com/pondhawktech/pondhawk-pbx/issues/10): a test queue with an announcement, the id header, the
    upload script and a test bucket. Written so that a customer's FreePBX can use the same setup.
 3. **Done: availability and wrap-up** in `Pondhawk.Phone` and the user interface. See below.
-4. **Recording** in `Pondhawk.Phone`: policy, state and id, with the simulator doing the same.
-5. **User interface**: Record and Pause, a visible sign while recording, and the reminder to give notice.
+4. **Done: recording** in `Pondhawk.Phone`: policy, state and id, with the simulator doing the same.
+5. **Done: user interface**: Record and Pause, a visible sign while recording, and the reminder to give notice.
 6. **Demo**: attach a recording to a customer page and play it back. Then publish.
 
 Steps 2 and 3 do not depend on each other.
 
 ## To settle
 
-- **Pausing for card numbers**: after a transfer, the first agent's phone can no longer pause the recording.
+- **Nothing raises an alarm** when the PBX's recording service is down or uploads fail. A customer's PBX needs one.
 - Until C-5 is done, a queue goes on offering calls to an agent in wrap-up, and the phone refuses each one.
