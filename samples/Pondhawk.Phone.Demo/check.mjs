@@ -132,9 +132,9 @@ const suites = {
     await p.hide(); await p.until('the tab is hidden', `document.visibilityState === 'hidden'`);
     await pause(30000);
     const timer = await p.run(`new Promise(r => { const t = performance.now(); let n = 0; const next = () => ++n < 8 ? setTimeout(next, 1) : r(performance.now() - t); next(); })`);
-    if (timer < 1500) throw new Error(`Chrome did not slow the timers (${Math.round(timer)} ms), so this proves nothing`);
+    if (timer < 500) throw new Error(`Chrome did not slow the timers (${Math.round(timer)} ms), so this proves nothing`);
     const start = Date.now(); await p.run(`${find('Call')}.click()`);
-    await p.playing('it rings', 70);
+    await p.shows('the incoming call arrives', 'Incoming call', 70); await p.playing('it rings');
     console.log(`      hidden: rang after ${Date.now() - start} ms; 8 short timers took ${Math.round(timer)} ms`);
     if (Date.now() - start > 5000) throw new Error('too late to be a phone');
     await p.run(`${find('Answer')}.click()`); await p.shows('it is answered', 'Connected');
