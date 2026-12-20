@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- The whole phone, in a browser, against the real PBX. See check.mjs. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Pondhawk.Phone/Pondhawk.Phone.csproj" />
+    <ProjectReference Include="../../src/Pondhawk.Phone.WebRtc/Pondhawk.Phone.WebRtc.csproj" />
+  </ItemGroup>
+
+</Project>

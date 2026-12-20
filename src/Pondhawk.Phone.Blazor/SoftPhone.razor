@@ -1,0 +1,98 @@
+@inject IPhoneClient Phone
+@inject PhoneUi Ui
+@inject IJSRuntime JavaScript
+@implements IAsyncDisposable
+
+<link rel="stylesheet" href="_content/Pondhawk.Phone.Blazor/phone.css" />
+
+<div class="pondhawk-phone @(Floating ? "floating" : "")">
+    @if (Floating && !Ui.IsOpen)
+    {
+        <button type="button" class="phone-launcher @(LiveCalls.Any() ? "busy" : "")" aria-label="Open the phone" @onclick="Ui.Open">
+            <PhoneIcon Name="call" />
+            @if (LiveCalls.FirstOrDefault(c => c.ConnectedAt is not null) is { ConnectedAt: { } since })
+            {
+                <CallTimer Since="since" />
+            }
+            else if (!IsReady)
+            {
+                <span>@Status</span>
+            }
+            else if (_soundBlocked)
+            {
+                <span>Click to turn on the ringtone</span>
+            }
+        </button>
+    }
+    else
+    {
+        <section class="phone-panel" aria-label="Phone">
+            <header class="phone-bar">
+                <span class="phone-dot @(IsReady ? "ready" : "")" aria-hidden="true"></span>
+                <span class="phone-status" role="status" title="@Registration?.Identity">@Status</span>
+                <button type="button" aria-label="Sound settings" aria-expanded="@(_showDevices ? "true" : "false")" @onclick="ToggleDevices"><PhoneIcon Name="settings" /></button>
+                @if (Floating)
+                {
+                    <button type="button" aria-label="Close the phone" @onclick="Ui.Close"><PhoneIcon Name="close" /></button>
+                }
+            </header>
+
+            @if (_soundBlocked)
+            {
+                <p class="phone-message">Click anywhere on the page to turn on the ringtone.</p>
+            }
+
+            @if (Ui.Message is { } message)
+            {
+                <p class="phone-message @(Ui.MessageSeverity == PhoneNoticeSeverity.Information ? "" : "problem")" role="alert">
+                    <span>@message</span>
+                    <button type="button" aria-label="Dismiss" @onclick="Ui.Dismiss"><PhoneIcon Name="close" /></button>
+                </p>
+            }
+
+            @if (_showDevices)
+            {
+                <div class="phone-devices">
+                    <DeviceSelect Label="Microphone" Devices="Inputs" Selected="@InEffect.InputDevice?.Id" OnSelect="id => SelectDeviceAsync(new AudioDeviceSelection(InputDeviceId: id))" />
+                    <DeviceSelect Label="Call speaker" Devices="Outputs" Selected="@InEffect.OutputDevice?.Id" OnSelect="id => SelectDeviceAsync(new AudioDeviceSelection(OutputDeviceId: id))" />
+                    <DeviceSelect Label="Ringtone speaker" Devices="Outputs" Selected="@InEffect.RingDevice?.Id" OnSelect="id => SelectDeviceAsync(new AudioDeviceSelection(RingDeviceId: id))" />
+                    <button type="button" disabled="@(_sound is not null)" @onclick="TestRingtoneAsync">Play the ringtone</button>
+                </div>
+            }
+
+            @if (Transfer is { } transfer)
+            {
+                <section class="phone-transfer-bar" aria-label="Transfer">
+                    <div><strong>Transfer to @PhoneNumber.ToDisplay(transfer.Destination)</strong><span role="status">@PhoneText.Of(transfer.State)</span></div>
+                    <div class="phone-actions wide">
+                        <button type="button" class="call" disabled="@(transfer.State != AttendedTransferState.ConsultationConnected)" @onclick="() => Ui.RunAsync(() => Phone.CompleteAttendedTransferAsync(transfer.Id))">Complete transfer</button>
+                        <button type="button" disabled="@(transfer.State is AttendedTransferState.Completing or AttendedTransferState.Cancelling or AttendedTransferState.RecoveringOriginal)" @onclick="() => Ui.RunAsync(() => Phone.CancelAttendedTransferAsync(transfer.Id))">Cancel</button>
+                    </div>
+                </section>
+            }
+
+            @foreach (var call in ShownCalls)
+            {
+                <CallCard @key="call.Id" Call="call" IsMuted="Snapshot!.IsMuted" HasFreeLine="HasFreeLine"
+                          InAttendedTransfer="Transfer is { } t && (t.OriginalCallId == call.Id || t.ConsultationCallId == call.Id)"
+                          OtherCallIsActive="LiveCalls.Any(c => c.Id != call.Id && c.OwnsLocalAudio)" />
+            }
+
+            @if (!_showDevices && (!LiveCalls.Any() || (_addCall && HasFreeLine)))
+            {
+                <form class="phone-dialler" @onsubmit="DialAsync" @onsubmit:preventDefault>
+                    <div class="phone-number">
+                        <input type="tel" autocomplete="off" aria-label="Number to call" placeholder="Number or extension" @bind="_number" @bind:event="oninput" />
+                        <button type="button" aria-label="Delete the last digit" disabled="@(_number.Length == 0)" @onclick="() => _number = _number[..^1]"><PhoneIcon Name="delete" /></button>
+                    </div>
+                    <Keypad OnKey="key => _number += key" />
+                    <button type="submit" class="call" disabled="@(!IsReady || PhoneNumber.ToDial(_number).Length == 0)"><PhoneIcon Name="call" />Call</button>
+                </form>
+            }
+            else if (!_showDevices && HasFreeLine && Transfer is null && !LiveCalls.Any(c => c.State == CallState.IncomingRinging))
+            {
+                <button type="button" class="phone-add" @onclick="() => _addCall = true">New call</button>
+            }
+        </section>
+    }
+</div>

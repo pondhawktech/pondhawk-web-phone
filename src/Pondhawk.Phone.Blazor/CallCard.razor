@@ -1,0 +1,77 @@
+@inject IPhoneClient Phone
+@inject PhoneUi Ui
+
+<section class="phone-call @(Call.IsTerminal ? "ended" : IsHeld ? "held" : "")" aria-label="@($"Call with {PhoneText.Name(Call.RemoteParty)}")">
+    <header>
+        <div class="phone-party">
+            <strong>@PhoneText.Name(Call.RemoteParty)</strong>
+            @if (PhoneText.Number(Call.RemoteParty) is { } number)
+            {
+                <span>@number</span>
+            }
+        </div>
+        <div class="phone-state" role="status">
+            <span>@PhoneText.Of(Call)</span>
+            @if (Call is { IsTerminal: false, ConnectedAt: { } since })
+            {
+                <CallTimer Since="since" />
+            }
+        </div>
+    </header>
+
+    @if (IsRinging)
+    {
+        <div class="phone-actions wide">
+            <button type="button" class="call" disabled="@IsBusy" @onclick="() => Run(p => p.AnswerAsync(Call.Id))"><PhoneIcon Name="call" />@(OtherCallIsActive ? "Hold and answer" : "Answer")</button>
+            <button type="button" class="end" @onclick="() => Run(p => p.RejectAsync(Call.Id))"><PhoneIcon Name="end" />Decline</button>
+        </div>
+    }
+    else if (!Call.IsTerminal)
+    {
+        <div class="phone-actions">
+            @if (Call.State == CallState.Connected)
+            {
+                @if (IsHeld)
+                {
+                    @if (!InAttendedTransfer)
+                    {
+                        <button type="button" disabled="@IsBusy" @onclick="() => Run(p => p.SwitchToAsync(Call.Id))"><PhoneIcon Name="play" />Resume</button>
+                    }
+                }
+                else
+                {
+                    <button type="button" aria-pressed="@(IsMuted ? "true" : "false")" @onclick="() => Run(p => p.SetMutedAsync(!IsMuted))"><PhoneIcon Name="@(IsMuted ? "mic-off" : "mic")" />@(IsMuted ? "Unmute" : "Mute")</button>
+                    @if (!InAttendedTransfer)
+                    {
+                        <button type="button" disabled="@IsBusy" @onclick="() => Run(p => p.HoldAsync(Call.Id))"><PhoneIcon Name="pause" />Hold</button>
+                    }
+                    <button type="button" aria-expanded="@(_open == "keypad" ? "true" : "false")" @onclick='() => Toggle("keypad")'><PhoneIcon Name="keypad" />Keypad</button>
+                }
+
+                @if (!InAttendedTransfer)
+                {
+                    <button type="button" disabled="@IsBusy" aria-expanded="@(_open == "transfer" ? "true" : "false")" @onclick='() => Toggle("transfer")'><PhoneIcon Name="transfer" />Transfer</button>
+                }
+            }
+            <button type="button" class="end" @onclick="() => Run(p => p.HangUpAsync(Call.Id))"><PhoneIcon Name="end" />Hang up</button>
+        </div>
+
+        @if (_open == "keypad" && Call.State == CallState.Connected && !IsHeld)
+        {
+            <output class="phone-digits" aria-label="Keys sent">@_sent</output>
+            <Keypad OnKey="SendKey" />
+        }
+        else if (_open == "transfer" && Call.State == CallState.Connected && !InAttendedTransfer)
+        {
+            <form class="phone-transfer" @onsubmit="TransferNow" @onsubmit:preventDefault>
+                <label>Transfer to
+                    <input type="tel" autocomplete="off" placeholder="Number or extension" @bind="_destination" @bind:event="oninput" />
+                </label>
+                <div class="phone-actions wide">
+                    <button type="submit" disabled="@(Destination.Length == 0)">Transfer now</button>
+                    <button type="button" disabled="@(Destination.Length == 0 || !HasFreeLine)" title="@(HasFreeLine ? null : "End the other call first")" @onclick="AskFirst">Talk to them first</button>
+                </div>
+            </form>
+        }
+    }
+</section>

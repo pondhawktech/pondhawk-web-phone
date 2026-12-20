@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <Description>The web phone's user interface for Blazor: dial pad, calls, transfers, devices, ringtone, and click-to-call. Works with any IPhoneClient.</Description>
+    <!-- CA2007: components must come back to the renderer's context after an await. -->
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Pondhawk.Phone/Pondhawk.Phone.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pondhawk.Phone.Blazor.Tests" />
+  </ItemGroup>
+
+</Project>

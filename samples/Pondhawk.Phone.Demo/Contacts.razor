@@ -1,0 +1,19 @@
+@page "/"
+<h1>Contacts</h1>
+<table>
+    <tbody>
+        @foreach (var (name, number) in All)
+        {
+            <tr><td>@name</td><td><PhoneLink Number="@number" /></td></tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    internal static readonly (string Name, string Number)[] All =
+    [
+        ("Echo test", "*43"), ("Linphone", "101"), ("Example customer", "(813) 555-0100"),
+    ];
+
+    internal static string PageFor(string number) => $"caller/{Uri.EscapeDataString(number)}";
+}

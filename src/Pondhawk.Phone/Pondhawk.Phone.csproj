@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The folders are layers. DependencyRuleTests says which may use which. -->
+  <PropertyGroup>
+    <Description>A two-line business phone for .NET apps: the API, the call rules, a client that runs inside the app, and a simulator. Add Pondhawk.Phone.WebRtc for real calls and Pondhawk.Phone.Blazor for the user interface.</Description>
+  </PropertyGroup>
+
+  <!-- Pondhawk.Logging brings [Sensitive], which keeps credentials out of logs. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Pondhawk.Logging" />
+  </ItemGroup>
+
+</Project>

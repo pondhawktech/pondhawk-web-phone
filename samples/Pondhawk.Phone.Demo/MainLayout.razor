@@ -1,0 +1,13 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject IServiceProvider Services
+
+<nav><strong>Phone demo</strong><NavLink href="" Match="NavLinkMatch.All">Contacts</NavLink><NavLink href="notes">Notes</NavLink></nav>
+<main>@Body</main>
+@if (Services.GetService<SimulationPhoneProvider>() is { } simulator)
+{
+    <FarEnd Simulator="simulator" />
+}
+
+@* Outside the page body, so a call goes on while the pages change. *@
+<SoftPhone OnIncomingCall="call => Navigation.NavigateTo(Contacts.PageFor(call.RemoteParty.Number))" />

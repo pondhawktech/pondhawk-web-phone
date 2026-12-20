@@ -1,0 +1,59 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build Pondhawk.WebPhone.slnx --configuration Release
+
+      - name: Test
+        run: dotnet test Pondhawk.WebPhone.slnx --no-build --configuration Release --blame-hang --blame-hang-timeout 3m
+
+      - name: Test the JavaScript
+        working-directory: src/Pondhawk.Phone.WebRtc/js
+        run: npm test
+
+      - name: Pack, and build an app from the packages
+        run: scripts/pack.sh 0.0.0-check artifacts/check
+
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Pondhawk.WebPhone.slnx
+
+      - name: Formatting
+        run: dotnet format Pondhawk.WebPhone.slnx --verify-no-changes --no-restore
+
+      - name: Vulnerable packages
+        run: |
+          dotnet list Pondhawk.WebPhone.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          ! grep -q "has the following vulnerable packages" vulnerable.txt

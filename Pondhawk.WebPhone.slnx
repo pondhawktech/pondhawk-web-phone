@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Pondhawk.Phone.Demo/Pondhawk.Phone.Demo.csproj" />
+    <Project Path="samples/Pondhawk.Phone.PbxCheck/Pondhawk.Phone.PbxCheck.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Pondhawk.Phone.Blazor/Pondhawk.Phone.Blazor.csproj" />
+    <Project Path="src/Pondhawk.Phone/Pondhawk.Phone.csproj" />
+    <Project Path="src/Pondhawk.Phone.WebRtc/Pondhawk.Phone.WebRtc.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pondhawk.Phone.Architecture.Tests/Pondhawk.Phone.Architecture.Tests.csproj" />
+    <Project Path="tests/Pondhawk.Phone.Blazor.Tests/Pondhawk.Phone.Blazor.Tests.csproj" />
+    <Project Path="tests/Pondhawk.Phone.ProviderContractTests/Pondhawk.Phone.ProviderContractTests.csproj" />
+    <Project Path="tests/Pondhawk.Phone.Tests/Pondhawk.Phone.Tests.csproj" />
+    <Project Path="tests/Pondhawk.Phone.WebRtc.Tests/Pondhawk.Phone.WebRtc.Tests.csproj" />
+  </Folder>
+</Solution>

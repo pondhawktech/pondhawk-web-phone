@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>WebRTC phone check</title><base href="/" /></head>
+<body>
+<div id="app">Loading</div>
+<script>
+  // Lets the check measure audio and break the connection. The phone does not know.
+  const peers = [], sockets = [];
+  window.RTCPeerConnection = class extends RTCPeerConnection { constructor(...a) { super(...a); peers.push(this); } };
+  window.WebSocket = class extends WebSocket { constructor(...a) { super(...a); sockets.push(this); } };
+  window.check = {
+    count: () => peers.length,
+    async audio(index) {
+      const all = [...(await peers[index].getStats()).values()];
+      const of = type => all.find(s => s.type === type && s.kind === 'audio') ?? {};
+      return [of('inbound-rtp').packetsReceived ?? 0, of('outbound-rtp').packetsSent ?? 0, of('inbound-rtp').totalAudioEnergy ?? 0];
+    },
+    closeSocket: () => sockets.at(-1).close(),
+    killSocket() { const s = sockets.at(-1); s.send = () => {}; s.onmessage = () => {}; }, // open, and nobody there
+    report: (passed, log) => fetch('/result', { method: 'POST', body: JSON.stringify({ passed, log }) }),
+  };
+</script>
+<script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>

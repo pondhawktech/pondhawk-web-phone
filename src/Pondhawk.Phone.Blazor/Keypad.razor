@@ -1,0 +1,30 @@
+<div class="phone-keypad">
+    @foreach (var (key, letters) in Keys)
+    {
+        <button type="button" @key="key" @onclick="() => OnKey.InvokeAsync(key)" aria-label="@Label(key)">
+            <span>@key</span><small>@letters</small>
+        </button>
+    }
+</div>
+
+@code {
+    /// <summary>A key was pressed.</summary>
+    [Parameter]
+    public EventCallback<char> OnKey { get; set; }
+
+    private static readonly (char Key, string Letters)[] Keys =
+    [
+        ('1', ""), ('2', "ABC"), ('3', "DEF"), ('4', "GHI"), ('5', "JKL"), ('6', "MNO"),
+        ('7', "PQRS"), ('8', "TUV"), ('9', "WXYZ"), ('*', ""), ('0', "+"), ('#', ""),
+    ];
+
+    private static string Label(char key) => key switch { '*' => "Star", '#' => "Hash", _ => key.ToString() };
+
+    internal static DtmfDigit? ToDigit(char key) => key switch
+    {
+        >= '0' and <= '9' => (DtmfDigit)(key - '0'),
+        '*' => DtmfDigit.Star,
+        '#' => DtmfDigit.Hash,
+        _ => null,
+    };
+}

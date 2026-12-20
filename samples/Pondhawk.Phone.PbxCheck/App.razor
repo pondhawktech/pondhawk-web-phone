@@ -1,0 +1,29 @@
+@namespace Pondhawk.Phone.PbxCheck
+@using Microsoft.JSInterop
+@inject IJSRuntime JavaScript
+@inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Components
+
+<pre>@string.Join('\n', _log)</pre>
+
+@code {
+    private readonly List<string> _log = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var checks = new Checks(JavaScript, line =>
+        {
+            _log.Add(line);
+            StateHasChanged();
+        });
+
+        var uri = new Uri(Navigation.Uri);
+        var passed = await checks.RunAsync(new Uri(uri, "/config"), uri.Query.TrimStart('?'));
+        await JavaScript.InvokeVoidAsync("check.report", passed, string.Join('\n', _log));
+    }
+}

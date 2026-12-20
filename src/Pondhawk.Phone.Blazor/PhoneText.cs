@@ -1,0 +1,74 @@
+// Copyright (c) Pond Hawk Technologies Inc. All rights reserved.
+
+namespace Pondhawk.Phone.Blazor;
+
+/// <summary>The words the phone uses.</summary>
+internal static class PhoneText
+{
+    public static string Name(RemoteParty party) =>
+        string.IsNullOrWhiteSpace(party.DisplayName) || party.DisplayName == party.Number
+            ? PhoneNumber.ToDisplay(party.Number)
+            : party.DisplayName;
+
+    /// <summary>The number, when the name is something else.</summary>
+    public static string? Number(RemoteParty party) =>
+        PhoneNumber.ToDisplay(party.Number) is var number && number != Name(party) ? number : null;
+
+    public static string Of(PhoneCallSnapshot call) => call switch
+    {
+        { IsTerminal: true } => Ended(call),
+        { PendingOperation: CallOperation.Answering } => "Answering…",
+        { PendingOperation: CallOperation.Holding } => "Holding…",
+        { PendingOperation: CallOperation.Resuming } => "Resuming…",
+        { PendingOperation: CallOperation.Transferring } => "Transferring…",
+        { PendingOperation: CallOperation.Disconnecting } or { State: CallState.Disconnecting } => "Ending…",
+        { State: CallState.IncomingRinging } => "Incoming call",
+        { State: CallState.Created or CallState.OutgoingDialing } => "Calling…",
+        { State: CallState.OutgoingRinging or CallState.EarlyMedia } => "Ringing…",
+        { State: CallState.Connecting } => "Connecting…",
+        _ when call.HoldState.HasFlag(HoldState.LocalHeld) => "On hold",
+        _ when call.HoldState.HasFlag(HoldState.RemoteHeld) => "They put you on hold",
+        _ => "Connected",
+    };
+
+    public static string Of(AttendedTransferState state) => state switch
+    {
+        AttendedTransferState.ConsultationRinging => "Ringing. The first caller is on hold.",
+        AttendedTransferState.ConsultationConnected => "Connected. The first caller is on hold.",
+        AttendedTransferState.Completing => "Transferring…",
+        AttendedTransferState.Cancelling or AttendedTransferState.RecoveringOriginal => "Bringing the first caller back…",
+        _ => "Calling. The first caller is on hold.",
+    };
+
+    public static string Of(PhoneConnectionState connection, RegistrationSnapshot? registration) => connection switch
+    {
+        PhoneConnectionState.Incompatible => "This app and the phone are different versions",
+        PhoneConnectionState.Disconnected => "Phone off",
+        PhoneConnectionState.Connecting or PhoneConnectionState.Reconnecting => "Starting…",
+        _ => registration?.State switch
+        {
+            RegistrationState.Registered or RegistrationState.Refreshing => "Ready",
+            RegistrationState.Starting or RegistrationState.Registering => "Connecting…",
+            RegistrationState.Retrying => "No connection. Trying again…",
+            RegistrationState.Failed => registration.Failure?.Message ?? "Could not connect",
+            _ => "Not connected",
+        },
+    };
+
+    private static string Ended(PhoneCallSnapshot call) => call.Disposition switch
+    {
+        CallDisposition.Missed => "Missed call",
+        CallDisposition.Rejected => "Declined",
+        CallDisposition.BlindTransferred or CallDisposition.AttendedTransferred => "Transferred",
+        CallDisposition.Failed => call.Failure?.Reason switch
+        {
+            PhoneFailureReason.Busy => "Busy",
+            PhoneFailureReason.NotFound or PhoneFailureReason.InvalidDestination => "That number does not exist",
+            PhoneFailureReason.RemoteRejected => "They declined the call",
+            PhoneFailureReason.TemporarilyUnavailable or PhoneFailureReason.RequestTimeout => "No answer",
+            PhoneFailureReason.Forbidden => "This call is not allowed",
+            _ => call.Failure?.Message ?? "The call failed",
+        },
+        _ => "Call ended",
+    };
+}

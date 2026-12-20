@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- The web phone in an ordinary app. See README.md. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Pondhawk.Phone.Blazor/Pondhawk.Phone.Blazor.csproj" />
+    <ProjectReference Include="../../src/Pondhawk.Phone/Pondhawk.Phone.csproj" />
+    <ProjectReference Include="../../src/Pondhawk.Phone.WebRtc/Pondhawk.Phone.WebRtc.csproj" />
+  </ItemGroup>
+
+</Project>

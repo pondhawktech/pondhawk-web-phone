@@ -1,0 +1,372 @@
+// Copyright (c) Pond Hawk Technologies Inc. All rights reserved.
+
+using Microsoft.Extensions.Time.Testing;
+using Pondhawk.Phone.InProcess;
+using Pondhawk.Phone.Providers;
+using Pondhawk.Phone.WebRtc;
+
+namespace Pondhawk.Phone.WebRtc.Tests;
+
+/// <summary>What this provider decides for itself: registration retry, and how calls end.</summary>
+public sealed class WebRtcPhoneProviderTests : IAsyncDisposable
+{
+    private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(30);
+
+    private readonly FakeEngine _engine = new();
+    private readonly FakeTimeProvider _time = new();
+    private readonly WebRtcPhoneProvider _provider;
+
+    public WebRtcPhoneProviderTests() => _provider = new WebRtcPhoneProvider(
+        _engine, new WebRtcPhoneOptions { Server = new Uri("wss://pbx.example.test:8089/ws") }, _time);
+
+    public ValueTask DisposeAsync() => _provider.DisposeAsync();
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    // ---------------------------------------------------------------------
+    // Registration
+    // ---------------------------------------------------------------------
+
+    [Fact]
+    public async Task A_refused_login_is_never_tried_again()
+    {
+        // The PBX blocks an address that repeats a refused login, which would take the desk phones
+        // at that address down too.
+        _engine.Silent.Add("register");
+        await RegisterAsync();
+
+        _engine.Report(new EngineEvent { Type = "registration-failed", Cause = "Authentication Error", Status = 401 });
+        _engine.Report(new EngineEvent { Type = "disconnected" });
+        _time.Advance(TimeSpan.FromHours(1));
+
+        var last = LastRegistration();
+        last.State.ShouldBe(RegistrationState.Failed);
+        last.Failure!.Reason.ShouldBe(PhoneFailureReason.Unauthorized);
+        _engine.Operations.ShouldBe(["register", "unregister"]);
+    }
+
+    [Fact]
+    public async Task A_PBX_error_is_retried_after_the_configured_wait()
+    {
+        _engine.Silent.Add("register");
+        await RegisterAsync();
+
+        _engine.Report(new EngineEvent { Type = "registration-failed", Cause = "Unavailable", Status = 503 });
+
+        var retrying = LastRegistration();
+        retrying.State.ShouldBe(RegistrationState.Retrying);
+        retrying.RetryAttempt.ShouldBe(1);
+        retrying.NextRetryAt.ShouldBe(_time.GetUtcNow() + RetryInterval);
+
+        _time.Advance(RetryInterval);
+        LastRegistration().State.ShouldBe(RegistrationState.Registered);
+        LastRegistration().RetryAttempt.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Retrying_stops_at_the_configured_maximum()
+    {
+        await RegisterAsync(maximumRetries: 2);
+
+        for (var i = 0; i < 3; i++)
+        {
+            _engine.Report(new EngineEvent { Type = "disconnected", Status = 1006 });
+        }
+
+        LastRegistration().State.ShouldBe(RegistrationState.Failed);
+        _engine.Operations.ShouldContain("unregister");
+    }
+
+    [Fact]
+    public async Task A_connection_that_no_longer_answers_is_replaced()
+    {
+        // What a dropped VPN looks like: the connection is open, and nobody is there.
+        await RegisterAsync();
+        _engine.Silent.Add("refresh");
+
+        _time.Advance(TimeSpan.FromMinutes(1));
+        _engine.Operations.ShouldContain("refresh");
+        _engine.Report(new EngineEvent { Type = "registration-failed", Cause = "Request Timeout" });
+
+        _engine.Operations.ShouldContain("reconnect");
+        LastRegistration().State.ShouldBe(RegistrationState.Retrying);
+
+        _engine.Report(new EngineEvent { Type = "registered" });
+        LastRegistration().State.ShouldBe(RegistrationState.Registered);
+    }
+
+    [Fact]
+    public async Task Renewing_a_registration_is_not_reported_as_news()
+    {
+        await RegisterAsync();
+        _time.Advance(TimeSpan.FromMinutes(10));
+        Events().OfType<RegistrationStateChangedEvent>().Count().ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_phone_open_in_another_tab_or_without_a_microphone_says_so()
+    {
+        _engine.Silent.Add("register");
+        await RegisterAsync();
+
+        _engine.Report(new EngineEvent
+        {
+            Type = "registration-refused",
+            Reason = PhoneFailureReason.AudioDeviceUnavailable,
+            Message = "No microphone was found.",
+        });
+
+        LastRegistration().State.ShouldBe(RegistrationState.Failed);
+        LastRegistration().Failure!.Message.ShouldBe("No microphone was found.");
+    }
+
+    // ---------------------------------------------------------------------
+    // How calls end
+    // ---------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(486, PhoneFailureReason.Busy)]
+    [InlineData(404, PhoneFailureReason.NotFound)]
+    [InlineData(484, PhoneFailureReason.InvalidDestination)]
+    [InlineData(603, PhoneFailureReason.RemoteRejected)]
+    [InlineData(503, PhoneFailureReason.TemporarilyUnavailable)]
+    public async Task A_call_the_PBX_refuses_says_why(int status, PhoneFailureReason expected)
+    {
+        var call = await DialAsync(connected: false);
+        _engine.Ended(call.Value, "remote", "Rejected", status);
+
+        var ended = Ended(call);
+        ended.Disposition.ShouldBe(CallDisposition.Failed);
+        ended.Failure!.Reason.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("remote", "Terminated", CallDisposition.RemoteHangUp)]
+    [InlineData("local", "Terminated", CallDisposition.LocalHangUp)]
+    [InlineData("local", "RTP Timeout", CallDisposition.Failed)]
+    public async Task A_connected_call_ends_with_what_ended_it(string originator, string cause, CallDisposition expected)
+    {
+        var call = await DialAsync();
+        _engine.Ended(call.Value, originator, cause);
+        Ended(call).Disposition.ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task A_caller_who_gives_up_is_a_missed_call()
+    {
+        await StartAsync();
+        var call = new ProviderCallId(_engine.Incoming("5551234"));
+        _engine.Ended(call.Value, "remote", "Canceled");
+        Ended(call).Disposition.ShouldBe(CallDisposition.Missed);
+    }
+
+    [Fact]
+    public async Task A_call_that_would_be_silent_fails_and_explains_itself()
+    {
+        var call = await DialAsync(connected: false);
+        _engine.Report(new EngineEvent
+        {
+            Type = "ended",
+            CallId = call.Value,
+            Originator = "local",
+            Cause = "Canceled",
+            Reason = PhoneFailureReason.MediaFailure,
+            Message = "The browser hides this computer's network address.",
+        });
+
+        Ended(call).Disposition.ShouldBe(CallDisposition.Failed);
+        Ended(call).Failure!.Reason.ShouldBe(PhoneFailureReason.MediaFailure);
+    }
+
+    // ---------------------------------------------------------------------
+    // Transfer
+    // ---------------------------------------------------------------------
+
+    [Fact]
+    public async Task A_consultation_the_PBX_ends_before_it_answers_was_transferred()
+    {
+        _engine.Silent.Add("attendedTransfer");
+        var (original, consultation) = await BeginAttendedAsync();
+
+        // Asterisk ends the consultation as soon as it has joined the others, which can be before
+        // its answer to the request arrives.
+        _engine.Ended(consultation.Value, "remote", "Terminated");
+        Events().OfType<CallTerminatedEvent>().ShouldBeEmpty("nobody knows yet whether it was transferred");
+
+        _engine.Transfer(original.Value, TransferProgress.Accepted);
+        _engine.Ended(original.Value, "remote", "Terminated");
+
+        Ended(consultation).Disposition.ShouldBe(CallDisposition.AttendedTransferred);
+        Ended(original).Disposition.ShouldBe(CallDisposition.AttendedTransferred);
+    }
+
+    [Fact]
+    public async Task A_refused_transfer_leaves_the_customer_connected_and_reports_who_hung_up()
+    {
+        _engine.Silent.Add("attendedTransfer");
+        var (original, consultation) = await BeginAttendedAsync();
+
+        _engine.Ended(consultation.Value, "remote", "Terminated");
+        _engine.Transfer(original.Value, TransferProgress.Failed, status: 603);
+
+        Ended(consultation).Disposition.ShouldBe(CallDisposition.RemoteHangUp);
+        Events().OfType<CallTerminatedEvent>().ShouldHaveSingleItem();
+
+        (await _provider.HoldAsync(original, Token)).Accepted.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Hanging_up_during_a_transfer_does_not_leave_the_other_call_behind()
+    {
+        _engine.Silent.Add("attendedTransfer");
+        var (original, consultation) = await BeginAttendedAsync();
+
+        _engine.Ended(consultation.Value, "remote", "Terminated");
+        await _provider.HangUpAsync(original, Token);
+
+        Ended(original).Disposition.ShouldBe(CallDisposition.LocalHangUp);
+        Ended(consultation).Disposition.ShouldBe(CallDisposition.RemoteHangUp);
+    }
+
+    [Fact]
+    public async Task The_phone_leaves_a_completed_transfer_even_if_the_PBX_does_not_hang_up()
+    {
+        var (original, consultation) = await BeginAttendedAsync();
+
+        Ended(original).Disposition.ShouldBe(CallDisposition.AttendedTransferred);
+        Ended(consultation).Disposition.ShouldBe(CallDisposition.AttendedTransferred);
+    }
+
+    // ---------------------------------------------------------------------
+    // Keypad, and the whole phone
+    // ---------------------------------------------------------------------
+
+    [Fact]
+    public async Task Every_key_sends_its_own_tone()
+    {
+        var call = await DialAsync();
+
+        foreach (var digit in Enum.GetValues<DtmfDigit>())
+        {
+            var sent = await _provider.SendDtmfAsync(call, new DtmfRequest(digit), Token);
+            sent.Accepted.ShouldBe(digit != DtmfDigit.Flash, "browsers have no hook-flash");
+        }
+
+        string.Concat(_engine.Operations.Where(o => o.StartsWith("dtmf", StringComparison.Ordinal)).Select(o => o.Split(' ')[2]))
+            .ShouldBe("0123456789*#ABCD");
+    }
+
+    [Fact]
+    public async Task The_whole_phone_completes_an_attended_transfer()
+    {
+        await using var phone = new InProcessPhoneClient(_provider);
+        await phone.ConnectAsync(Token);
+        await phone.RegisterAsync(new RegistrationRequest(AccountId.Primary, "110", "pbx.example.test", "secret"), Token);
+
+        var customer = _engine.Incoming("5551234");
+        await UntilAsync(phone, s => s.Calls.Count == 1);
+        var callId = phone.CurrentSnapshot!.Calls.Single().Id;
+        await phone.AnswerAsync(callId, Token);
+        await UntilAsync(phone, s => s.Calls.Single().State == CallState.Connected);
+
+        var begun = await phone.BeginAttendedTransferAsync(callId, "101", Token);
+        begun.IsAccepted.ShouldBeTrue();
+        await UntilAsync(phone, s => s.AttendedTransfers.Single().State == AttendedTransferState.ConsultationRinging);
+
+        var consultation = _engine.Operations.Single(o => o.StartsWith("call ", StringComparison.Ordinal)).Split(' ')[1];
+        _engine.State(consultation, CallState.Connecting);
+        _engine.State(consultation, CallState.Connected);
+        await UntilAsync(phone, s => s.AttendedTransfers.Single().State == AttendedTransferState.ConsultationConnected);
+
+        (await phone.CompleteAttendedTransferAsync(begun.Value, Token)).IsAccepted.ShouldBeTrue();
+        await UntilAsync(phone, s =>
+            s.AttendedTransfers.Single().State == AttendedTransferState.Completed
+            && s.Calls.Count == 2 && s.Calls.All(c => c.Disposition == CallDisposition.AttendedTransferred));
+
+        _engine.Operations.ShouldContain($"attendedTransfer {customer} {consultation} 101");
+    }
+
+    private static async Task UntilAsync(InProcessPhoneClient phone, Func<PhoneSnapshot, bool> condition)
+    {
+        using var giveUp = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        giveUp.CancelAfter(TimeSpan.FromSeconds(10));
+
+        await foreach (var _ in phone.ReadEventsAsync(giveUp.Token))
+        {
+            if (condition(phone.CurrentSnapshot!))
+            {
+                return;
+            }
+        }
+    }
+
+    private Task StartAsync() => _provider.StartAsync(new ProviderStartOptions(), Token);
+
+    private async Task RegisterAsync(int maximumRetries = 0)
+    {
+        await StartAsync();
+
+        var result = await _provider.RegisterAsync(
+            AccountId.Primary,
+            new ProviderRegistrationOptions
+            {
+                UserName = "110",
+                Domain = "pbx.example.test",
+                Password = "secret",
+                RetryInterval = RetryInterval,
+                MaximumRetries = maximumRetries,
+            },
+            Token);
+
+        result.Accepted.ShouldBeTrue();
+    }
+
+    private async Task<ProviderCallId> DialAsync(bool connected = true)
+    {
+        await StartAsync();
+        return await PlaceAsync(connected);
+    }
+
+    private async Task<ProviderCallId> PlaceAsync(bool connected = true)
+    {
+        var call = (await _provider.MakeCallAsync(AccountId.Primary, "101", CallToken.New(), Token)).Value;
+
+        if (connected)
+        {
+            _engine.State(call.Value, CallState.Connecting);
+            _engine.State(call.Value, CallState.Connected);
+        }
+
+        return call;
+    }
+
+    private async Task<(ProviderCallId Original, ProviderCallId Consultation)> BeginAttendedAsync()
+    {
+        var original = await DialAsync();
+        var consultation = await PlaceAsync();
+        (await _provider.AttendedTransferAsync(original, consultation, "101", Token)).Accepted.ShouldBeTrue();
+        return (original, consultation);
+    }
+
+    private readonly List<ProviderEvent> _seen = [];
+
+    private List<ProviderEvent> Events()
+    {
+        // Every event is written before the call that caused it returns, so none is still on its way.
+        using var none = new CancellationTokenSource();
+        var reader = _provider.ReadEventsAsync(none.Token).GetAsyncEnumerator(none.Token);
+
+        while (reader.MoveNextAsync().AsTask() is { IsCompletedSuccessfully: true, Result: true })
+        {
+            _seen.Add(reader.Current);
+        }
+
+        none.Cancel();
+        return _seen;
+    }
+
+    private RegistrationStateChangedEvent LastRegistration() => Events().OfType<RegistrationStateChangedEvent>().Last();
+
+    private CallTerminatedEvent Ended(ProviderCallId call) =>
+        Events().OfType<CallTerminatedEvent>().Single(e => e.CallId == call);
+}

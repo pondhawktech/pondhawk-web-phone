@@ -1,0 +1,33 @@
+name: publish
+
+# A version tag (v0.1.0) publishes the web phone's packages to GitHub Packages. They are private.
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Test
+        run: dotnet test Pondhawk.WebPhone.slnx --configuration Release
+
+      - name: Pack, and build an app from the packages
+        run: scripts/pack.sh "${GITHUB_REF_NAME#v}" artifacts/packages
+
+      - name: Publish
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          dotnet nuget push "artifacts/packages/*.nupkg"
+          --source https://nuget.pkg.github.com/pondhawktech/index.json --api-key "$TOKEN"

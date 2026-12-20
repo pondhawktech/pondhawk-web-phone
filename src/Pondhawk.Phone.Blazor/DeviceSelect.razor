@@ -1,0 +1,30 @@
+<label class="phone-device">@Label
+    <select value="@Selected" @onchange="e => OnSelect.InvokeAsync((string?)e.Value)">
+        @if (Devices.All(d => d.Id != Selected))
+        {
+            <option value="" selected disabled>Browser default</option>
+        }
+        @foreach (var device in Devices)
+        {
+            <option @key="device.Id" value="@device.Id" selected="@(device.Id == Selected)">@device.DisplayName</option>
+        }
+    </select>
+</label>
+
+@code {
+    /// <summary>What the device is for.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    /// <summary>The devices to choose from.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<AudioDevice> Devices { get; set; } = [];
+
+    /// <summary>The device in use, when it is known.</summary>
+    [Parameter]
+    public string? Selected { get; set; }
+
+    /// <summary>A device was chosen.</summary>
+    [Parameter]
+    public EventCallback<string?> OnSelect { get; set; }
+}

@@ -1,0 +1,35 @@
+@implements IDisposable
+<time class="phone-timer">@Text</time>
+
+@code {
+    private System.Threading.Timer? _timer;
+
+    /// <summary>When the call was answered.</summary>
+    [Parameter, EditorRequired]
+    public DateTimeOffset Since { get; set; }
+
+    private string Text
+    {
+        get
+        {
+            var elapsed = DateTimeOffset.UtcNow - Since;
+            elapsed = elapsed < TimeSpan.Zero ? TimeSpan.Zero : elapsed;
+            return elapsed.TotalHours >= 1
+                ? $"{(int)elapsed.TotalHours}:{elapsed.Minutes:00}:{elapsed.Seconds:00}"
+                : $"{elapsed.Minutes}:{elapsed.Seconds:00}";
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Only this element is drawn again each second, not the whole phone.
+            _timer = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, 1000, 1000);
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => _timer?.Dispose();
+}

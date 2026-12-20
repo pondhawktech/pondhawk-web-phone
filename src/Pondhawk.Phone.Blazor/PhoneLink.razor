@@ -1,0 +1,25 @@
+@inject PhoneUi Ui
+@if (PhoneNumber.ToDial(Number).Length == 0)
+{
+    @ChildContent
+}
+else
+{
+    <button type="button" class="pondhawk-phone-link" title="@($"Call {Number}")" @onclick="() => Ui.CallAsync(Number)" @onclick:stopPropagation @attributes="Attributes">
+        @if (ChildContent is null) { @Number } else { @ChildContent }
+    </button>
+}
+
+@code {
+    /// <summary>The number to call, with or without punctuation.</summary>
+    [Parameter, EditorRequired]
+    public string? Number { get; set; }
+
+    /// <summary>What to show. The number itself when left out.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Extra attributes for the button, such as a class.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}
