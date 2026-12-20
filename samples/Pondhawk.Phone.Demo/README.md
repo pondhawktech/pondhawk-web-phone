@@ -30,5 +30,8 @@ After the app is built, connect and register (see `StartPhoneAsync` in `Program.
 ```
 
 - On any page: `<PhoneLink Number="(813) 555-0100" />`, or `await PhoneUi.CallAsync(number)` from code.
-- Colors and sizes: set the `--phone-*` variables at the top of `phone.css`. Dark mode follows the app's `color-scheme`.
+- **Colors, corners, font and text size follow the app's Telerik theme**, light or dark, with nothing to set up. Without
+  Telerik the phone uses its own colors and the app's font, and dark mode follows the app's `color-scheme`.
+- To change any of it, set the `--phone-*` variables at the top of `phone.css`.
+- The phone floats above Telerik's windows, so a call can be answered while one is open (`--phone-z-index`).
 - `<SoftPhone Floating="false" />` puts the phone in the page instead of the corner.

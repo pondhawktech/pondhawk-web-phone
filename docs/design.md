@@ -101,6 +101,16 @@ Passed 2026-12-19.
 - The PBX takes 10 digits, or 1 and 10 digits, without `+`. Click-to-call removes punctuation and the `+` of `+1`.
 - A reload or closed tab ends the call, so the browser asks first during a call.
 
+## In an app that uses Telerik
+
+The phone reads the theme's `--kendo-*` variables when they exist, so it follows the theme without a Telerik reference.
+Checked 2026-12-20 with Telerik UI for Blazor 16.1 in headless Chrome, themes Meridian (light and dark), Default and
+Bootstrap: an incoming call over an open modal window is visible and can be answered.
+
+- Telerik's style sheet puts windows at layer 11500 and popups at 12000. The phone is at 11900.
+- White on the Default theme's green has a contrast of only 2.7. That is Telerik's own pair; its Success button is the same.
+- The device lists are the browser's own, so they look plainer than Telerik's.
+
 ## Pilot
 
 Passed 2026-12-20, by the owner with a headset:

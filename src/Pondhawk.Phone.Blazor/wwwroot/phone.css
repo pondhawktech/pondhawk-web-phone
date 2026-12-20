@@ -1,22 +1,31 @@
-/* Set any --phone-* variable on :root or around the phone to match the app. */
+/*
+  Set any --phone-* variable on :root or around the phone to match the app. Where one is not set, the
+  phone follows the app's Telerik (Kendo) theme, if it has one, and otherwise uses its own value.
+*/
 .pondhawk-phone {
-  --accent: var(--phone-accent, #1f6feb);
-  --on-accent: var(--phone-on-accent, #fff);
-  --answer: var(--phone-answer, #1a7f37);
-  --danger: var(--phone-danger, #c62828);
-  --surface: var(--phone-surface, light-dark(#fff, #1c2128));
-  --raised: var(--phone-raised, light-dark(#f1f4f8, #2a313b));
-  --text: var(--phone-text, light-dark(#1b2430, #e6ebf1));
-  --quiet: var(--phone-quiet, light-dark(#566273, #a3afbe));
-  --line: var(--phone-line, light-dark(#d5dce5, #3a4350));
-  --radius: var(--phone-radius, 12px);
+  --accent: var(--phone-accent, var(--kendo-color-primary, #1f6feb));
+  --on-accent: var(--phone-on-accent, var(--kendo-color-on-primary, #fff));
+  --answer: var(--phone-answer, var(--kendo-color-success, #1a7f37));
+  --on-answer: var(--phone-on-answer, var(--kendo-color-on-success, #fff));
+  --danger: var(--phone-danger, var(--kendo-color-error, #c62828));
+  --on-danger: var(--phone-on-danger, var(--kendo-color-on-error, #fff));
+  --surface: var(--phone-surface, var(--kendo-color-surface-alt, light-dark(#fff, #1c2128)));
+  --raised: var(--phone-raised, var(--kendo-color-base, light-dark(#f1f4f8, #2a313b)));
+  --text: var(--phone-text, var(--kendo-color-on-app-surface, light-dark(#1b2430, #e6ebf1)));
+  --quiet: var(--phone-quiet, var(--kendo-color-subtle, light-dark(#566273, #a3afbe)));
+  --line: var(--phone-line, var(--kendo-color-border, light-dark(#d5dce5, #3a4350)));
+  --radius: var(--phone-radius, var(--kendo-border-radius-xl, 12px));
+  --corner: var(--phone-corner, var(--kendo-border-radius-md, calc(var(--radius) * .67)));
   width: var(--phone-width, 320px);
   max-width: 100%;
   color: var(--text);
-  font: 400 14px/1.4 var(--phone-font, system-ui, sans-serif);
+  font-family: var(--phone-font, var(--kendo-font-family, inherit));
+  font-size: var(--phone-font-size, var(--kendo-font-size, 14px));
+  font-weight: 400;
+  line-height: 1.4;
 }
 .pondhawk-phone.floating {
-  position: fixed; right: 20px; bottom: 20px; z-index: var(--phone-z-index, 1000);
+  position: fixed; right: 20px; bottom: 20px; z-index: var(--phone-z-index, 11900); /* Over Telerik's windows (11500), so a call is always seen; under its popups (12000). */
   max-width: calc(100vw - 40px); display: flex; justify-content: flex-end;
 }
 .pondhawk-phone *, .pondhawk-phone *::before { box-sizing: border-box; }
@@ -24,18 +33,18 @@
 .pondhawk-phone button, .pondhawk-phone input, .pondhawk-phone select { font: inherit; color: inherit; margin: 0; }
 .pondhawk-phone button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 6px 12px;
-  border: 0; border-radius: calc(var(--radius) * .67); background: var(--raised); cursor: pointer; touch-action: manipulation;
+  border: 0; border-radius: var(--corner); background: var(--raised); cursor: pointer; touch-action: manipulation;
 }
 .pondhawk-phone button:hover:not(:disabled) { filter: brightness(.95); }
 .pondhawk-phone button:disabled { opacity: .45; cursor: default; }
 .pondhawk-phone :is(button, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pondhawk-phone button[aria-pressed=true], .pondhawk-phone button[aria-expanded=true] { background: var(--accent); color: var(--on-accent); }
-.pondhawk-phone button.call { background: var(--answer); color: #fff; }
-.pondhawk-phone button.end { background: var(--danger); color: #fff; }
+.pondhawk-phone button.call { background: var(--answer); color: var(--on-answer); }
+.pondhawk-phone button.end { background: var(--danger); color: var(--on-danger); }
 .pondhawk-phone .phone-icon { width: 18px; height: 18px; flex: none; }
 
 .pondhawk-phone .phone-launcher { min-height: 52px; min-width: 52px; border-radius: 26px; padding: 0 17px; background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
-.pondhawk-phone .phone-launcher.busy { background: var(--answer); color: #fff; }
+.pondhawk-phone .phone-launcher.busy { background: var(--answer); color: var(--on-answer); }
 .pondhawk-phone .phone-panel { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .pondhawk-phone.floating .phone-panel { max-height: calc(100vh - 40px); overflow-y: auto; box-shadow: 0 8px 32px rgb(0 0 0 / .25); }
 
@@ -46,32 +55,33 @@
 .pondhawk-phone .phone-dot.ready { background: var(--answer); border-color: var(--answer); }
 .pondhawk-phone .phone-status { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
-.pondhawk-phone .phone-message { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: calc(var(--radius) * .67); background: var(--raised); }
+.pondhawk-phone .phone-message { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: var(--corner); background: var(--raised); }
 .pondhawk-phone .phone-message.problem { box-shadow: inset 0 0 0 1px var(--danger); }
 .pondhawk-phone .phone-message button { min-height: 28px; padding: 4px; background: transparent; }
 
-.pondhawk-phone .phone-call, .pondhawk-phone .phone-transfer-bar { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: calc(var(--radius) * .67); }
+.pondhawk-phone .phone-call, .pondhawk-phone .phone-transfer-bar { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--corner); }
 .pondhawk-phone .phone-call.held, .pondhawk-phone .phone-call.ended { border-style: dashed; }
 .pondhawk-phone .phone-call > header { display: flex; justify-content: space-between; gap: 12px; }
 .pondhawk-phone .phone-party, .pondhawk-phone .phone-transfer-bar > div:first-child { display: flex; flex-direction: column; min-width: 0; }
-.pondhawk-phone .phone-party strong { font-size: 16px; overflow-wrap: anywhere; }
+.pondhawk-phone .phone-party strong { font-size: 1.15em; overflow-wrap: anywhere; }
 .pondhawk-phone :is(.phone-party, .phone-transfer-bar, .phone-state) span { color: var(--quiet); }
 .pondhawk-phone .phone-state { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .pondhawk-phone .phone-timer { font-variant-numeric: tabular-nums; }
 .pondhawk-phone .phone-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.pondhawk-phone .phone-actions button { flex-direction: column; gap: 4px; padding: 8px 2px; font-size: 12px; }
+.pondhawk-phone .phone-actions button { flex-direction: column; gap: 4px; padding: 8px 2px; font-size: .86em; }
 .pondhawk-phone .phone-actions.wide { grid-template-columns: 1fr 1fr; }
-.pondhawk-phone .phone-actions.wide button { flex-direction: row; gap: 8px; font-size: 14px; padding: 6px 8px; }
+.pondhawk-phone .phone-actions.wide button { flex-direction: row; gap: 8px; font-size: 1em; padding: 6px 8px; }
 
 .pondhawk-phone .phone-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.pondhawk-phone .phone-keypad button { flex-direction: column; gap: 0; min-height: 48px; padding: 4px; font-size: 18px; line-height: 1.1; }
-.pondhawk-phone .phone-keypad small { font-size: 10px; min-height: 11px; color: var(--quiet); }
+.pondhawk-phone .phone-keypad button { flex-direction: column; gap: 0; min-height: 48px; padding: 4px; font-size: 1.3em; line-height: 1.1; }
+.pondhawk-phone .phone-keypad small { font-size: .55em; min-height: 1.1em; }
 .pondhawk-phone .phone-digits { min-height: 20px; text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.pondhawk-phone :is(input, select) { width: 100%; min-width: 0; min-height: 40px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: calc(var(--radius) * .67); }
+.pondhawk-phone :is(input, select) { width: 100%; min-width: 0; min-height: 40px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--corner); }
+.pondhawk-phone option { background: var(--surface); color: var(--text); } /* The list itself is the browser's, which cannot see a dark Telerik theme. */
 .pondhawk-phone .phone-dialler, .pondhawk-phone .phone-transfer, .pondhawk-phone .phone-devices { display: flex; flex-direction: column; gap: 10px; }
 .pondhawk-phone .phone-number { display: flex; gap: 6px; }
-.pondhawk-phone .phone-number input { font-size: 18px; }
+.pondhawk-phone .phone-number input { font-size: 1.3em; }
 .pondhawk-phone label { display: flex; flex-direction: column; gap: 4px; color: var(--quiet); }
 .pondhawk-phone label :is(input, select) { color: var(--text); }
 
-.pondhawk-phone-link { font: inherit; color: var(--phone-accent, #1f6feb); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.pondhawk-phone-link { font: inherit; color: var(--phone-accent, var(--kendo-color-primary, #1f6feb)); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
