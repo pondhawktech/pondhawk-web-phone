@@ -1,6 +1,6 @@
 # Call center plan
 
-Status: **decided with the owner 2026-12-20, not started.** Do not disturb, wrap-up, and call recordings that an app can
+Status: **decided with the owner 2026-12-20; step 1 half done, waiting for a PBX change.** Do not disturb, wrap-up, and call recordings that an app can
 attach to its own records.
 
 These are features for the apps we build. Their customers have agents and their own FreePBX or Asterisk. The Pondhawk PBX
@@ -49,6 +49,26 @@ the user interface and the app see the same thing. Like do not disturb today, it
   the phone must learn the real state from the PBX, or use separate on and off features.
 - The queue, announcement and call recording modules are installed and enabled.
 - Do not disturb refuses with "temporarily unavailable". That a queue then tries its next agent is not tested.
+
+## Found in step 1, 2026-12-20
+
+Test calls from extension `110` to the echo test and to itself. No PBX setting was changed.
+
+- **The phone's request arrives.** A SIP INFO with `Record: on` or `off`, sent by JsSIP, starts FreePBX's recording feature from
+  either side of a call. No extra server is needed for that.
+- **FreePBX's own feature is not good enough.** It is off for `110` (`recording/ondemand: disabled`), on and off are one toggle, and
+  it plays a beep or "access denied" to the agent.
+- **"200 OK" proves nothing.** The PBX answers 200 when it refuses the request, and when nothing happens at all, as in a call to
+  the echo test: these features work only between two connected people.
+- **A recording must be attached to the caller's channel.** In a blind transfer, one on the caller's channel went on (16.7 s) and one on
+  the agent's channel stopped at the transfer (6.7 s).
+- **Pausing works** by stopping the recording and starting it again with the append option. The paused part is not in the file.
+- An incoming call carries no id yet.
+
+**So the PBX needs two small features of our own**, record on and record off: separate, silent, safe to repeat, always acting on
+the caller's channel, and reporting the real state back to the phone.
+
+Not tested: those features, the report back, the id in both directions, an attended transfer, and the second agent pausing.
 
 ## Steps
 
