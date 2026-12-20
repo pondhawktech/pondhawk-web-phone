@@ -9,6 +9,7 @@ separate packages. Two lines, hold, mute, keypad, both kinds of transfer, device
 | `Pondhawk.Phone.Blazor` | The user interface. Brings the other one. |
 
 - **Add it to an app, or try the demo:** [samples/Pondhawk.Phone.Demo](samples/Pondhawk.Phone.Demo/README.md)
+- **Next: do not disturb, wrap-up and call recording:** [docs/call-center-plan.md](docs/call-center-plan.md)
 - **Decisions, rules, and what we learned about browsers and the PBX:** [docs/design.md](docs/design.md)
 
 ## Build
