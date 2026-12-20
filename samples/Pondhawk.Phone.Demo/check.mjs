@@ -169,6 +169,13 @@ const suites = {
       if (first.length !== count || first.join() !== second.join()) throw new Error(`the agents keep different ids: ${first} and ${second}`);
       console.log('PASS  agents: both agents keep the same id');
     };
+    // The newest recording comes first. Its length shows what is in it: no pause, and the talk after a transfer.
+    const lasts = async (least, most) => {
+      await p.until('the newest recording is there', `document.querySelector('.recordings li')?.querySelector('audio')?.duration > 0`, 30); await plays(p);
+      const seconds = await p.run(`document.querySelector('.recordings audio').duration`);
+      console.log(`      ${seconds.toFixed(1)} s from S3`);
+      if (seconds < least || seconds > most) throw new Error(`the recording should last ${least} to ${most} s`);
+    };
     try {
       await Promise.all([ready(p), ready(other)]);
       await dial(other, '600'); await p.shows('a queue call rings', 'Incoming call', 40);
@@ -178,14 +185,13 @@ const suites = {
       await says('after an attended transfer the second agent sees the recording', 'Pause recording');
       await onActive('Pause recording'); await says('and pauses it', 'Recording paused'); await pause(3000);
       await onActive('Resume recording'); await says('and resumes it', 'Pause recording'); await pause(1500);
-      await hangUp(); await same(1); await plays(p);
-      console.log(`      ${await p.run(`document.querySelector('.recordings audio').duration.toFixed(1)`)} s from S3`);
+      await hangUp(); await same(1); await lasts(4, 7);
 
       if (await p.run(`!!${find('Done')}`)) await p.press('Done');
       await dial(other, '110'); await p.press('Answer'); await p.shows('a direct call is recorded too', 'Pause recording');
       await p.press('Transfer'); await p.run(`document.querySelector('.phone-transfer input').focus()`); await p.type('111'); await p.press('Transfer now');
-      await other.press('Hold and answer'); await says('after a blind transfer it is still recorded', 'Pause recording');
-      await hangUp(); await same(2);
+      await other.press('Hold and answer'); await says('after a blind transfer it is still recorded', 'Pause recording'); await pause(4000);
+      await hangUp(); await same(2); await lasts(4, 7);
       if (other.errors.length) throw new Error(`errors in the page of 111:\n${other.errors.join('\n')}`);
     } catch (e) { await other.picture('failed'); throw new Error(`${e.message}\n111 shows: ${await other.run('document.querySelector(".pondhawk-phone")?.innerText')}`); }
     finally { await other.close(); }
