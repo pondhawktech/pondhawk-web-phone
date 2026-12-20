@@ -11,15 +11,15 @@ never has agents; it is only where we test.
 | # | Decision |
 |---|---|
 | C-1 | **FreePBX or Asterisk** is the only phone system to support. The browser code keeps what is specific to it in one place. |
-| C-2 | A caller refused by do not disturb or wrap-up gets **voicemail**. |
+| C-2 | A call refused by do not disturb or wrap-up **goes to the queue's next agent, never to an agent's voicemail**. |
 | C-3 | **Wrap-up** starts after a connected call with an outside number, in either direction. Internal calls do not count. |
 | C-4 | Wrap-up ends by **the Done button or the timer**: 60 seconds, with a button that adds 60. Each app can change the time or switch it off. |
 | C-5 | Telling a PBX **queue** to skip an agent comes later. |
 | C-6 | **The PBX records**, not the browser. |
 | C-7 | **The app's policy** says whether recording is automatic, started by the agent, or off. Pause is always available. |
 | C-8 | The notice to callers is part of the **queue's entry announcement**. |
-| C-9 | Calls without that notice (outgoing, or direct to an agent) are **recorded only after the agent gives notice and presses Record**. |
-| C-10 | A recording **continues after a transfer**, to the end of the call. |
+| C-9 | Calls without that notice (outgoing, or direct to an agent) are **recorded only after the agent gives notice and presses Record**. This is the default, for places where everyone must consent; each app can change it. |
+| C-10 | A recording **continues after a transfer**, to the end of the call. Transfers go to other agents, who know that calls are recorded. |
 | C-11 | Recordings go to **the app's S3 bucket**. The app decides who may listen and how long they are kept. |
 | C-12 | What is attached is **the app's own record**, such as a ticket or customer. No notes, outcome codes, time marks or transcripts. |
 | C-13 | **One release.** Nothing is published until this is done. |
@@ -44,13 +44,13 @@ the user interface and the app see the same thing. Like do not disturb today, it
   feature, `apprecord`, which is a **toggle**. A lost message would therefore leave the phone showing the wrong state, so
   the phone must learn the real state from the PBX, or use separate on and off features.
 - The queue, announcement and call recording modules are installed and enabled.
-- Do not disturb refuses with "temporarily unavailable". What FreePBX then does with the caller is not tested.
+- Do not disturb refuses with "temporarily unavailable". That a queue then tries its next agent is not tested.
 
 ## Steps
 
 1. **Prove recording.** On a test call, start, pause, resume and stop from a browser; send an id both ways; transfer, and see
    that the recording goes on. If SIP INFO is not good enough, the PBX needs a small service, and the plan changes.
-2. **PBX setup**, through an issue on `pondhawk-pbx`: voicemail for `110`, a test queue with an announcement, the id header, the
+2. **PBX setup**, through an issue on `pondhawk-pbx`: a test queue with an announcement, the id header, the
    upload script and a test bucket. Written so that a customer's FreePBX can use the same setup.
 3. **Availability and wrap-up** in `Pondhawk.Phone`, then in the user interface.
 4. **Recording** in `Pondhawk.Phone`: policy, state and id, with the simulator doing the same.
@@ -61,8 +61,6 @@ Steps 2 and 3 do not depend on each other.
 
 ## To settle
 
-- **After a transfer (C-10), the new person may not have had notice** on a call that did not come through the queue. Each
-  customer should check with a lawyer. Some US states require everyone's consent.
 - **Pausing for card numbers**: after a transfer, the first agent's phone can no longer pause the recording.
-- **A queue and a refused call**: a queue moves on to its next agent instead of using voicemail (C-2), until C-5 is done.
+- Until C-5 is done, a queue goes on offering calls to an agent in wrap-up, and the phone refuses each one.
 - How a customer's PBX gets permission to write to the bucket when it does not run in AWS.
