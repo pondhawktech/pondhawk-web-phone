@@ -41,7 +41,7 @@ public sealed record OperationDeadlines
     public TimeSpan Transfer { get; init; } = TimeSpan.FromSeconds(30);
 }
 
-/// <summary>How the runtime behaves while do-not-disturb is on.</summary>
+/// <summary>How the runtime refuses a call while do-not-disturb is on, or during wrap-up.</summary>
 public sealed record DoNotDisturbPolicy
 {
     /// <summary>
@@ -52,6 +52,22 @@ public sealed record DoNotDisturbPolicy
     public RejectReason RefuseWith { get; init; } = RejectReason.TemporarilyUnavailable;
 }
 
+/// <summary>The time an agent gets after an outside call, with no new calls.</summary>
+public sealed record WrapUpPolicy
+{
+    /// <summary>How long it lasts. Zero switches wrap-up off.</summary>
+    public TimeSpan Duration { get; init; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>How much time the agent gets by asking for more.</summary>
+    public TimeSpan Extension { get; init; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// The fewest digits an outside number has. A shorter number is an extension or a code such as
+    /// <c>*43</c>, and starts no wrap-up. A caller who hides their number counts as outside.
+    /// </summary>
+    public int ShortestOutsideNumber { get; init; } = 7;
+}
+
 /// <summary>How the coordinator is configured.</summary>
 public sealed record CoordinatorOptions
 {
@@ -60,6 +76,9 @@ public sealed record CoordinatorOptions
 
     /// <summary>Do-not-disturb policy.</summary>
     public DoNotDisturbPolicy DoNotDisturb { get; init; } = new();
+
+    /// <summary>Wrap-up policy.</summary>
+    public WrapUpPolicy WrapUp { get; init; } = new();
 
     /// <summary>Operation deadlines.</summary>
     public OperationDeadlines Deadlines { get; init; } = new();

@@ -148,5 +148,8 @@ public enum CallDisposition
     RefusedBusy = 9,
 
     /// <summary>An inbound call was refused because do-not-disturb was on.</summary>
-    RefusedDoNotDisturb = 10
+    RefusedDoNotDisturb = 10,
+
+    /// <summary>An inbound call was refused because the agent was finishing the work of the call before.</summary>
+    RefusedWrapUp = 11
 }

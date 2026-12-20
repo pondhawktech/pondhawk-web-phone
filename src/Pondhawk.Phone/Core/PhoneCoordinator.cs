@@ -445,6 +445,7 @@ public sealed partial class PhoneCoordinator : IAsyncDisposable
         _isMuted,
         _doNotDisturb,
         _missedWhileDoNotDisturb,
+        _wrapUp,
         _effectiveDevices);
 
     private void Emit(PhoneEvent @event, CommandId? causedBy = null)

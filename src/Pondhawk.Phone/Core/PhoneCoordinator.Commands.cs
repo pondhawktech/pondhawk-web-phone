@@ -57,6 +57,15 @@ public sealed partial class PhoneCoordinator
                 HandleSetDoNotDisturb(doNotDisturb, message);
                 break;
 
+            case EndWrapUpCommand endWrapUp:
+                SetWrapUp(null, endWrapUp.Id);
+                Accept(message);
+                break;
+
+            case ExtendWrapUpCommand extendWrapUp:
+                HandleExtendWrapUp(extendWrapUp, message);
+                break;
+
             case SendDtmfCommand dtmf:
                 HandleSendDtmf(dtmf, message);
                 break;

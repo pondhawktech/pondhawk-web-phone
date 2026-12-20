@@ -171,6 +171,19 @@ public interface IPhoneClient : IAsyncDisposable
     /// <returns>Whether the phone accepted the command.</returns>
     Task<CommandResult> SetDoNotDisturbAsync(bool enabled, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Ends the wrap-up now, so the phone takes calls again. Accepted when there is none, because
+    /// it may have run out a moment earlier.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the submission.</param>
+    /// <returns>Whether the phone accepted the command.</returns>
+    Task<CommandResult> EndWrapUpAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Gives the wrap-up more time. Refused when there is none.</summary>
+    /// <param name="cancellationToken">Cancels the submission.</param>
+    /// <returns>Whether the phone accepted the command.</returns>
+    Task<CommandResult> ExtendWrapUpAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Sends a DTMF digit on a call, holding the tone for as long as the provider chooses.</summary>
     /// <param name="callId">The call to send on.</param>
     /// <param name="digit">The digit to send.</param>

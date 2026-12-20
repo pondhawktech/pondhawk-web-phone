@@ -83,6 +83,24 @@ public sealed record PhoneLineSnapshot(
     LineState State,
     bool OwnsLocalAudio);
 
+/// <summary>Whether the phone takes a new incoming call.</summary>
+public enum PhoneAvailability
+{
+    /// <summary>Incoming calls ring.</summary>
+    Available = 0,
+
+    /// <summary>The agent is finishing the work of the call before. Incoming calls are refused.</summary>
+    WrapUp = 1,
+
+    /// <summary>The agent asked not to be disturbed. Incoming calls are refused.</summary>
+    DoNotDisturb = 2
+}
+
+/// <summary>The time an agent has after a call to finish its work, with no new calls.</summary>
+/// <param name="CallId">The call that ended.</param>
+/// <param name="EndsAt">When the phone takes calls again by itself.</param>
+public sealed record WrapUpSnapshot(CallId CallId, DateTimeOffset EndsAt);
+
 /// <summary>
 /// The complete authoritative state of the phone at one instant.
 /// </summary>
@@ -105,6 +123,7 @@ public sealed record PhoneLineSnapshot(
 /// switched off — the calls themselves remain in the event stream, so a consumer keeping history
 /// loses nothing.
 /// </param>
+/// <param name="WrapUp">The wrap-up in progress, if there is one.</param>
 /// <param name="AudioDevices">The devices currently in effect.</param>
 public sealed record PhoneSnapshot(
     HostInstanceId HostInstanceId,
@@ -118,8 +137,18 @@ public sealed record PhoneSnapshot(
     bool IsMuted,
     bool DoNotDisturb,
     int MissedWhileDoNotDisturb,
+    WrapUpSnapshot? WrapUp,
     EffectiveAudioDevices AudioDevices)
 {
+    /// <summary>
+    /// Whether the phone takes a new incoming call. Do-not-disturb wins over wrap-up, because it
+    /// stays on when the wrap-up ends.
+    /// </summary>
+    public PhoneAvailability Availability =>
+        DoNotDisturb ? PhoneAvailability.DoNotDisturb
+        : WrapUp is not null ? PhoneAvailability.WrapUp
+        : PhoneAvailability.Available;
+
     /// <summary>
     /// Compares by content, so two snapshots describing the same phone are equal.
     /// </summary>
@@ -138,6 +167,7 @@ public sealed record PhoneSnapshot(
         && IsMuted == other.IsMuted
         && DoNotDisturb == other.DoNotDisturb
         && MissedWhileDoNotDisturb == other.MissedWhileDoNotDisturb
+        && WrapUp == other.WrapUp
         && AudioDevices == other.AudioDevices
         && StructuralEquality.SequenceEquals(Registrations, other.Registrations)
         && StructuralEquality.SequenceEquals(Lines, other.Lines)
@@ -155,6 +185,7 @@ public sealed record PhoneSnapshot(
         accumulator.Add(IsMuted);
         accumulator.Add(DoNotDisturb);
         accumulator.Add(MissedWhileDoNotDisturb);
+        accumulator.Add(WrapUp);
         accumulator.Add(StructuralEquality.SequenceHashCode(Calls));
         accumulator.Add(StructuralEquality.SequenceHashCode(Lines));
 

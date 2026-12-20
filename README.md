@@ -1,7 +1,8 @@
 # Pondhawk Web Phone
 
 A softphone for any Blazor app: calls over WebRTC to the Pondhawk PBX, with the calls and the user interface in
-separate packages. Two lines, hold, mute, keypad, both kinds of transfer, device selection and click-to-call.
+separate packages. Two lines, hold, mute, keypad, both kinds of transfer, device selection, click-to-call, do not disturb
+and wrap-up.
 
 | Package | What it is |
 |---|---|
@@ -9,7 +10,7 @@ separate packages. Two lines, hold, mute, keypad, both kinds of transfer, device
 | `Pondhawk.Phone.Blazor` | The user interface. Brings the other one. |
 
 - **Add it to an app, or try the demo:** [samples/Pondhawk.Phone.Demo](samples/Pondhawk.Phone.Demo/README.md)
-- **Next: do not disturb, wrap-up and call recording:** [docs/call-center-plan.md](docs/call-center-plan.md)
+- **Wrap-up, and the plan for call recording:** [docs/call-center-plan.md](docs/call-center-plan.md)
 - **Decisions, rules, and what we learned about browsers and the PBX:** [docs/design.md](docs/design.md)
 
 ## Build

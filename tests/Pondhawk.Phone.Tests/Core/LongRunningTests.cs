@@ -21,6 +21,7 @@ public sealed class LongRunningTests
         var options = new CoordinatorOptions
         {
             Lines = new TwoLinePolicy { TerminalCallRetention = TimeSpan.FromSeconds(1) },
+            WrapUp = new WrapUpPolicy { Duration = TimeSpan.Zero }, // The calls follow each other at once.
         };
 
         await using var harness = await CoordinatorHarness.StartAsync(options);
@@ -55,6 +56,7 @@ public sealed class LongRunningTests
         var options = new CoordinatorOptions
         {
             Lines = new TwoLinePolicy { TerminalCallRetention = TimeSpan.FromSeconds(1) },
+            WrapUp = new WrapUpPolicy { Duration = TimeSpan.Zero }, // The calls follow each other at once.
         };
 
         await using var harness = await CoordinatorHarness.StartAsync(options);
@@ -114,6 +116,7 @@ public sealed class LongRunningTests
         {
             JournalCapacity = 64,
             Lines = new TwoLinePolicy { TerminalCallRetention = TimeSpan.FromSeconds(1) },
+            WrapUp = new WrapUpPolicy { Duration = TimeSpan.Zero }, // The calls follow each other at once.
         };
 
         await using var harness = await CoordinatorHarness.StartAsync(options);

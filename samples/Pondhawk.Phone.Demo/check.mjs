@@ -82,6 +82,16 @@ const suites = {
     await p.press('Talk to them first'); await p.shows('a transfer rings', 'Ringing. The first caller is on hold.', 20);
     await p.press('They answer'); await p.shows('they can talk', 'Connected. The first caller is on hold.'); await p.dark(true); await p.picture('transfer'); await p.dark(false);
     await p.press('Complete transfer'); await p.shows('the transfer completes', 'Transferred to 101.');
+    const waits = `document.querySelector('.phone-wrap-up')`, status = `document.querySelector('.phone-status').innerText`;
+    await p.until('wrap-up counts down', `/^0:[1-5]\\d$/.test(${waits}?.querySelector('time').innerText)`); await p.picture('wrap-up');
+    await p.press('A customer calls'); await pause(700);
+    if (await p.run(`document.querySelector('.phone-call:not(.ended)') !== null || !players[0].paused`)) throw new Error('a call rang during wrap-up');
+    await p.press('More time'); await p.until('there is more time', `${waits}.querySelector('time').innerText.startsWith('1:')`);
+    await p.press('Close the phone'); await p.shows('the closed phone shows wrap-up', 'Wrap-up'); await p.picture('wrap-up-closed'); await p.run(`document.querySelector('.phone-launcher').click()`);
+    await p.press('Done'); await p.until('it ends', `!${waits} && ${status} === 'Ready'`);
+    await p.press('Do not disturb'); await p.press('A customer calls'); await p.until('do not disturb refuses a call', `${status} === 'Do not disturb, 1 call refused'`); await p.picture('do-not-disturb');
+    await p.press('Do not disturb'); await p.press('A customer calls'); await p.shows('the next call rings', 'Incoming call');
+    await p.press('Decline'); await p.shows('declining starts no wrap-up', 'Declined'); if (await p.run(`!!${waits}`)) throw new Error('wrap-up started after a declined call');
     await p.press('Sound settings'); await p.until('devices are listed', `document.querySelectorAll('.phone-devices select').length === 3`); await p.picture('devices');
   },
 

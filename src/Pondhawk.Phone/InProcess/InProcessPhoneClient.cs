@@ -176,6 +176,14 @@ public sealed class InProcessPhoneClient : IPhoneClient
         SubmitAsync(new SetDoNotDisturbCommand(enabled) { Id = CommandId.New() }, cancellationToken);
 
     /// <inheritdoc />
+    public Task<CommandResult> EndWrapUpAsync(CancellationToken cancellationToken = default) =>
+        SubmitAsync(new EndWrapUpCommand { Id = CommandId.New() }, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<CommandResult> ExtendWrapUpAsync(CancellationToken cancellationToken = default) =>
+        SubmitAsync(new ExtendWrapUpCommand { Id = CommandId.New() }, cancellationToken);
+
+    /// <inheritdoc />
     public Task<CommandResult> SendDtmfAsync(
         CallId callId,
         DtmfDigit digit,

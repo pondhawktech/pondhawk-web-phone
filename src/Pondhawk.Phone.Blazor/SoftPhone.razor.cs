@@ -50,7 +50,9 @@ public partial class SoftPhone
         Phone.ConnectionState == PhoneConnectionState.Connected &&
         Registration?.State is RegistrationState.Registered or RegistrationState.Refreshing;
 
-    private string Status => PhoneText.Of(Phone.ConnectionState, Registration);
+    private string Status => IsReady ? PhoneText.Of(Snapshot!) : PhoneText.Of(Phone.ConnectionState, Registration);
+
+    private bool TakesCalls => IsReady && Snapshot!.Availability == PhoneAvailability.Available;
 
     /// <summary>The calls on a line, the ones that ring first. A call refused without a line is not shown.</summary>
     private IEnumerable<PhoneCallSnapshot> ShownCalls => (Snapshot?.Calls ?? [])

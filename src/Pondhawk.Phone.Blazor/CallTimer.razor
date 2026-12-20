@@ -4,15 +4,22 @@
 @code {
     private System.Threading.Timer? _timer;
 
-    /// <summary>When the call was answered.</summary>
-    [Parameter, EditorRequired]
+    /// <summary>The moment to count up from.</summary>
+    [Parameter]
     public DateTimeOffset Since { get; set; }
+
+    /// <summary>The moment to count down to, instead.</summary>
+    [Parameter]
+    public DateTimeOffset? Until { get; set; }
 
     private string Text
     {
         get
         {
-            var elapsed = DateTimeOffset.UtcNow - Since;
+            // A countdown rounds up, so it starts at the full time and ends at zero.
+            var elapsed = Until is { } until
+                ? TimeSpan.FromSeconds(Math.Ceiling((until - DateTimeOffset.UtcNow).TotalSeconds))
+                : DateTimeOffset.UtcNow - Since;
             elapsed = elapsed < TimeSpan.Zero ? TimeSpan.Zero : elapsed;
             return elapsed.TotalHours >= 1
                 ? $"{(int)elapsed.TotalHours}:{elapsed.Minutes:00}:{elapsed.Seconds:00}"

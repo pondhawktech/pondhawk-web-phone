@@ -14,9 +14,13 @@
             {
                 <CallTimer Since="since" />
             }
-            else if (!IsReady)
+            else if (!TakesCalls)
             {
                 <span>@Status</span>
+                @if (IsReady && Snapshot is { Availability: PhoneAvailability.WrapUp, WrapUp: { } remaining })
+                {
+                    <CallTimer Until="remaining.EndsAt" />
+                }
             }
             else if (_soundBlocked)
             {
@@ -28,8 +32,9 @@
     {
         <section class="phone-panel" aria-label="Phone">
             <header class="phone-bar">
-                <span class="phone-dot @(IsReady ? "ready" : "")" aria-hidden="true"></span>
+                <span class="phone-dot @(TakesCalls ? "ready" : IsReady ? "away" : "")" aria-hidden="true"></span>
                 <span class="phone-status" role="status" title="@Registration?.Identity">@Status</span>
+                <button type="button" aria-label="Do not disturb" aria-pressed="@(Snapshot?.DoNotDisturb == true ? "true" : "false")" disabled="@(!IsReady)" @onclick="() => Ui.RunAsync(() => Phone.SetDoNotDisturbAsync(!Snapshot!.DoNotDisturb))"><PhoneIcon Name="do-not-disturb" /></button>
                 <button type="button" aria-label="Sound settings" aria-expanded="@(_showDevices ? "true" : "false")" @onclick="ToggleDevices"><PhoneIcon Name="settings" /></button>
                 @if (Floating)
                 {
@@ -58,6 +63,17 @@
                     <DeviceSelect Label="Ringtone speaker" Devices="Outputs" Selected="@InEffect.RingDevice?.Id" OnSelect="id => SelectDeviceAsync(new AudioDeviceSelection(RingDeviceId: id))" />
                     <button type="button" disabled="@(_sound is not null)" @onclick="TestRingtoneAsync">Play the ringtone</button>
                 </div>
+            }
+
+            @if (Snapshot?.WrapUp is { } wrapUp)
+            {
+                <section class="phone-wrap-up" aria-label="Wrap-up">
+                    <div><strong>Wrap-up</strong><CallTimer Until="wrapUp.EndsAt" /></div>
+                    <div class="phone-actions wide">
+                        <button type="button" class="call" @onclick="() => Ui.RunAsync(() => Phone.EndWrapUpAsync())">Done</button>
+                        <button type="button" @onclick="() => Ui.RunAsync(() => Phone.ExtendWrapUpAsync())">More time</button>
+                    </div>
+                </section>
             }
 
             @if (Transfer is { } transfer)

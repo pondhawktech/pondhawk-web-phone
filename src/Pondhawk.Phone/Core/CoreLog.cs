@@ -59,6 +59,10 @@ internal static partial class CoreLog
         Message = "Incoming call from {RemoteNumber} refused: do not disturb is on.")]
     public static partial void RefusedDoNotDisturb(ILogger logger, string remoteNumber);
 
+    [LoggerMessage(EventId = 2016, Level = LogLevel.Information,
+        Message = "Incoming call from {RemoteNumber} refused: the agent is in wrap-up.")]
+    public static partial void RefusedWrapUp(ILogger logger, string remoteNumber);
+
     [LoggerMessage(EventId = 2011, Level = LogLevel.Warning,
         Message = "Hold failed while answering call {CallId}; the active call was retained and the answer was abandoned.")]
     public static partial void AutoHoldFailed(ILogger logger, CallId callId);

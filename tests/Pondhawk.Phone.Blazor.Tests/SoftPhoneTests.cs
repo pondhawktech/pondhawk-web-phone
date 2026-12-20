@@ -215,6 +215,46 @@ public sealed class SoftPhoneTests : IAsyncLifetime
     }
 
     [Fact]
+    public void After_an_outside_call_the_phone_shows_wrap_up_until_the_agent_is_done()
+    {
+        var phone = Open();
+        WaitForReady(phone);
+        Receive(phone, "+18135550100");
+        Press(phone, "Hang up");
+
+        phone.WaitForAssertion(() => phone.Find(".phone-status").TextContent.ShouldBe("Wrap-up"), Patience);
+        phone.Find(".phone-wrap-up time").TextContent.ShouldBeOneOf("1:00", "0:59", "0:58");
+
+        Press(phone, "More time");
+        phone.WaitForAssertion(() => phone.Find(".phone-wrap-up time").TextContent.ShouldStartWith("1:5"), Patience);
+
+        Ui.Close();
+        phone.WaitForAssertion(() => phone.Find(".phone-launcher").TextContent.ShouldContain("Wrap-up"), Patience);
+        Ui.Open();
+
+        Press(phone, "Done");
+        phone.WaitForAssertion(() => phone.Find(".phone-status").TextContent.ShouldBe("Ready"), Patience);
+        phone.FindAll(".phone-wrap-up").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Do_not_disturb_is_one_click_and_says_how_many_calls_it_refused()
+    {
+        var phone = Open();
+        WaitForReady(phone);
+        const string Button = "button[aria-label='Do not disturb']";
+
+        phone.InvokeAsync(() => phone.Find(Button).Click());
+        phone.WaitForAssertion(() => phone.Find(Button).GetAttribute("aria-pressed").ShouldBe("true"), Patience);
+        _far.InjectIncomingCall("2001");
+        phone.WaitForAssertion(() => phone.Find(".phone-status").TextContent.ShouldBe("Do not disturb, 1 call refused"), Patience);
+        phone.FindAll(".phone-call").ShouldBeEmpty();
+
+        phone.InvokeAsync(() => phone.Find(Button).Click());
+        phone.WaitForAssertion(() => phone.Find(".phone-status").TextContent.ShouldBe("Ready"), Patience);
+    }
+
+    [Fact]
     public void A_number_on_a_page_is_called_with_one_click()
     {
         var phone = _page.Render<SoftPhone>();

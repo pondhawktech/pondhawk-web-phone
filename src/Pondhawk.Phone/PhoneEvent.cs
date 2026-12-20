@@ -79,6 +79,10 @@ public sealed record MuteChangedEvent(bool IsMuted) : PhoneEvent;
 /// </param>
 public sealed record DoNotDisturbChangedEvent(bool Enabled, int MissedWhileEnabled) : PhoneEvent;
 
+/// <summary>Wrap-up started, got more time, or ended.</summary>
+/// <param name="WrapUp">The wrap-up in progress, or <see langword="null"/> when it ended.</param>
+public sealed record WrapUpChangedEvent(WrapUpSnapshot? WrapUp) : PhoneEvent;
+
 /// <summary>The set of available audio devices changed.</summary>
 /// <param name="Devices">The devices now available.</param>
 public sealed record AudioDevicesChangedEvent(IReadOnlyList<AudioDevice> Devices) : PhoneEvent;

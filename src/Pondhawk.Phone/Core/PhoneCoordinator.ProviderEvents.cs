@@ -293,6 +293,12 @@ public sealed partial class PhoneCoordinator
             return;
         }
 
+        if (_wrapUp is not null)
+        {
+            RefuseForWrapUp(call, providerCallId);
+            return;
+        }
+
         if (!_lines.TryClaim(call.Id, IsCallTerminal, out var lineNumber, out var evicted))
         {
             ApplyThirdCallPolicy(call, providerCallId);
@@ -593,6 +599,8 @@ public sealed partial class PhoneCoordinator
         // Retention applies even to a call that never held a line — a third call refused as busy is
         // exactly the one an agent most needs to know arrived. Clearing it immediately would make
         // it invisible.
+
+        StartWrapUpAfter(call);
     }
 
     private void ClearTerminalCall(CallId callId)

@@ -55,6 +55,16 @@ internal static class PhoneText
         },
     };
 
+    /// <summary>The state of a phone that can make calls.</summary>
+    public static string Of(PhoneSnapshot snapshot) => snapshot switch
+    {
+        { Availability: PhoneAvailability.DoNotDisturb, MissedWhileDoNotDisturb: 0 } => "Do not disturb",
+        { Availability: PhoneAvailability.DoNotDisturb, MissedWhileDoNotDisturb: 1 } => "Do not disturb, 1 call refused",
+        { Availability: PhoneAvailability.DoNotDisturb } => $"Do not disturb, {snapshot.MissedWhileDoNotDisturb} calls refused",
+        { Availability: PhoneAvailability.WrapUp } => "Wrap-up",
+        _ => "Ready",
+    };
+
     private static string Ended(PhoneCallSnapshot call) => call.Disposition switch
     {
         CallDisposition.Missed => "Missed call",

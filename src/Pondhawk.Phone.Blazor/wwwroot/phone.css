@@ -50,22 +50,25 @@
 
 .pondhawk-phone .phone-bar { display: flex; align-items: center; gap: 8px; }
 .pondhawk-phone .phone-bar button { min-height: 32px; padding: 6px; background: transparent; }
+.pondhawk-phone .phone-bar button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
 .pondhawk-phone .phone-bar button[aria-expanded=true] { background: var(--raised); color: inherit; }
 .pondhawk-phone .phone-dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--danger); flex: none; }
 .pondhawk-phone .phone-dot.ready { background: var(--answer); border-color: var(--answer); }
+.pondhawk-phone .phone-dot.away { background: var(--quiet); border-color: var(--quiet); }
 .pondhawk-phone .phone-status { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
 .pondhawk-phone .phone-message { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: var(--corner); background: var(--raised); }
 .pondhawk-phone .phone-message.problem { box-shadow: inset 0 0 0 1px var(--danger); }
 .pondhawk-phone .phone-message button { min-height: 28px; padding: 4px; background: transparent; }
 
-.pondhawk-phone .phone-call, .pondhawk-phone .phone-transfer-bar { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--corner); }
+.pondhawk-phone .phone-call, .pondhawk-phone .phone-transfer-bar, .pondhawk-phone .phone-wrap-up { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--corner); }
 .pondhawk-phone .phone-call.held, .pondhawk-phone .phone-call.ended { border-style: dashed; }
 .pondhawk-phone .phone-call > header { display: flex; justify-content: space-between; gap: 12px; }
 .pondhawk-phone .phone-party, .pondhawk-phone .phone-transfer-bar > div:first-child { display: flex; flex-direction: column; min-width: 0; }
 .pondhawk-phone .phone-party strong { font-size: 1.15em; overflow-wrap: anywhere; }
 .pondhawk-phone :is(.phone-party, .phone-transfer-bar, .phone-state) span { color: var(--quiet); }
 .pondhawk-phone .phone-state { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.pondhawk-phone .phone-wrap-up > div:first-child { display: flex; justify-content: space-between; gap: 12px; }
 .pondhawk-phone .phone-timer { font-variant-numeric: tabular-nums; }
 .pondhawk-phone .phone-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .pondhawk-phone .phone-actions button { flex-direction: column; gap: 4px; padding: 8px 2px; font-size: .86em; }

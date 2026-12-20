@@ -1,6 +1,7 @@
 # Call center plan
 
-Status: **decided with the owner 2026-12-20; step 1 half done, waiting for a PBX change.** Do not disturb, wrap-up, and call recordings that an app can
+Status: **decided with the owner 2026-12-20; step 3 done. Recording waits for
+[pondhawk-pbx issue 10](https://github.com/pondhawktech/pondhawk-pbx/issues/10).** Do not disturb, wrap-up, and call recordings that an app can
 attach to its own records.
 
 These are features for the apps we build. Their customers have agents and their own FreePBX or Asterisk. The Pondhawk PBX
@@ -50,6 +51,16 @@ the user interface and the app see the same thing. Like do not disturb today, it
 - The queue, announcement and call recording modules are installed and enabled.
 - Do not disturb refuses with "temporarily unavailable". That a queue then tries its next agent is not tested.
 
+## How wrap-up behaves
+
+- It starts when an answered outside call ends **and no other call is live**. If the agent still talks to a colleague, it waits.
+- A number with fewer than 7 digits is internal. A caller who hides their number counts as outside.
+- The agent can make calls during wrap-up. An outside call made then starts the time again, but never shortens it.
+- A refused call gets "temporarily unavailable", as with do not disturb. Do not disturb stays on when wrap-up ends.
+- The app reads `Availability` and `WrapUp` from the snapshot, or the `WrapUpChangedEvent`. `WrapUp` names the call that ended.
+- To change it: `new InProcessPhoneClientOptions { Coordinator = new() { WrapUp = new() { Duration = ... } } }`. Zero switches it off.
+- Tested with the simulator only. Outside calls on the PBX are not tested yet.
+
 ## Found in step 1, 2026-12-20
 
 Test calls from extension `110` to the echo test and to itself. No PBX setting was changed.
@@ -76,7 +87,7 @@ Not tested: those features, the report back, the id in both directions, an atten
    that the recording goes on. If SIP INFO is not good enough, the PBX needs a small service, and the plan changes.
 2. **PBX setup**, through an issue on `pondhawk-pbx`: a test queue with an announcement, the id header, the
    upload script and a test bucket. Written so that a customer's FreePBX can use the same setup.
-3. **Availability and wrap-up** in `Pondhawk.Phone`, then in the user interface.
+3. **Done: availability and wrap-up** in `Pondhawk.Phone` and the user interface. See below.
 4. **Recording** in `Pondhawk.Phone`: policy, state and id, with the simulator doing the same.
 5. **User interface**: Record and Pause, a visible sign while recording, and the reminder to give notice.
 6. **Demo**: attach a recording to a customer page and play it back. Then publish.

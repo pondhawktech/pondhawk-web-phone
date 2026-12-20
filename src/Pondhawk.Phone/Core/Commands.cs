@@ -62,6 +62,12 @@ public sealed record SetMuteCommand(bool Muted) : PhoneCommand;
 /// <param name="Enabled">Whether inbound calls should be refused.</param>
 public sealed record SetDoNotDisturbCommand(bool Enabled) : PhoneCommand;
 
+/// <summary>End the wrap-up now, so the phone takes calls again.</summary>
+public sealed record EndWrapUpCommand : PhoneCommand;
+
+/// <summary>Give the wrap-up more time.</summary>
+public sealed record ExtendWrapUpCommand : PhoneCommand;
+
 /// <summary>Send a DTMF digit on a call.</summary>
 /// <param name="CallId">The call to send on.</param>
 /// <param name="Digit">The digit to send.</param>
