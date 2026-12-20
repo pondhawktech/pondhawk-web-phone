@@ -10,6 +10,9 @@ somebody calls, and calls that go on while the pages change.
 Real calls need the VPN, and the extension's password in `~/.config/pondhawk-web-phone/password` (mode 600).
 Only one phone can use the extension at a time: a second one silently takes over its calls.
 
+To play recordings of real calls, set `RECORDING_BUCKET` and `AWS_PROFILE` before `serve.mjs` or `check.mjs`. The app keeps each
+recording's id with the caller (`Recordings.cs`), and the caller's page shows a player when the file is there.
+
 ## Adding the phone to an app
 
 Add the private feed `https://nuget.pkg.github.com/pondhawktech/index.json` (it needs a GitHub token that can read

@@ -1,6 +1,6 @@
 // Uses the published demo as a person would, in headless Chrome: real clicks, real sound elements.
-//   dotnet publish -c Release && node check.mjs [sim] [blocked] [pbx] [hidden]
-// `pbx` and `hidden` make calls inside the PBX only: the echo test, and extension 110 calling itself.
+//   dotnet publish -c Release && node check.mjs [sim] [blocked] [pbx] [hidden] [recording]
+// `pbx`, `hidden` and `recording` make calls inside the PBX only: the echo test, and extension 110 calling itself.
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -65,6 +65,8 @@ async function open(name, simulated) {
   };
 }
 
+const plays = p => p.until('it plays', `(async () => { const a = document.querySelector('.recordings audio'); if (!a) return false; a.muted = true; await a.play(); await new Promise(r => setTimeout(r, 300)); return a.duration > 0 && a.currentTime > 0; })()`, 30);
+
 const suites = {
   async sim(p) {
     await p.go('/'); await p.until('the app starts', `!!${'document.querySelector(".phone-launcher")'}`, 30);
@@ -94,6 +96,9 @@ const suites = {
     await p.press('Do not disturb'); await p.press('A customer calls'); await p.until('do not disturb refuses a call', `${status} === 'Do not disturb, 1 call refused'`); await p.picture('do-not-disturb');
     await p.press('Do not disturb'); await p.press('A customer calls'); await p.shows('the next call rings', 'Incoming call');
     await p.press('Decline'); await p.shows('declining starts no wrap-up', 'Declined'); if (await p.run(`!!${waits}`)) throw new Error('wrap-up started after a declined call');
+    await p.until('the customer has the recording', `document.querySelectorAll('.recordings li').length === 1`);
+    await plays(p); await p.picture('recordings');
+    await p.go('/caller/8135550100'); await p.until('after a reload it is still there', `document.querySelectorAll('.recordings audio').length === 1`, 30); await p.press('Open the phone');
     await p.press('Sound settings'); await p.until('devices are listed', `document.querySelectorAll('.phone-devices select').length === 3`); await p.picture('devices');
   },
 
@@ -135,6 +140,17 @@ const suites = {
     await p.until('the ringtone speaker is remembered', `document.querySelectorAll('.phone-devices select')[2]?.value === ${JSON.stringify(ringer)}`);
   },
 
+  // Needs RECORDING_BUCKET and AWS_PROFILE. See serve.mjs.
+  async recording(p) {
+    await p.go('/'); await p.until('the app starts', `!!document.querySelector('.phone-launcher')`, 30);
+    await p.press('Open the phone'); await p.shows('the phone registers', 'Ready');
+    await p.run(`document.querySelector('.phone-number input').focus()`); await p.type('110'); await p.press('Call');
+    await p.press('Answer'); await p.press('Record'); await p.shows('the PBX records', 'Pause recording');
+    await pause(3000); await p.press('Hang up'); await p.until('the app keeps the recording', `document.querySelectorAll('.recordings li').length === 1`);
+    await plays(p); await p.picture('player');
+    console.log(`      ${await p.run(`document.querySelector('.recordings audio').duration.toFixed(1)`)} s from S3`);
+  },
+
   // A phone is mostly in a tab that nobody looks at. It must still ring at once. This covers Chrome's slowing to
   // one timer a second, not the later one to one a minute, which starts after 5 minutes.
   async hidden(p) {
@@ -162,8 +178,8 @@ async function check(name) {
 }
 
 // Only one phone can hold the extension, so the checks on the PBX wait for each other. The others run beside them.
-const onPbx = ['pbx', 'hidden'];
-const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(suites);
+const onPbx = ['pbx', 'hidden', 'recording'];
+const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(suites).filter(name => name !== 'recording' || process.env.RECORDING_BUCKET);
 let pbx = Promise.resolve();
 const results = await Promise.all(chosen.map(name => onPbx.includes(name) ? pbx = pbx.then(() => check(name)) : check(name)));
 process.exit(results.every(Boolean) ? 0 : 1);

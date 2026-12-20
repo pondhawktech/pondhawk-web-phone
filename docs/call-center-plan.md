@@ -1,6 +1,6 @@
 # Call center plan
 
-Status: **decided with the owner 2026-12-20; steps 1 to 5 done. Left: show a recording in the demo, then publish.** Do not disturb, wrap-up, and call recordings that an app can
+Status: **decided with the owner 2026-12-20; all steps done except publishing.** Do not disturb, wrap-up, and call recordings that an app can
 attach to its own records.
 
 These are features for the apps we build. Their customers have agents and their own FreePBX or Asterisk. The Pondhawk PBX
@@ -105,7 +105,7 @@ Test calls from extension `110` to the echo test and to itself. No PBX setting w
 3. **Done: availability and wrap-up** in `Pondhawk.Phone` and the user interface. See below.
 4. **Done: recording** in `Pondhawk.Phone`: policy, state and id, with the simulator doing the same.
 5. **Done: user interface**: Record and Pause, a visible sign while recording, and the reminder to give notice.
-6. **Demo**: attach a recording to a customer page and play it back. Then publish.
+6. **Done: demo**: a recording is attached to the caller's page and played back (`Recordings.cs`, `serve.mjs`). Then publish.
 
 Steps 2 and 3 do not depend on each other.
 

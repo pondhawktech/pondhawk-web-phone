@@ -4,7 +4,7 @@
     <tbody>
         @foreach (var (name, number) in All)
         {
-            <tr><td>@name</td><td><PhoneLink Number="@number" /></td></tr>
+            <tr><td><a href="@PageFor(number)">@name</a></td><td><PhoneLink Number="@number" /></td></tr>
         }
     </tbody>
 </table>
@@ -14,6 +14,10 @@
     [
         ("Echo test", "*43"), ("Linphone", "101"), ("Example customer", "(813) 555-0100"),
     ];
+
+    /// <summary>One number, however it is written.</summary>
+    internal static string Key(string number) =>
+        PhoneNumber.ToDial(number) is { Length: 11 } dialled && dialled[0] == '1' ? dialled[1..] : PhoneNumber.ToDial(number);
 
     internal static string PageFor(string number) => $"caller/{Uri.EscapeDataString(number)}";
 }

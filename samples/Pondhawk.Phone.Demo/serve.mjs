@@ -2,6 +2,8 @@
 //   dotnet publish -c Release && node serve.mjs        calls through the PBX
 //   dotnet publish -c Release && node serve.mjs sim    a simulated far end
 // The login comes from a private file (PHONE_PASSWORD_FILE). It never enters the repository.
+// To play recordings, also set RECORDING_BUCKET, and AWS_PROFILE to a login that can read it.
+import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -19,6 +21,27 @@ async function readLogin() {
   });
 }
 
+const aws = (...args) => new Promise((resolve, reject) =>
+  execFile('aws', args, (error, out, problem) => error ? reject(new Error(problem.trim() || error.message)) : resolve(out.trim())));
+
+// Says whether a recording is there, and sends the browser to it with a link that works for 5 minutes.
+// A real app does this on its server, after it has checked that this user may listen.
+async function recording(key, type, response) {
+  const answer = (status, headers, body) => response.writeHead(status, { 'Cache-Control': 'no-store', ...headers }).end(body);
+  const bucket = process.env.RECORDING_BUCKET;
+  if (!bucket) return answer(501, {}, 'Set RECORDING_BUCKET to play recordings.');
+  try {
+    if (type === 'wav') return answer(302, { Location: await aws('s3', 'presign', `s3://${bucket}/${key}.wav`, '--expires-in', '300') });
+    // The PBX uploads this file last, so when it is there, the sound is too.
+    await aws('s3api', 'head-object', '--bucket', bucket, '--key', `${key}.json`);
+    answer(200, {}, '');
+  } catch (error) {
+    if (error.message.includes('(404)')) return answer(204);
+    console.error(error.message);
+    answer(502, {}, 'The recordings could not be read. See the server\'s output.');
+  }
+}
+
 export async function serve(port, simulated) {
   const login = simulated ? null : await readLogin();
   const server = createServer(async (request, response) => {
@@ -28,6 +51,8 @@ export async function serve(port, simulated) {
     try {
       const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
       if (path === '/phone-login.json') return login ? send(200, types['.json'], login) : send(404, 'text/plain', 'Simulated');
+      const [, key, type] = /^\/(recordings\/\d{4}\/\d\d\/\d\d\/[A-Za-z0-9-]{1,64})\.(json|wav)$/.exec(path) ?? [];
+      if (key) return await recording(key, type, response);
       // A page of the app, such as /notes, is not a file. The app finds it.
       const file = extname(path) ? normalize(path) : '/index.html';
       send(200, types[extname(file)] ?? 'application/octet-stream', await readFile(join(root, file)));

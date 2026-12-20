@@ -38,7 +38,14 @@ else
         services.GetRequiredService<IJSRuntime>(), new WebRtcPhoneOptions { Server = login.Server }), options));
 }
 
+builder.Services.AddSingleton(services => new Recordings(
+    services.GetRequiredService<IPhoneClient>(),
+    services.GetRequiredService<IJSRuntime>(),
+    new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) },
+    simulated: login is null));
+
 var app = builder.Build();
+await app.Services.GetRequiredService<Recordings>().StartAsync();
 _ = StartPhoneAsync(app.Services.GetRequiredService<IPhoneClient>(), login);
 await app.RunAsync();
 

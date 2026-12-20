@@ -1,14 +1,12 @@
 @page "/caller/{Number}"
 <h1>@(Name ?? "Unknown caller")</h1>
-<p>Opened because this number called: <PhoneLink Number="@Number">@PhoneNumber.ToDisplay(Number)</PhoneLink></p>
+<p>Number: <PhoneLink Number="@Number">@PhoneNumber.ToDisplay(Number)</PhoneLink></p>
+<CallRecordings Number="@Number" />
 
 @code {
     [Parameter]
     public string Number { get; set; } = "";
 
     private string? Name => Contacts.All
-        .FirstOrDefault(contact => Digits(contact.Number) == Digits(Number)).Name;
-
-    private static string Digits(string number) =>
-        PhoneNumber.ToDial(number) is { Length: 11 } dialled && dialled[0] == '1' ? dialled[1..] : PhoneNumber.ToDial(number);
+        .FirstOrDefault(contact => Contacts.Key(contact.Number) == Contacts.Key(Number)).Name;
 }

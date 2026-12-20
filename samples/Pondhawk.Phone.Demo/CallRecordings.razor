@@ -1,0 +1,90 @@
+@inject Recordings Recordings
+@implements IDisposable
+
+@* The recordings of one customer's calls. *@
+@if (_found.Count > 0)
+{
+    <h2>Recorded calls</h2>
+    <ul class="recordings">
+        @foreach (var (recording, address) in _found)
+        {
+            <li @key="recording.Id">
+                <span>@recording.EndedAt.ToLocalTime().ToString("g")</span>
+                @if (address is null)
+                {
+                    <span role="status">@(_problem ?? "The recording is being prepared…")</span>
+                }
+                else
+                {
+                    <audio controls preload="metadata" src="@address" aria-label="Recording of the call that ended @recording.EndedAt.ToLocalTime().ToString("g")"></audio>
+                }
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private readonly CancellationTokenSource _closing = new();
+    private List<(SavedRecording Recording, string? Address)> _found = [];
+    private string? _problem;
+
+    [Parameter, EditorRequired]
+    public string Number { get; set; } = "";
+
+    protected override void OnInitialized()
+    {
+        Recordings.Changed += Reload;
+        _ = LookAsync();
+    }
+
+    protected override void OnParametersSet() => Load();
+
+    public void Dispose()
+    {
+        Recordings.Changed -= Reload;
+        _closing.Cancel();
+        _closing.Dispose();
+    }
+
+    private void Reload() => _ = InvokeAsync(() => { Load(); StateHasChanged(); });
+
+    private void Load() => _found =
+        [.. Recordings.Of(Number).Select(r => (r, _found.Find(old => old.Recording.Id == r.Id).Address))];
+
+    /// <summary>Looks for the files that are not there yet, for as long as the page is open.</summary>
+    private async Task LookAsync()
+    {
+        var closing = _closing.Token;
+
+        while (!closing.IsCancellationRequested)
+        {
+            foreach (var (recording, _) in _found.Where(f => f.Address is null).ToList())
+            {
+                try
+                {
+                    var address = await Recordings.FindAsync(recording);
+                    _problem = null;
+
+                    // The list may have changed meanwhile.
+                    if (address is not null && _found.FindIndex(f => f.Recording.Id == recording.Id) is >= 0 and var at)
+                    {
+                        _found[at] = (recording, address);
+                    }
+                }
+                catch (HttpRequestException exception)
+                {
+                    _problem = exception.Message;
+                }
+
+                if (closing.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                StateHasChanged();
+            }
+
+            await Task.Delay(2000, closing).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+        }
+    }
+}
