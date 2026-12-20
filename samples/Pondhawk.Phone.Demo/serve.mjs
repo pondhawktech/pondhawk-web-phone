@@ -12,11 +12,12 @@ import { extname, join, normalize } from 'node:path';
 const root = join(import.meta.dirname, 'bin/Release/net10.0/publish/wwwroot');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json' };
 
-async function readLogin() {
-  const file = process.env.PHONE_PASSWORD_FILE ?? join(homedir(), '.config/pondhawk-web-phone/password');
+async function readLogin({ extension = '110', recordIncoming = false } = {}) {
+  const folder = join(homedir(), '.config/pondhawk-web-phone');
+  const file = extension === '110' ? process.env.PHONE_PASSWORD_FILE ?? join(folder, 'password') : join(folder, `password-${extension}`);
   if ((await stat(file)).mode & 0o077) throw new Error(`Other users can read ${file}. Run: chmod 600 ${file}`);
   return JSON.stringify({
-    server: 'wss://pbx-vpn.pondhawktech.com:8089/ws', domain: 'pbx-vpn.pondhawktech.com', extension: '110',
+    server: 'wss://pbx-vpn.pondhawktech.com:8089/ws', domain: 'pbx-vpn.pondhawktech.com', extension, recordIncoming,
     password: (await readFile(file, 'utf8')).trim(),
   });
 }
@@ -42,8 +43,8 @@ async function recording(key, type, response) {
   }
 }
 
-export async function serve(port, simulated) {
-  const login = simulated ? null : await readLogin();
+export async function serve(port, simulated, phone) {
+  const login = simulated ? null : await readLogin(phone);
   const server = createServer(async (request, response) => {
     const send = (status, type, body) => response.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' }).end(body);
     // Another site must not get the password by pointing its own name at this address.

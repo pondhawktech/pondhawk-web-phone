@@ -1,6 +1,6 @@
 // Uses the published demo as a person would, in headless Chrome: real clicks, real sound elements.
-//   dotnet publish -c Release && node check.mjs [sim] [blocked] [pbx] [hidden] [recording]
-// `pbx`, `hidden` and `recording` make calls inside the PBX only: the echo test, and extension 110 calling itself.
+//   dotnet publish -c Release && node check.mjs [sim] [blocked] [pbx] [hidden] [recording] [agents]
+// All but `sim` and `blocked` make calls inside the PBX only: the echo test, and extensions 110 and 111.
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -13,8 +13,8 @@ const watch = `window.players = []; window.peers = [];
   window.Audio = class extends Audio { constructor(...a) { super(...a); players.push(this); } };
   window.RTCPeerConnection = class extends RTCPeerConnection { constructor(...a) { super(...a); peers.push(this); } };`;
 
-async function open(name, simulated) {
-  const server = await serve(0, simulated);
+async function open(name, simulated, phone) {
+  const server = await serve(0, simulated, phone);
   const profile = await mkdtemp(join(tmpdir(), 'phone-demo-'));
   const chrome = spawn('google-chrome', ['--headless=new', '--no-first-run', '--remote-debugging-port=0', '--window-size=1100,900',
     `--user-data-dir=${profile}`, '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
@@ -99,6 +99,7 @@ const suites = {
     await p.until('the customer has the recording', `document.querySelectorAll('.recordings li').length === 1`);
     await plays(p); await p.picture('recordings');
     await p.go('/caller/8135550100'); await p.until('after a reload it is still there', `document.querySelectorAll('.recordings audio').length === 1`, 30); await p.press('Open the phone');
+    await p.until('the phone stops moving', `!document.querySelector('.pondhawk-phone').innerText.includes('turn on the ringtone')`); // That line goes with the first click.
     await p.press('Sound settings'); await p.until('devices are listed', `document.querySelectorAll('.phone-devices select').length === 3`); await p.picture('devices');
   },
 
@@ -151,6 +152,45 @@ const suites = {
     console.log(`      ${await p.run(`document.querySelector('.recordings audio').duration.toFixed(1)`)} s from S3`);
   },
 
+  // Two agents: 110, whose app records incoming calls by itself, and 111. Extension 111 is also the caller, on its first
+  // line. Queue 600 offers its calls to 110 only. Needs the password of 111 in password-111, beside the one of 110.
+  async agents(p) {
+    const other = await open('agents, 111', false, { extension: '111' });
+    const ready = async q => { await q.go('/'); await q.until('the app starts', `!!document.querySelector('.phone-launcher')`, 30); await q.press('Open the phone'); await q.shows('the phone registers', 'Ready'); };
+    const dial = async (q, number) => { await q.run(`document.querySelector('.phone-number input').focus()`); await q.type(number); await q.press('Call'); };
+    const active = `[...document.querySelectorAll('.phone-call:not(.held):not(.ended)')].at(-1)`;
+    const onActive = text => other.run(`[...${active}.querySelectorAll('button')].find(b => b.innerText.trim() === '${text}').click()`);
+    const says = (what, text) => other.until(what, `${active}?.querySelector('.phone-recording')?.innerText.includes('${text}')`);
+    const over = q => q.until('every call is over', `document.querySelectorAll('.phone-call:not(.ended)').length === 0`, 20);
+    const hangUp = async () => { for (let i = 0; i < 2; i++) if (await other.run(`!!${find('Hang up')}`)) { await other.press('Hang up'); await pause(700); } await over(other); await over(p); };
+    const ids = q => q.run(`JSON.parse(localStorage.getItem('phone-demo-recordings') ?? '[]').map(r => r.Id)`);
+    const same = async count => {
+      const [first, second] = [await ids(p), await ids(other)];
+      if (first.length !== count || first.join() !== second.join()) throw new Error(`the agents keep different ids: ${first} and ${second}`);
+      console.log('PASS  agents: both agents keep the same id');
+    };
+    try {
+      await Promise.all([ready(p), ready(other)]);
+      await dial(other, '600'); await p.shows('a queue call rings', 'Incoming call', 40);
+      await p.press('Answer'); await p.shows('it is recorded by itself', 'Pause recording'); await pause(2000);
+      await p.press('Transfer'); await p.run(`document.querySelector('.phone-transfer input').focus()`); await p.type('111');
+      await p.press('Talk to them first'); await other.press('Hold and answer'); await p.press('Complete transfer'); await over(p);
+      await says('after an attended transfer the second agent sees the recording', 'Pause recording');
+      await onActive('Pause recording'); await says('and pauses it', 'Recording paused'); await pause(3000);
+      await onActive('Resume recording'); await says('and resumes it', 'Pause recording'); await pause(1500);
+      await hangUp(); await same(1); await plays(p);
+      console.log(`      ${await p.run(`document.querySelector('.recordings audio').duration.toFixed(1)`)} s from S3`);
+
+      if (await p.run(`!!${find('Done')}`)) await p.press('Done');
+      await dial(other, '110'); await p.press('Answer'); await p.shows('a direct call is recorded too', 'Pause recording');
+      await p.press('Transfer'); await p.run(`document.querySelector('.phone-transfer input').focus()`); await p.type('111'); await p.press('Transfer now');
+      await other.press('Hold and answer'); await says('after a blind transfer it is still recorded', 'Pause recording');
+      await hangUp(); await same(2);
+      if (other.errors.length) throw new Error(`errors in the page of 111:\n${other.errors.join('\n')}`);
+    } catch (e) { await other.picture('failed'); throw new Error(`${e.message}\n111 shows: ${await other.run('document.querySelector(".pondhawk-phone")?.innerText')}`); }
+    finally { await other.close(); }
+  },
+
   // A phone is mostly in a tab that nobody looks at. It must still ring at once. This covers Chrome's slowing to
   // one timer a second, not the later one to one a minute, which starts after 5 minutes.
   async hidden(p) {
@@ -178,8 +218,8 @@ async function check(name) {
 }
 
 // Only one phone can hold the extension, so the checks on the PBX wait for each other. The others run beside them.
-const onPbx = ['pbx', 'hidden', 'recording'];
-const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(suites).filter(name => name !== 'recording' || process.env.RECORDING_BUCKET);
+const onPbx = ['pbx', 'hidden', 'recording', 'agents'];
+const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(suites).filter(name => !['recording', 'agents'].includes(name) || process.env.RECORDING_BUCKET);
 let pbx = Promise.resolve();
 const results = await Promise.all(chosen.map(name => onPbx.includes(name) ? pbx = pbx.then(() => check(name)) : check(name)));
 process.exit(results.every(Boolean) ? 0 : 1);

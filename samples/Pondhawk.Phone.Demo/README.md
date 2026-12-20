@@ -13,6 +13,9 @@ Only one phone can use the extension at a time: a second one silently takes over
 To play recordings of real calls, set `RECORDING_BUCKET` and `AWS_PROFILE` before `serve.mjs` or `check.mjs`. The app keeps each
 recording's id with the caller (`Recordings.cs`), and the caller's page shows a player when the file is there.
 
+`node check.mjs agents` tests two agents and the queue. It also needs the password of extension `111`, in `password-111` in the
+same folder.
+
 ## Adding the phone to an app
 
 Add the private feed `https://nuget.pkg.github.com/pondhawktech/index.json` (it needs a GitHub token that can read

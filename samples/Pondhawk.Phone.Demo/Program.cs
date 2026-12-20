@@ -23,7 +23,11 @@ var login = await LoadLoginAsync(new Uri(builder.HostEnvironment.BaseAddress));
 // record those calls from the start, with StartsByItself.
 var options = new InProcessPhoneClientOptions
 {
-    Coordinator = new CoordinatorOptions { Recording = new RecordingPolicy { Enabled = true } },
+    Coordinator = new CoordinatorOptions { Recording = new RecordingPolicy
+    {
+        Enabled = true,
+        StartsByItself = call => login is { RecordIncoming: true } && call.Direction == CallDirection.Incoming,
+    } },
 };
 
 if (login is null)
@@ -68,7 +72,7 @@ static async Task StartPhoneAsync(IPhoneClient phone, Login? login)
 
 namespace Pondhawk.Phone.Demo
 {
-    internal sealed record Login(Uri Server, string Domain, string Extension, string Password);
+    internal sealed record Login(Uri Server, string Domain, string Extension, string Password, bool RecordIncoming);
 
     [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
     [JsonSerializable(typeof(Login))]
