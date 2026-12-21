@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- For the app's server, not the browser. It shares only the wire format with Pondhawk.Phone, not code. -->
+  <PropertyGroup>
+    <Description>The web phone's server side, for the app's ASP.NET Core server: gives each agent an extension on the PBX, keeps its password encrypted in the app's own store, and serves the signed-in user's phone login to the browser.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- Pondhawk.Logging brings [Sensitive], which keeps credentials out of logs. -->
+  <ItemGroup>
+    <PackageReference Include="Pondhawk.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pondhawk.Phone.Provisioning.Tests" />
+  </ItemGroup>
+
+</Project>

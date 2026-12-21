@@ -13,9 +13,15 @@ public sealed partial class DependencyRuleTests
     private const string Phone = "Pondhawk.Phone";
 
     [Fact]
-    public void There_are_two_packages()
+    public void There_are_three_packages()
     {
-        ProjectGraph.RuntimeProjects.ShouldBe([Phone, "Pondhawk.Phone.Blazor"]);
+        ProjectGraph.RuntimeProjects.ShouldBe([Phone, "Pondhawk.Phone.Blazor", "Pondhawk.Phone.Provisioning"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void The_server_side_shares_only_the_wire_format_with_the_phone()
+    {
+        ProjectGraph.DirectReferences["Pondhawk.Phone.Provisioning"].ShouldBeEmpty();
     }
 
     [Fact]
@@ -39,6 +45,7 @@ public sealed partial class DependencyRuleTests
     [InlineData("Pondhawk.Phone/Simulation", "Providers")]             // A provider has no call rules.
     [InlineData("Pondhawk.Phone/WebRtc", "Providers")]                 // Nor does this one.
     [InlineData("Pondhawk.Phone.Blazor", "")]                          // Works with any IPhoneClient.
+    [InlineData("Pondhawk.Phone.Provisioning", "")]
     public void A_layer_uses_only_the_public_api_and_the_layers_it_may(string layer, string allowed)
     {
         var offenders = Sources(layer)

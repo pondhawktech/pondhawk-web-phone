@@ -80,8 +80,8 @@ public sealed class PhoneSignInTests : IAsyncDisposable
     [Fact]
     public async Task The_same_login_is_not_tried_again()
     {
-        // The PBX blocks an address that repeats a refused login.
-        _source.Logins.Enqueue(Login("first"));
+        // The PBX blocks an address that repeats a refused login. Each request gives a new sign-in id.
+        _source.Logins.Enqueue(Login("first") with { SignInId = "another sign-in" });
         _provider.ArmFault(new SimulatedFault(SimulatedOperation.Register, SimulatedFaultKind.Refuse, PhoneFailureReason.Unauthorized));
 
         using var signIn = await SignInAsync();

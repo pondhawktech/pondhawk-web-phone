@@ -1,6 +1,6 @@
 # Plan: automatic provisioning
 
-Status: **decided with the owner 2026-12-21; step 2 done.** Each agent gets a web phone extension without anyone typing a
+Status: **decided with the owner 2026-12-21; steps 2 and 3 done, except the client of the PBX service.** Each agent gets a web phone extension without anyone typing a
 login, and loses it when they stop being an agent. The host app controls all of it.
 
 ## Decisions
@@ -59,10 +59,16 @@ short-lived tokens. That is why each user has their own extension, and why it is
 - The simulator can renew a registration (`RenewRegistrationAsync`), which asks the same question.
 
 **`Pondhawk.Phone.Provisioning` (new, for the app's ASP.NET Core server)**
-- Create and delete an agent's extension through the PBX service, signed with the server's IAM role.
-- An interface the app implements to keep the extension and encrypted password with its user (P-2). ASP.NET Core Data
-  Protection does the encryption.
-- The two endpoints for the browser: the signed-in user's login, and "is this sign-in still the newest?".
+- Done: `AgentPhones.ProvideAsync(userId, name)` gives a user an extension, once; `RemoveAsync` takes it away. The app
+  calls them when a user becomes, or stops being, an agent. The password is 32 random letters and digits, encrypted with
+  ASP.NET Core Data Protection before the app's store sees it. If saving fails, the extension is deleted again.
+- Done: `IAgentPhoneStore`, which the app implements to keep the extension, the encrypted password and the newest
+  sign-in with its user. Every server of the app must share it, and share Data Protection's keys.
+- Done: `AddPhoneProvisioning` and `MapPhoneLogin`: `POST /phone/sign-in` gives the signed-in user's login and makes it
+  their newest sign-in; `GET /phone/sign-in/{id}` says whether it still is. Both need the header `X-Pondhawk-Phone: 1`,
+  so another site cannot sign the user's phone in and stop their open one. Neither is cached.
+- Done, in `Pondhawk.Phone`: `HttpPhoneLoginSource`, the browser's side of those two addresses.
+- Waiting for issue 16: the client of the PBX service, behind `IPbxExtensions`, signed with the server's IAM role.
 
 **On the PBX (pondhawk-pbx, by issue)**
 - The provisioning service: create with the right web phone settings, delete, list an app's range; each app's IAM role may
@@ -78,7 +84,8 @@ short-lived tokens. That is why each user has their own extension, and why it is
 1. Issue on pondhawk-pbx for the provisioning service and the test range: pondhawk-pbx issue 16.
 2. Done: the phone: login source, address in the login, one more try after a refusal, "in use elsewhere". Tested with the
    simulator.
-3. The provisioning package, tested against a fake PBX service.
+3. Done, except the client of the PBX service, which waits for its interface (issue 16): the provisioning package, tested
+   against a fake PBX service.
 4. The demo's server, then the full test on the PBX: create, sign in, second computer takes over, delete.
 5. Release 0.2.0 of all three packages, after the owner says so.
 

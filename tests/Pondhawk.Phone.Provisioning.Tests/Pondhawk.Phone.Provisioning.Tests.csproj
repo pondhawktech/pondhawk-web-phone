@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Pondhawk.Phone.Provisioning/Pondhawk.Phone.Provisioning.csproj" />
+    <!-- The browser's side of the wire format, to test both ends together. -->
+    <ProjectReference Include="../../src/Pondhawk.Phone/Pondhawk.Phone.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+  </ItemGroup>
+
+</Project>

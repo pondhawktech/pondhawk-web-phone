@@ -6,10 +6,12 @@
   <Folder Name="/src/">
     <Project Path="src/Pondhawk.Phone.Blazor/Pondhawk.Phone.Blazor.csproj" />
     <Project Path="src/Pondhawk.Phone/Pondhawk.Phone.csproj" />
+    <Project Path="src/Pondhawk.Phone.Provisioning/Pondhawk.Phone.Provisioning.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Pondhawk.Phone.Architecture.Tests/Pondhawk.Phone.Architecture.Tests.csproj" />
     <Project Path="tests/Pondhawk.Phone.Blazor.Tests/Pondhawk.Phone.Blazor.Tests.csproj" />
+    <Project Path="tests/Pondhawk.Phone.Provisioning.Tests/Pondhawk.Phone.Provisioning.Tests.csproj" />
     <Project Path="tests/Pondhawk.Phone.Tests/Pondhawk.Phone.Tests.csproj" />
   </Folder>
 </Solution>

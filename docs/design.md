@@ -20,7 +20,7 @@ Made with the owner 2026-12-19, and W-11 and W-12 on 2026-12-20.
 | W-8 | **JsSIP**, not SIP.js. JsSIP released 3.15.1 on 2026-12-17; SIP.js last published to npm in October 2022. |
 | W-9 | **Blazor WebAssembly first.** On Blazor Server a lost circuit would also lose call control. |
 | W-10 | **G.711 first**, matching the Telnyx trunk, so Asterisk does not transcode. |
-| W-11 | **Its own repository and two packages**, versioned together: the calls and the user interface. No second way to make calls is expected; `IPhoneProvider` would allow one. |
+| W-11 | **Its own repository and three packages**, versioned together: the calls, the user interface, and (since 2026-12-21, P-6) the app server's side of provisioning. No second way to make calls is expected; `IPhoneProvider` would allow one. |
 | W-12 | 933 (the 911 test number) from the web extension is not needed in the pilot. |
 
 ## Packages

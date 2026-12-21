@@ -8,9 +8,11 @@ wrap-up and call recording.
 |---|---|
 | `Pondhawk.Phone` | Calls over WebRTC, the call rules, the API and a simulator |
 | `Pondhawk.Phone.Blazor` | The user interface. Brings the other one. |
+| `Pondhawk.Phone.Provisioning` | For the app's ASP.NET Core server: gives agents extensions and serves the phone's login |
 
 - **Add it to an app, or try the demo:** [samples/Pondhawk.Phone.Demo](samples/Pondhawk.Phone.Demo/README.md)
 - **Wrap-up and call recording:** [docs/call-center-plan.md](docs/call-center-plan.md)
+- **Giving each agent an extension, and the phone its login:** [docs/provisioning-plan.md](docs/provisioning-plan.md)
 - **Decisions, rules, and what we learned about browsers and the PBX:** [docs/design.md](docs/design.md)
 
 ## Build

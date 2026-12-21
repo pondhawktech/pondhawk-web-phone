@@ -155,8 +155,8 @@ public sealed class PhoneSignIn : IDisposable
 
         lock (_gate)
         {
-            // The same login would be refused again.
-            if (!_active || login is null || login == _login)
+            // The same login would be refused again. A new sign-in id or name does not make it a different login.
+            if (!_active || login is null || SameCredentials(login, _login))
             {
                 return;
             }
@@ -166,6 +166,14 @@ public sealed class PhoneSignIn : IDisposable
 
         await RegisterAsync(login, CancellationToken.None).ConfigureAwait(false);
     }
+
+    private static bool SameCredentials(PhoneLogin login, PhoneLogin? other) =>
+        other is not null
+        && login.Server == other.Server
+        && string.Equals(login.UserName, other.UserName, StringComparison.Ordinal)
+        && string.Equals(login.Domain, other.Domain, StringComparison.Ordinal)
+        && string.Equals(login.Password, other.Password, StringComparison.Ordinal)
+        && string.Equals(login.AuthorizationName, other.AuthorizationName, StringComparison.Ordinal);
 
     private void Detach()
     {

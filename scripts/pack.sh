@@ -8,10 +8,10 @@ out=$(cd "$2" && pwd)
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 
-for name in Pondhawk.Phone Pondhawk.Phone.Blazor; do
+for name in Pondhawk.Phone Pondhawk.Phone.Blazor Pondhawk.Phone.Provisioning; do
   dotnet pack "$root/src/$name" -c Release -p:Version="$version" -o "$out" --nologo -v quiet
 done
-[ "$(ls "$out"/*.nupkg | wc -l)" = 2 ] || { echo "Expected 2 packages"; exit 1; }
+[ "$(ls "$out"/*.nupkg | wc -l)" = 3 ] || { echo "Expected 3 packages"; exit 1; }
 
 # A copy outside the repository, with its own package cache, cannot find the projects by accident.
 cp -r "$root/samples/Pondhawk.Phone.Demo" "$work/demo"
