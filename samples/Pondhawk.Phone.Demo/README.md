@@ -54,7 +54,7 @@ server adds `Pondhawk.Phone.Provisioning` (`AddPhoneProvisioning`, `AddPbxProvis
 Then, in the layout and outside the page body:
 
 ```razor
-<SoftPhone OnCallAnswered="call => Navigation.NavigateTo($"caller/{call.RemoteParty.Number}")" />
+<SoftPhone OnCallAnswered="@(call => Navigation.NavigateTo($"caller/{call.RemoteParty.Number}"))" />
 ```
 
 The phone starts with it. `OnCallAnswered` opens the caller's page when the agent answers. `OnIncomingCall` is raised when
