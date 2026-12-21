@@ -36,8 +36,8 @@ the user interface and the app see the same thing. Like do not disturb today, it
 2. The phone shows the id on the call, and the app saves it with its record. The phone keeps no link itself (D-4).
 3. The phone starts, pauses and stops recording with a SIP INFO message. It needs no server of its own. The app's
    settings say whether its PBX can record; if not, the phone shows no recording buttons.
-4. When the call ends, a script on the PBX uploads the recording and a small JSON file to
-   `recordings/{yyyy}/{MM}/{dd}/{id}`. The PBX knows nothing about tickets. It uses its
+4. When the call ends, a script on the PBX uploads the recording to
+   `recordings/{yyyy}/{MM}/{dd}/{id}.wav`. The PBX knows nothing about tickets. It uses its
    EC2 instance role, so no keys are stored; the role may only add files under `recordings/`. A bucket in another AWS
    account also needs a bucket policy that allows that role.
 5. The app finds the recording by its id. Until it is there, the app shows that it is being prepared.
@@ -72,8 +72,8 @@ The messages between the phone and the PBX are described in `infra/recording/REA
   again. A pause that failed is an error on the screen.
 - The app saves `call.Recording.Id` with its own record. After an attended transfer, the second agent's call gets the caller's
   id, so **read it when the call ends**, not when it rings. `Exists` says whether a file will follow.
-- The file is `recordings/{yyyy}/{MM}/{dd}/{id}.wav` in the bucket, with the UTC day on which recording started. The `.json`
-  file comes last, so when it is there, both are.
+- The file is `recordings/{yyyy}/{MM}/{dd}/{id}.wav` in the bucket, with the UTC day on which recording started. S3 shows
+  it only once it is complete, so when it is there, the recording is finished.
 
 Checked on the PBX 2026-12-20, with `110` calling itself: each request was confirmed in under 0.2 s, and the file in S3 did not
 have the pause. With a second web phone, `111`: a queue call is recorded

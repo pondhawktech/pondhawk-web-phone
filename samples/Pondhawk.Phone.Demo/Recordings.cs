@@ -45,7 +45,8 @@ internal sealed class Recordings(IPhoneClient phone, IJSRuntime javaScript, Http
         foreach (var day in new[] { recording.ConnectedAt, recording.EndedAt }.Select(t => t.UtcDateTime.Date).Distinct())
         {
             var file = $"recordings/{day:yyyy'/'MM'/'dd}/{recording.Id}";
-            using var found = await http.GetAsync(new Uri($"{file}.json", UriKind.Relative));
+            // S3 shows a file only once it is complete, and the PBX uploads it after recording ends.
+            using var found = await http.SendAsync(new HttpRequestMessage(HttpMethod.Head, new Uri($"{file}.wav", UriKind.Relative)));
 
             if (found.StatusCode == HttpStatusCode.OK)
             {
