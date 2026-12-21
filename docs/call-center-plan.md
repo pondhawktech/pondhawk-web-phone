@@ -80,7 +80,9 @@ have the pause. With a second web phone, `111`: a queue call is recorded
 by itself, the recording goes on after an attended and a blind transfer, the second agent can pause and resume it, and both
 agents' apps keep the same id (`node check.mjs agents`).
 
-Not tested with this phone: recording a call with an outside number, and wrap-up after one.
+With an outside number, 2026-12-21: the agent called a cell phone and pressed Record after telling them. The recording
+started then, left out a 6 s pause, reached S3 as a `.wav` within 10 s with direction `outgoing`, and played in the demo.
+Wrap-up started after the call, and adding 60 s and Done worked.
 
 ## Found in step 1, 2026-12-20
 
