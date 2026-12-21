@@ -12,7 +12,7 @@ namespace Pondhawk.Phone.Providers;
 /// device. The runtime must branch on those facts at startup, so they are stated here rather than
 /// discovered at runtime.
 /// </remarks>
-public sealed record ProviderCapabilities
+internal sealed record ProviderCapabilities
 {
     /// <summary>The discrete features this provider offers.</summary>
     public required PhoneFeatures Features { get; init; }

@@ -11,7 +11,7 @@ namespace Pondhawk.Phone;
 /// therefore unequal, silently — the type looks like a value and behaves like a reference. Any
 /// record here that carries a collection compares it with these instead.
 /// </remarks>
-public static class StructuralEquality
+internal static class StructuralEquality
 {
     /// <summary>Compares two lists by content, in order.</summary>
     /// <typeparam name="T">The element type.</typeparam>

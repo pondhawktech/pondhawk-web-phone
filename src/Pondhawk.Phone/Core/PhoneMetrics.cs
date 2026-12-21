@@ -18,7 +18,7 @@ namespace Pondhawk.Phone.Core;
 /// rather than guarding each call site.
 /// </para>
 /// </remarks>
-public sealed class PhoneMetrics : IDisposable
+internal sealed class PhoneMetrics : IDisposable
 {
     /// <summary>The meter name to subscribe to.</summary>
     public const string MeterName = "Pondhawk.Phone";

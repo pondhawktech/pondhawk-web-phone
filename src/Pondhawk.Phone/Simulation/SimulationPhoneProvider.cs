@@ -27,7 +27,7 @@ namespace Pondhawk.Phone.Simulation;
 /// claim that provider events are untrusted input can be tested rather than asserted.
 /// </para>
 /// </remarks>
-public sealed partial class SimulationPhoneProvider : IPhoneProvider, IAudioDeviceProvider
+internal sealed partial class SimulationPhoneProvider : IPhoneProvider, IAudioDeviceProvider
 {
     private readonly SimulationOptions _options;
     private readonly TimeProvider _time;
@@ -714,6 +714,7 @@ public sealed partial class SimulationPhoneProvider : IPhoneProvider, IAudioDevi
     private void EmitCallState(SimulatedCall call, CallState state)
     {
         call.State = state;
+        call.WasConnected |= state == CallState.Connected;
 
         Emit(new CallStateChangedEvent(state, call.RemoteParty)
         {
@@ -757,7 +758,7 @@ public sealed partial class SimulationPhoneProvider : IPhoneProvider, IAudioDevi
     {
         call.State = failure is null ? CallState.Disconnected : CallState.Failed;
 
-        Emit(new CallTerminatedEvent(disposition, failure)
+        Emit(new CallTerminatedEvent(disposition, failure, call.WasConnected ? _options.Quality : null)
         {
             CallId = call.Id,
             Token = call.Token,

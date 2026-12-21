@@ -8,7 +8,7 @@ namespace Pondhawk.Phone.Core;
 /// Provider event handling. Everything here runs on the coordinator's loop, and everything here
 /// treats its input as hostile.
 /// </summary>
-public sealed partial class PhoneCoordinator
+internal sealed partial class PhoneCoordinator
 {
     private void HandleProviderEvent(ProviderEvent providerEvent)
     {
@@ -541,6 +541,7 @@ public sealed partial class PhoneCoordinator
             return;
         }
 
+        call.Quality ??= terminated.Quality;
         EndCall(call, terminated.Disposition, terminated.Failure);
     }
 

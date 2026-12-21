@@ -11,7 +11,7 @@ namespace Pondhawk.Phone.Core;
 /// centrally means a bad event is discarded and logged rather than corrupting state that a person
 /// is relying on to know whether they are talking to a customer.
 /// </remarks>
-public static class CallStateMachine
+internal static class CallStateMachine
 {
     private static readonly Dictionary<CallState, CallState[]> Allowed = new()
     {

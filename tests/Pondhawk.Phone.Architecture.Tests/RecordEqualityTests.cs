@@ -36,6 +36,7 @@ public sealed class RecordEqualityTests
     [
         (typeof(PhoneEvent), "an event is identified by its journal position, not its contents"),
         (typeof(Providers.ProviderEvent), "an event is identified by its sequence, not its contents"),
+        (typeof(PhoneActivity), "an event is something that happened once, not a value to compare"),
     ];
 
     public static TheoryData<Type> PublicRecordsCarryingCollections()

@@ -173,7 +173,7 @@ public sealed class SoftPhoneTests : IAsyncLifetime
         phone.InvokeAsync(() => phone.Find(".phone-call button[aria-label='Hash']").Click());
 
         phone.WaitForAssertion(() => phone.Find(".phone-digits").TextContent.ShouldBe("5#"), Patience);
-        _far.History.Count(entry => entry.What.StartsWith("Dtmf(", StringComparison.Ordinal)).ShouldBe(2);
+        Eventually(() => _far.History.Count(entry => entry.What.StartsWith("Dtmf(", StringComparison.Ordinal)).ShouldBe(2));
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed class SoftPhoneTests : IAsyncLifetime
         Receive(phone, "2001");
 
         Press(phone, "Transfer");
-        phone.Find(".phone-transfer input").Input("813-555-0100");
+        phone.WaitForElement(".phone-transfer input", Patience).Input("813-555-0100");
         Press(phone, "Transfer now");
 
         phone.WaitForAssertion(
@@ -200,7 +200,7 @@ public sealed class SoftPhoneTests : IAsyncLifetime
         Receive(phone, "2001");
 
         Press(phone, "Transfer");
-        phone.Find(".phone-transfer input").Input("2002");
+        phone.WaitForElement(".phone-transfer input", Patience).Input("2002");
         phone.Find(".phone-transfer").Submit(); // Enter: a blind transfer takes its own click
 
         phone.WaitForAssertion(
@@ -396,6 +396,83 @@ public sealed class SoftPhoneTests : IAsyncLifetime
             AccountId.Primary, RegistrationState.Failed, "110@x", DateTimeOffset.UnixEpoch, null, null, PhoneFailure.Create(reason, "x"));
 
         PhoneText.Remedy(registration, signIn)!.Value.Action.ShouldBe(action);
+    }
+
+    [Fact]
+    public async Task The_keys_answer_mute_hold_and_hang_up()
+    {
+        Ui.Open();
+        var phone = _page.Render<SoftPhone>(p => p.Add(x => x.Shortcuts, PhoneShortcuts.Default));
+        WaitForReady(phone);
+        Eventually(() => _script.Invocations.Last(i => i.Identifier == "shortcuts").Arguments[0]
+            .ShouldBeOfType<Dictionary<string, string?>>()["answer"].ShouldBe("Alt+Shift+A"));
+
+        _far.InjectIncomingCall("2001");
+        WaitForText(phone, "Incoming call");
+        Button(phone, "Answer").GetAttribute("aria-keyshortcuts").ShouldBe("Alt+Shift+A");
+        await phone.InvokeAsync(() => phone.Instance.Shortcut("answer"));
+        WaitForText(phone, "Connected");
+
+        await phone.InvokeAsync(() => phone.Instance.Shortcut("mute"));
+        phone.WaitForAssertion(() => _phone.CurrentSnapshot!.IsMuted.ShouldBeTrue(), Patience);
+        await phone.InvokeAsync(() => phone.Instance.Shortcut("mute"));
+        phone.WaitForAssertion(() => _phone.CurrentSnapshot!.IsMuted.ShouldBeFalse(), Patience);
+
+        await phone.InvokeAsync(() => phone.Instance.Shortcut("hold"));
+        WaitForButton(phone, "Resume");
+        await phone.InvokeAsync(() => phone.Instance.Shortcut("hold"));
+        WaitForButton(phone, "Hold");
+
+        await phone.InvokeAsync(() => phone.Instance.Shortcut("hangUp"));
+        phone.WaitForAssertion(() => _phone.CurrentSnapshot!.Calls.ShouldAllBe(c => c.IsTerminal), Patience);
+    }
+
+    [Fact]
+    public void Without_keys_none_are_listened_for()
+    {
+        var phone = Open();
+        WaitForReady(phone);
+
+        Eventually(() => _script.Invocations.ShouldContain(i => i.Identifier == "shortcuts"));
+        _script.Invocations.Last(i => i.Identifier == "shortcuts").Arguments[0].ShouldBeNull();
+        _script.Invocations.ShouldNotContain(i => i.Identifier == "allowNotifications");
+    }
+
+    [Fact]
+    public void A_call_while_the_page_is_hidden_is_notified_and_the_notice_goes_when_it_is_answered()
+    {
+        Ui.Open();
+        var phone = _page.Render<SoftPhone>(p => p.Add(x => x.NotifyCalls, true));
+        WaitForReady(phone);
+        Eventually(() => _script.Invocations.ShouldContain(i => i.Identifier == "allowNotifications"));
+
+        _far.InjectIncomingCall("+18135550100");
+        Eventually(() => _script.Invocations.ShouldContain(i => i.Identifier == "notifyCall"));
+        var notified = _script.Invocations.Single(i => i.Identifier == "notifyCall");
+        notified.Arguments[1].ShouldBe("Incoming call");
+        notified.Arguments[2].ShouldBe("(813) 555-0100");
+
+        Press(phone, "Answer");
+        Eventually(() => _script.Invocations.ShouldContain(
+            i => i.Identifier == "clearNotification" && Equals(i.Arguments[0], notified.Arguments[0])));
+    }
+
+    // For what the phone does that no render shows: the far end's history, and calls to the script.
+    private static void Eventually(Action assertion)
+    {
+        var until = DateTime.UtcNow + Patience;
+        while (true)
+        {
+            try
+            {
+                assertion();
+                return;
+            }
+            catch (ShouldAssertException) when (DateTime.UtcNow < until)
+            {
+                Thread.Sleep(10);
+            }
+        }
     }
 
     private IRenderedComponent<SoftPhone> Open()

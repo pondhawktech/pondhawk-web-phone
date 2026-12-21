@@ -23,19 +23,19 @@ public sealed class WebRtcContractTests : PhoneProviderContractTests
         public WebRtcHarness() => Provider = new WebRtcPhoneProvider(
             _engine, new WebRtcPhoneOptions { Server = new Uri("wss://pbx.example.test/ws") });
 
-        public override IPhoneProvider Provider { get; }
+        internal override IPhoneProvider Provider { get; }
 
-        public override Task<ProviderCallId> DeliverInboundCallAsync(string from) =>
+        internal override Task<ProviderCallId> DeliverInboundCallAsync(string from) =>
             Task.FromResult(new ProviderCallId(_engine.Incoming(from)));
 
-        public override Task AnswerRemotelyAsync(ProviderCallId callId)
+        internal override Task AnswerRemotelyAsync(ProviderCallId callId)
         {
             _engine.State(callId.Value, CallState.Connecting);
             _engine.State(callId.Value, CallState.Connected);
             return Task.CompletedTask;
         }
 
-        public override Task HangUpRemotelyAsync(ProviderCallId callId)
+        internal override Task HangUpRemotelyAsync(ProviderCallId callId)
         {
             _engine.Ended(callId.Value, "remote", "Terminated");
             return Task.CompletedTask;

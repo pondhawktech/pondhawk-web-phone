@@ -55,6 +55,8 @@ internal sealed class CallEntry
     /// <summary>Whether recording may still start by itself. It does so once, so a pause is respected.</summary>
     public bool MayStartRecording { get; set; } = true;
 
+    public CallQuality? Quality { get; set; }
+
     /// <summary>Whether the call has reached a terminal state.</summary>
     public bool IsTerminal => CallStateMachine.IsTerminal(State);
 
@@ -78,5 +80,6 @@ internal sealed class CallEntry
         EndedAt,
         Disposition,
         Failure,
-        Recording);
+        Recording,
+        Quality);
 }

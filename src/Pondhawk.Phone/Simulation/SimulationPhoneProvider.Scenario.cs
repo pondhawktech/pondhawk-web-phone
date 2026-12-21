@@ -7,7 +7,7 @@ namespace Pondhawk.Phone.Simulation;
 /// <summary>
 /// Scenario handling: the simulated world reacting on its own, rather than being driven.
 /// </summary>
-public sealed partial class SimulationPhoneProvider
+internal sealed partial class SimulationPhoneProvider
 {
     private readonly List<string> _violations = [];
 

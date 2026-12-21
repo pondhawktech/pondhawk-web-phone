@@ -46,6 +46,9 @@ internal sealed record EngineEvent
     public string? Output { get; init; }
 
     public IReadOnlyList<EngineDevice>? Devices { get; init; }
+
+    /// <summary>How well an ended call's audio travelled, when it was connected.</summary>
+    public CallQuality? Quality { get; init; }
 }
 
 /// <summary>One microphone or speaker.</summary>

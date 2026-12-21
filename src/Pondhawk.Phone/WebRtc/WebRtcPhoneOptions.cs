@@ -3,7 +3,7 @@
 namespace Pondhawk.Phone.WebRtc;
 
 /// <summary>How the browser reaches the PBX.</summary>
-public sealed record WebRtcPhoneOptions
+internal sealed record WebRtcPhoneOptions
 {
     /// <summary>
     /// The PBX's secure WebSocket, such as <c>wss://pbx.example.com:8089/ws</c>, when every login uses the same

@@ -12,7 +12,7 @@ namespace Pondhawk.Phone.Simulation;
 /// Deterministic like everything else here: the levels are a function of how many samples have been
 /// taken, not of a clock or a random source, so the same scenario produces the same meter twice.
 /// </remarks>
-public sealed partial class SimulationPhoneProvider : IAudioLevelProvider
+internal sealed partial class SimulationPhoneProvider : IAudioLevelProvider
 {
     private long _levelSample;
     private AudioLevels? _forcedLevels;

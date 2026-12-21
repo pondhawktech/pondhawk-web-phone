@@ -23,7 +23,7 @@ namespace Pondhawk.Phone.Providers;
 /// is wasted on human eyes and slower looks broken.
 /// </para>
 /// </remarks>
-public interface IAudioLevelProvider
+internal interface IAudioLevelProvider
 {
     /// <summary>Streams levels until the caller stops listening.</summary>
     /// <param name="cancellationToken">Ends the stream.</param>

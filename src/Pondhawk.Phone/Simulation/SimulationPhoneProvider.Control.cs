@@ -12,7 +12,7 @@ namespace Pondhawk.Phone.Simulation;
 /// any of this, which is the point — these are the things that happen <em>to</em> a phone, at
 /// moments nobody chose.
 /// </remarks>
-public sealed partial class SimulationPhoneProvider
+internal sealed partial class SimulationPhoneProvider
 {
     /// <summary>An inbound call arrives.</summary>
     /// <param name="from">Who is calling.</param>

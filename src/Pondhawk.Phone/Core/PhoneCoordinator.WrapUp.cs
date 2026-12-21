@@ -8,7 +8,7 @@ namespace Pondhawk.Phone.Core;
 /// Wrap-up: after an outside call the agent gets some time to finish its work, and new calls are
 /// refused until that time is over.
 /// </summary>
-public sealed partial class PhoneCoordinator
+internal sealed partial class PhoneCoordinator
 {
     private WrapUpSnapshot? _wrapUp;
 

@@ -89,6 +89,11 @@ try {
   await pause(1500); await a.press('Resume recording'); await a.shows('recording on again', 'Pause recording'); log('      recording on again');
   await pause(1500); await p110.press('Hang up'); await over(a); await over(p110);
 
+  // The browser measured the call, and the app's listener kept it.
+  await a.run(`Blazor.navigateTo('/calls')`);
+  await a.until('the app\'s call history has the call with its measured quality', `/RemoteHangUp.*% lost.*ms round trip/s.test(document.querySelector('.calls tbody tr')?.innerText ?? '')`, 10);
+  log(`      quality: ${await a.run(`document.querySelector('.calls tbody tr td:last-child').innerText`)}`);
+
   // What a second tab of the same browser does before the tab lock refuses it: it gets a login, and never registers.
   await a.run(`fetch('/phone/sign-in', { method: 'POST', headers: { 'X-Pondhawk-Phone': '1' } }).then(r => r.status)`);
   await wake(a); await pause(3000);

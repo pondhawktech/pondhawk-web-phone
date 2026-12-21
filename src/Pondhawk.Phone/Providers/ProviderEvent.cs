@@ -10,7 +10,7 @@ namespace Pondhawk.Phone.Providers;
 /// runtime has never heard of must all be survivable; the runtime validates and normalizes rather
 /// than assuming a well-behaved stack.
 /// </remarks>
-public abstract record ProviderEvent
+internal abstract record ProviderEvent
 {
     /// <summary>This event's position in the provider instance's stream.</summary>
     /// <remarks>
@@ -40,11 +40,11 @@ public abstract record ProviderEvent
 }
 
 /// <summary>The provider finished starting.</summary>
-public sealed record ProviderStartedEvent : ProviderEvent;
+internal sealed record ProviderStartedEvent : ProviderEvent;
 
 /// <summary>The provider stopped.</summary>
 /// <param name="Failure">Why it stopped, when it stopped abnormally.</param>
-public sealed record ProviderStoppedEvent(PhoneFailure? Failure) : ProviderEvent;
+internal sealed record ProviderStoppedEvent(PhoneFailure? Failure) : ProviderEvent;
 
 /// <summary>A registration changed state.</summary>
 /// <param name="AccountId">The identity concerned.</param>
@@ -52,7 +52,7 @@ public sealed record ProviderStoppedEvent(PhoneFailure? Failure) : ProviderEvent
 /// <param name="RetryAttempt">The consecutive failure count, where the provider reports it.</param>
 /// <param name="NextRetryAt">When the next attempt is due, where the provider reports it.</param>
 /// <param name="Failure">The normalized failure, when the state is a failing one.</param>
-public sealed record RegistrationStateChangedEvent(
+internal sealed record RegistrationStateChangedEvent(
     AccountId AccountId,
     RegistrationState State,
     int? RetryAttempt,
@@ -62,7 +62,7 @@ public sealed record RegistrationStateChangedEvent(
 /// <summary>An inbound call arrived.</summary>
 /// <param name="AccountId">The identity it arrived on.</param>
 /// <param name="RemoteParty">Who is calling.</param>
-public sealed record IncomingCallEvent(AccountId AccountId, RemoteParty RemoteParty) : ProviderEvent
+internal sealed record IncomingCallEvent(AccountId AccountId, RemoteParty RemoteParty) : ProviderEvent
 {
     /// <summary>The PBX's id for a recording of this call, when it sent one.</summary>
     public string? RecordingId { get; init; }
@@ -72,7 +72,7 @@ public sealed record IncomingCallEvent(AccountId AccountId, RemoteParty RemotePa
 /// <param name="State">What is true now.</param>
 /// <param name="RecordingId">The id of the recording. It can change after a transfer.</param>
 /// <param name="Failure">Why a request was refused, or why recording is not possible.</param>
-public sealed record CallRecordingChangedEvent(
+internal sealed record CallRecordingChangedEvent(
     RecordingState State,
     string? RecordingId,
     PhoneFailure? Failure) : ProviderEvent;
@@ -80,16 +80,17 @@ public sealed record CallRecordingChangedEvent(
 /// <summary>A call moved through its lifecycle.</summary>
 /// <param name="State">The new state.</param>
 /// <param name="RemoteParty">The far end, when the provider revised it.</param>
-public sealed record CallStateChangedEvent(CallState State, RemoteParty? RemoteParty) : ProviderEvent;
+internal sealed record CallStateChangedEvent(CallState State, RemoteParty? RemoteParty) : ProviderEvent;
 
 /// <summary>A call's hold status changed, at either end.</summary>
 /// <param name="HoldState">Which parties now hold the call.</param>
-public sealed record CallHoldStateChangedEvent(HoldState HoldState) : ProviderEvent;
+internal sealed record CallHoldStateChangedEvent(HoldState HoldState) : ProviderEvent;
 
 /// <summary>A call reached a terminal state.</summary>
 /// <param name="Disposition">How it ended.</param>
 /// <param name="Failure">The normalized failure, when it ended abnormally.</param>
-public sealed record CallTerminatedEvent(CallDisposition Disposition, PhoneFailure? Failure) : ProviderEvent;
+/// <param name="Quality">How well its audio travelled, when it was connected and the provider measures it.</param>
+internal sealed record CallTerminatedEvent(CallDisposition Disposition, PhoneFailure? Failure, CallQuality? Quality = null) : ProviderEvent;
 
 /// <summary>How far a transfer has progressed.</summary>
 /// <remarks>
@@ -97,7 +98,7 @@ public sealed record CallTerminatedEvent(CallDisposition Disposition, PhoneFailu
 /// stack reports all five and another effectively reports two, so no workflow transition may
 /// depend on <see cref="Trying"/> or <see cref="Ringing"/> arriving.
 /// </remarks>
-public enum TransferProgress
+internal enum TransferProgress
 {
     /// <summary>The far end accepted the transfer request.</summary>
     Accepted = 0,
@@ -118,24 +119,24 @@ public enum TransferProgress
 /// <summary>A transfer progressed.</summary>
 /// <param name="Progress">How far it has got.</param>
 /// <param name="Failure">The normalized failure, when it failed.</param>
-public sealed record TransferProgressEvent(TransferProgress Progress, PhoneFailure? Failure) : ProviderEvent;
+internal sealed record TransferProgressEvent(TransferProgress Progress, PhoneFailure? Failure) : ProviderEvent;
 
 /// <summary>
 /// The set of audio devices changed. Emitted only by providers that advertise
 /// <see cref="ProviderCapabilities.ReportsAudioDeviceChanges"/>.
 /// </summary>
 /// <param name="Devices">The devices now available.</param>
-public sealed record ProviderAudioDevicesChangedEvent(IReadOnlyList<AudioDevice> Devices) : ProviderEvent;
+internal sealed record ProviderAudioDevicesChangedEvent(IReadOnlyList<AudioDevice> Devices) : ProviderEvent;
 
 /// <summary>The devices actually in use changed.</summary>
 /// <param name="Selection">What is now selected.</param>
 /// <param name="Failure">Set when this was a forced fallback rather than a selection.</param>
-public sealed record ProviderAudioRouteChangedEvent(
+internal sealed record ProviderAudioRouteChangedEvent(
     AudioDeviceSelection Selection,
     PhoneFailure? Failure) : ProviderEvent;
 
 /// <summary>How well a provider is working.</summary>
-public enum ProviderHealth
+internal enum ProviderHealth
 {
     /// <summary>Working normally.</summary>
     Healthy = 0,
@@ -150,9 +151,9 @@ public enum ProviderHealth
 /// <summary>The provider's health changed.</summary>
 /// <param name="Health">The new health.</param>
 /// <param name="Failure">What is wrong, when something is.</param>
-public sealed record ProviderHealthChangedEvent(ProviderHealth Health, PhoneFailure? Failure) : ProviderEvent;
+internal sealed record ProviderHealthChangedEvent(ProviderHealth Health, PhoneFailure? Failure) : ProviderEvent;
 
 /// <summary>Detail worth journalling that does not itself change state.</summary>
 /// <param name="Category">What the detail is about.</param>
 /// <param name="Message">The detail. Never contains credentials.</param>
-public sealed record ProviderDiagnosticEvent(string Category, string Message) : ProviderEvent;
+internal sealed record ProviderDiagnosticEvent(string Category, string Message) : ProviderEvent;

@@ -30,7 +30,7 @@ public enum PhoneConnectionState
 /// <para>
 /// Every method here submits a command and returns as soon as the phone has accepted or refused it.
 /// None of them waits for the telephony operation to finish. Callers observe outcomes through
-/// <see cref="SnapshotChanged"/>, <see cref="CurrentSnapshot"/> and <see cref="ReadEventsAsync"/>,
+/// <see cref="SnapshotChanged"/>, <see cref="CurrentSnapshot"/> and an <see cref="IPhoneListener"/>,
 /// never by assuming a submitted command succeeded.
 /// </para>
 /// <para>
@@ -40,10 +40,8 @@ public enum PhoneConnectionState
 /// enumerator to stay correct would be one modal dialog away from showing stale call state.
 /// </para>
 /// <para>
-/// <see cref="ReadEventsAsync"/> is therefore optional. Use it for consumers that care about the
-/// transition rather than the state — a screen-pop needs "a call arrived", not "there is a call".
-/// A reader that falls behind is resynchronized on its own; it never disturbs the connection or
-/// any other reader.
+/// An <see cref="IPhoneListener"/> is therefore optional. Use one for what cares about what happened
+/// rather than what is: a screen-pop needs "a call arrived", a call history "the call was held".
 /// </para>
 /// <para>
 /// Nothing in this interface exposes SIP, SDP, RTP, or any provider or native concept.
@@ -260,32 +258,12 @@ public interface IPhoneClient : IAsyncDisposable
     /// <returns>Whether the phone accepted the command.</returns>
     Task<CommandResult> SelectAudioDevicesAsync(AudioDeviceSelection selection, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Reads the event stream. Optional: state-oriented consumers should bind to
-    /// <see cref="SnapshotChanged"/> instead.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// Supports several concurrent readers, each with its own buffer. The sequence completes when
-    /// the client is disposed, and survives reconnection.
-    /// </para>
-    /// <para>
-    /// A reader is never delivered a gap. When one falls behind its buffer, or when the connection
-    /// was re-established against different state, it receives a
-    /// <see cref="PhoneResynchronizedEvent"/> carrying the current snapshot — meaning everything
-    /// observed before it is void and any projection built from earlier events must be rebuilt.
-    /// </para>
-    /// </remarks>
-    /// <param name="cancellationToken">Stops reading.</param>
-    /// <returns>The events, in order.</returns>
-    IAsyncEnumerable<PhoneEvent> ReadEventsAsync(CancellationToken cancellationToken = default);
-
     /// <summary>Streams microphone and speaker levels, for a meter.</summary>
     /// <param name="cancellationToken">Ends the stream.</param>
     /// <returns>The levels, newest last.</returns>
     /// <remarks>
     /// <para>
-    /// Separate from <see cref="ReadEventsAsync"/> and deliberately so. These arrive about twenty
+    /// Separate from the phone's events and deliberately so. These arrive about twenty
     /// times a second, carry no sequence, and are never journaled: a sample that does not arrive is
     /// a frame a meter did not draw, and there is nothing to resume (D-5). Open it only while
     /// a meter is on screen.

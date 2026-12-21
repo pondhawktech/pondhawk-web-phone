@@ -25,7 +25,7 @@ namespace Pondhawk.Phone.Simulation;
 /// quietly attaching it to nothing.
 /// </para>
 /// </remarks>
-public sealed class PhoneScenarioBuilder
+internal sealed class PhoneScenarioBuilder
 {
     private readonly List<DialRule> _dial = [];
     private readonly List<InboundCallRule> _inbound = [];

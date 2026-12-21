@@ -1,7 +1,9 @@
 @inject IPhoneClient Phone
 @inject PhoneUi Ui
+@inject PhoneActivityFeed Feed
 @inject IJSRuntime JavaScript
 @inject NavigationManager Navigation
+@inject IServiceProvider Services
 @implements IAsyncDisposable
 
 <link rel="stylesheet" href="_content/Pondhawk.Phone.Blazor/phone.css" />
@@ -106,7 +108,7 @@
 
             @foreach (var call in ShownCalls)
             {
-                <CallCard @key="call.Id" Call="call" IsMuted="Snapshot!.IsMuted" HasFreeLine="HasFreeLine"
+                <CallCard @key="call.Id" Call="call" IsMuted="Snapshot!.IsMuted" HasFreeLine="HasFreeLine" Shortcuts="Shortcuts"
                           InAttendedTransfer="Transfer is { } t && (t.OriginalCallId == call.Id || t.ConsultationCallId == call.Id)"
                           OtherCallIsActive="LiveCalls.Any(c => c.Id != call.Id && c.OwnsLocalAudio)" />
             }

@@ -21,6 +21,8 @@ internal sealed class SimulatedCall
 
     public bool HasRecording { get; set; }
 
+    public bool WasConnected { get; set; }
+
     public MuteDirections Muted { get; set; } = MuteDirections.None;
 
     // The whole request, not only the digit: a duration that never reaches the provider is
@@ -29,7 +31,7 @@ internal sealed class SimulatedCall
 }
 
 /// <summary>What a history entry records.</summary>
-public enum SimulationHistoryKind
+internal enum SimulationHistoryKind
 {
     /// <summary>The runtime asked the simulated stack to do something.</summary>
     Operation = 0,
@@ -54,7 +56,7 @@ public enum SimulationHistoryKind
 /// <param name="What">The operation, event type or control action.</param>
 /// <param name="CallId">The call concerned, when one was.</param>
 /// <param name="Detail">Anything else worth recording.</param>
-public sealed record SimulationHistoryEntry(
+internal sealed record SimulationHistoryEntry(
     DateTimeOffset Timestamp,
     SimulationHistoryKind Kind,
     string What,

@@ -22,7 +22,7 @@ namespace Pondhawk.Phone.WebRtc;
 /// </para>
 /// <para>One account at a time, and one browser tab at a time.</para>
 /// </remarks>
-public sealed partial class WebRtcPhoneProvider : IPhoneProvider, IAudioDeviceProvider
+internal sealed partial class WebRtcPhoneProvider : IPhoneProvider, IAudioDeviceProvider
 {
     private const int EventCapacity = 1024;
 

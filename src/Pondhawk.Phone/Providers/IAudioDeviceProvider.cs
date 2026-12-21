@@ -21,7 +21,7 @@ namespace Pondhawk.Phone.Providers;
 /// <see cref="ProviderAudioDevicesChangedEvent"/> instead.
 /// </para>
 /// </remarks>
-public interface IAudioDeviceProvider
+internal interface IAudioDeviceProvider
 {
     /// <summary>Lists the devices this provider can see.</summary>
     /// <param name="cancellationToken">Abandons the request.</param>

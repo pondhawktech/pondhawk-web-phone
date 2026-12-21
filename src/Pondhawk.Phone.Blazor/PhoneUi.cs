@@ -1,5 +1,6 @@
 // Copyright (c) Pond Hawk Technologies Inc. All rights reserved.
 
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -168,15 +169,43 @@ public sealed class PhoneUi
     }
 }
 
-/// <summary>Adds the phone's user interface to an app.</summary>
+/// <summary>Adds the phone and its user interface to an app.</summary>
 public static class PhoneUiServiceCollectionExtensions
 {
-    /// <summary>Adds <see cref="PhoneUi"/>. The app also registers its <see cref="IPhoneClient"/>.</summary>
+    /// <summary>
+    /// Adds the phone and its user interface. The app then places <see cref="SoftPhone"/> in its layout, which starts
+    /// the phone. Listeners for the phone's events are added as <see cref="IPhoneListener"/> services.
+    /// </summary>
     /// <param name="services">The app's services.</param>
+    /// <param name="loginPath">
+    /// Where the app's server maps the phone's login (<c>MapPhoneLogin</c>), such as <c>phone/</c> beside the app, or
+    /// <c>/phone/</c> at the root of its host.
+    /// </param>
+    /// <param name="configure">Sets the call rules, a simulated phone, or another login source.</param>
     /// <returns>The same services.</returns>
-    public static IServiceCollection AddPhoneUi(this IServiceCollection services)
+    public static IServiceCollection AddWebPhone(
+        this IServiceCollection services, string loginPath, Action<PhoneOptions>? configure = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(loginPath);
+
+        services.AddPhone(options =>
+        {
+            configure?.Invoke(options);
+            if (!options.Simulate)
+            {
+                options.LoginSource ??= provider => new HttpPhoneLoginSource(
+                    new HttpClient { BaseAddress = new Uri(provider.GetRequiredService<NavigationManager>().BaseUri) },
+                    loginPath.EndsWith('/') ? loginPath : loginPath + "/");
+            }
+        });
+
+        return services.AddPhoneUi();
+    }
+
+    internal static IServiceCollection AddPhoneUi(this IServiceCollection services)
     {
         services.TryAddScoped<PhoneUi>();
+        services.TryAddSingleton<PhoneActivityFeed>();
         return services;
     }
 }

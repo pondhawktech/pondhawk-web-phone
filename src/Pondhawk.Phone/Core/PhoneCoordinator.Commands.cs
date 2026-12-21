@@ -5,7 +5,7 @@ using Pondhawk.Phone.Providers;
 namespace Pondhawk.Phone.Core;
 
 /// <summary>Command handling. Everything here runs on the coordinator's loop.</summary>
-public sealed partial class PhoneCoordinator
+internal sealed partial class PhoneCoordinator
 {
     private void HandleCommand(SubmitCommandMessage message)
     {

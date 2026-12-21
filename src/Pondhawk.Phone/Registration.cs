@@ -110,7 +110,7 @@ public sealed record RegistrationRequest(
 /// retries internally, and two layers retrying the same registration would double the rate — see
 /// D-2.
 /// </remarks>
-public sealed record RegistrationPolicy
+internal sealed record RegistrationPolicy
 {
     /// <summary>How long a registration lasts before it is refreshed.</summary>
     public TimeSpan Expiry { get; init; } = TimeSpan.FromMinutes(5);

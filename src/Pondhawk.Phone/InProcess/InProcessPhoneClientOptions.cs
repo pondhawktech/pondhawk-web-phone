@@ -6,7 +6,7 @@ using Pondhawk.Phone.Providers;
 namespace Pondhawk.Phone.InProcess;
 
 /// <summary>How an in-process phone behaves.</summary>
-public sealed record InProcessPhoneClientOptions
+internal sealed record InProcessPhoneClientOptions
 {
     /// <summary>Line, deadline and do-not-disturb policy.</summary>
     public CoordinatorOptions Coordinator { get; init; } = new();

@@ -5,7 +5,7 @@ using Pondhawk.Logging;
 namespace Pondhawk.Phone.Providers;
 
 /// <summary>Which SIP transport to use.</summary>
-public enum SipTransport
+internal enum SipTransport
 {
     /// <summary>UDP.</summary>
     Udp = 0,
@@ -18,7 +18,7 @@ public enum SipTransport
 }
 
 /// <summary>How strongly media encryption is required.</summary>
-public enum SrtpPolicy
+internal enum SrtpPolicy
 {
     /// <summary>Never used.</summary>
     Disabled = 0,
@@ -35,7 +35,7 @@ public enum SrtpPolicy
 /// Business-level configuration only. Nothing here exposes a stack object, and nothing here is a
 /// secret; credentials arrive with a registration request instead.
 /// </remarks>
-public sealed record ProviderStartOptions
+internal sealed record ProviderStartOptions
 {
     /// <summary>The transport to use for signalling.</summary>
     public SipTransport Transport { get; init; } = SipTransport.Udp;
@@ -100,7 +100,7 @@ public sealed record ProviderStartOptions
 /// loop rather than driving one from the runtime. Most real stacks retry internally, and two
 /// layers retrying the same registration would double the rate. See D-2.
 /// </remarks>
-public sealed record ProviderRegistrationOptions
+internal sealed record ProviderRegistrationOptions
 {
     /// <summary>Without the secret, which must never reach a log.</summary>
     public override string ToString() => $"ProviderRegistrationOptions {{ UserName = {UserName}, Domain = {Domain}, ServerAddress = {ServerAddress}, Password = *** }}";

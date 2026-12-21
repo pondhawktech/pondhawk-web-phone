@@ -24,19 +24,20 @@ packages), then one package. It brings `Pondhawk.Phone`, which makes the calls:
     dotnet add package Pondhawk.Phone.Blazor
 
 ```csharp
-builder.Services.AddPhoneUi();
-builder.Services.AddSingleton<IPhoneClient>(services => new InProcessPhoneClient(new WebRtcPhoneProvider(
-    services.GetRequiredService<IJSRuntime>(), new WebRtcPhoneOptions())));
+builder.Services.AddWebPhone("phone/");
 ```
 
-After the app is built, connect, and sign the phone in with the login your app's server gives for the signed-in user:
+That is the whole phone. `phone/` is where the app's server maps the phone's login (`MapPhoneLogin`), beside the app; the
+phone asks it for the signed-in user's extension and password. Its options set the call rules, another login source, or a
+simulated phone for building an app without a PBX (`phone.Simulate = true`, driven by the `PhoneSimulator` service):
 
 ```csharp
-await phone.ConnectAsync();
-await new PhoneSignIn(phone, loginSource).StartAsync();
+builder.Services.AddWebPhone("phone/", phone =>
+    phone.Calls = new CoordinatorOptions { Recording = new RecordingPolicy { Enabled = true } });
 ```
 
-`loginSource` is an `IPhoneLoginSource` the app writes (the demo's is `DemoLogin` in `Program.cs`):
+An app whose server is not ASP.NET Core with `Pondhawk.Phone.Provisioning` sets `phone.LoginSource` to an
+`IPhoneLoginSource` it writes (the demo's is `DemoLogin` in `Program.cs`):
 
 - `GetLoginAsync` returns the PBX's address, the extension, its password and a sign-in id, or null when the user has no
   phone. Ask the app's server for it; don't keep it in the browser.
@@ -47,9 +48,8 @@ await new PhoneSignIn(phone, loginSource).StartAsync();
   the PBX blocks an address that repeats a refused login.
 
 See [docs/provisioning-plan.md](../../docs/provisioning-plan.md) for how the app's server makes the logins. The app's
-server adds `Pondhawk.Phone.Provisioning` (`AddPhoneProvisioning`, `AddPbxProvisioningService`, `MapPhoneLogin`), and the
-browser uses `HttpPhoneLoginSource`. `samples/Pondhawk.Phone.Demo.Server` does all of it; its `check.mjs` runs the live
-tests on the PBX's test range.
+server adds `Pondhawk.Phone.Provisioning` (`AddPhoneProvisioning`, `AddPbxProvisioningService`, `MapPhoneLogin`).
+`samples/Pondhawk.Phone.Demo.Server` does all of it; its `check.mjs` runs the live tests on the PBX's test range.
 
 Then, in the layout and outside the page body:
 
@@ -57,12 +57,33 @@ Then, in the layout and outside the page body:
 <SoftPhone OnCallAnswered="call => Navigation.NavigateTo($"caller/{call.RemoteParty.Number}")" />
 ```
 
-`OnCallAnswered` opens the caller's page when the agent answers. `OnIncomingCall` is raised when a call starts to ring,
-also during another call: navigating then would take the agent away from the page of the call they are on.
+The phone starts with it. `OnCallAnswered` opens the caller's page when the agent answers. `OnIncomingCall` is raised when
+a call starts to ring, also during another call: navigating then would take the agent away from the page of the call they
+are on. The phone says when the user has no extension or the app cannot be reached, and offers "Use the phone here" after
+another computer took over, and "Try again" after a refusal.
 
-Register the app's `PhoneSignIn` as a service (`AddSingleton`), and start it once the phone is connected. The phone then
-says when the user has no extension or the app cannot be reached, and offers "Use the phone here" after another computer
-took over, and "Try again" after a refusal.
+- **Keys:** `<SoftPhone Shortcuts="PhoneShortcuts.Default" />` answers with Alt+Shift+A, hangs up with Alt+Shift+X, mutes
+  with Alt+Shift+M and holds or resumes with Alt+Shift+H, from anywhere in the app. Or give your own `PhoneShortcuts`.
+- **Notifications:** `<SoftPhone NotifyCalls="true" />` shows a notification when a call rings while the app's tab is
+  hidden. The browser asks the agent once, the first time they click in the phone.
+
+### Call history
+
+The phone keeps no history. It tells the app everything that happens, and the app keeps what it wants. Register an
+`IPhoneListener`; the demo's is `CallLog.cs`, shown on its Calls page:
+
+```csharp
+builder.Services.AddSingleton<IPhoneListener, MyCallHistory>();
+```
+
+It is given each event in order: a call started, rang, was answered, held, resumed, muted, recorded, transferred and
+ended (with how, the talk time and the call's audio quality), and the phone's own: registration, do not disturb and
+wrap-up. Calls refused during do not disturb or wrap-up are told too. In the browser everything runs on one thread:
+
+- The phone never waits for a listener. Each has its own queue; a slow one delays only itself.
+- Await, never block (`.Wait()`, `.Result`), and send the events to the app's server rather than do heavy work here.
+- A listener is not called on a component's renderer. A component it updates redraws with `InvokeAsync`.
+- An exception is logged, and the next event still comes. A listener 10,000 events behind loses the oldest and is told.
 
 - On any page: `<PhoneLink Number="(813) 555-0100" />`, or `await PhoneUi.CallAsync(number)` from code.
 - **Colors, corners, font and text size follow the app's Telerik theme**, light or dark, with nothing to set up. Without
@@ -70,5 +91,4 @@ took over, and "Try again" after a refusal.
 - To change any of it, set the `--phone-*` variables at the top of `phone.css`.
 - The phone floats above Telerik's windows, so a call can be answered while one is open (`--phone-z-index`).
 - `<SoftPhone Floating="false" />` puts the phone in the page instead of the corner.
-- Wrap-up is on, at 60 seconds. Recording is off. To change them, give `InProcessPhoneClient` its options, as `Program.cs`
-  does. See [docs/call-center-plan.md](../../docs/call-center-plan.md).
+- Wrap-up is on, at 60 seconds. Recording is off. To change them, set `phone.Calls`, as `Program.cs` does. See [docs/call-center-plan.md](../../docs/call-center-plan.md).

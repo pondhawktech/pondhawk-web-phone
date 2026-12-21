@@ -28,7 +28,7 @@ namespace Pondhawk.Phone.Core;
 /// into the same mailbox, so a test advances a manual clock and fires it exactly when it chooses.
 /// </para>
 /// </remarks>
-public sealed partial class PhoneCoordinator : IAsyncDisposable
+internal sealed partial class PhoneCoordinator : IAsyncDisposable
 {
     private readonly IPhoneProvider _provider;
     private readonly IAudioDeviceProvider? _audioDevices;

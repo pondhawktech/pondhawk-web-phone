@@ -7,7 +7,7 @@ namespace Pondhawk.Phone;
 /// provider lacks a feature the product requires.
 /// </summary>
 [Flags]
-public enum PhoneFeatures
+internal enum PhoneFeatures
 {
     /// <summary>No features.</summary>
     None = 0,
@@ -66,7 +66,7 @@ public enum PhoneFeatures
 /// selection is excluded: it is required only where the media backend supports it, and neither
 /// commercial fallback provider offers it.
 /// </summary>
-public static class PhoneFeatureSets
+internal static class PhoneFeatureSets
 {
     /// <summary>Features without which the phone refuses to start.</summary>
     public const PhoneFeatures RequiredBaseline =

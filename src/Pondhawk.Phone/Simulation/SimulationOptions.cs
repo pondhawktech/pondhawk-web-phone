@@ -5,7 +5,7 @@ using Pondhawk.Phone.Providers;
 namespace Pondhawk.Phone.Simulation;
 
 /// <summary>How the simulated telephony stack behaves.</summary>
-public sealed class SimulationOptions
+internal sealed class SimulationOptions
 {
     /// <summary>
     /// Whether locally requested operations confirm themselves.
@@ -61,6 +61,9 @@ public sealed class SimulationOptions
     /// broken; a test wanting neither can drive the clock instead.
     /// </remarks>
     public TimeSpan AudioLevelInterval { get; init; } = TimeSpan.FromMilliseconds(50);
+
+    /// <summary>The quality each call that connected reports when it ends. None by default.</summary>
+    public CallQuality? Quality { get; init; }
 
     /// <summary>The devices the simulated stack starts with.</summary>
     public IReadOnlyList<AudioDevice> InitialDevices { get; init; } =

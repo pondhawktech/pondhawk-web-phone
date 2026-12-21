@@ -8,60 +8,45 @@ using Pondhawk.Phone;
 using Pondhawk.Phone.Blazor;
 using Pondhawk.Phone.Core;
 using Pondhawk.Phone.Demo;
-using Pondhawk.Phone.InProcess;
-using Pondhawk.Phone.Simulation;
-using Pondhawk.Phone.WebRtc;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
-builder.Services.AddPhoneUi();
 
 // serve.mjs supplies the login from a private file. Without it, the far end is simulated. Served by
 // Pondhawk.Phone.Demo.Server, the app's server gives the signed-in user's login, as in a real app.
 var address = new Uri(builder.HostEnvironment.BaseAddress);
 var provisioned = await IsProvisionedAsync(address);
 var login = provisioned ? null : await LoadLoginAsync(address);
+var simulated = login is null && !provisioned;
 
-// The agent tells the other person, and then presses Record. An app whose callers hear an announcement first can
-// record those calls from the start, with StartsByItself.
-var options = new InProcessPhoneClientOptions
+// The whole phone. The agent tells the other person, and then presses Record. An app whose callers hear an
+// announcement first can record those calls from the start, with StartsByItself.
+builder.Services.AddWebPhone("phone/", phone =>
 {
-    Coordinator = new CoordinatorOptions
+    phone.Simulate = simulated;
+    phone.LoginSource = login is null ? null : _ => new DemoLogin(login);
+    phone.Calls = new CoordinatorOptions
     {
         Recording = new RecordingPolicy
         {
             Enabled = true,
             StartsByItself = call => login is { RecordIncoming: true } && call.Direction == CallDirection.Incoming,
-        }
-    },
-};
+        },
+    };
+});
 
-if (login is null && !provisioned)
-{
-    builder.Services.AddSingleton(new SimulationPhoneProvider(new SimulationOptions { RecordsCalls = true }));
-    builder.Services.AddSingleton<IPhoneClient>(services =>
-        new InProcessPhoneClient(services.GetRequiredService<SimulationPhoneProvider>(), options));
-}
-else
-{
-    builder.Services.AddSingleton<IPhoneClient>(services => new InProcessPhoneClient(new WebRtcPhoneProvider(
-        services.GetRequiredService<IJSRuntime>(), new WebRtcPhoneOptions()), options));
-}
+// The app's call history: a listener of the phone's events.
+builder.Services.AddSingleton<CallLog>();
+builder.Services.AddSingleton<IPhoneListener>(services => services.GetRequiredService<CallLog>());
 
 builder.Services.AddSingleton(services => new Recordings(
     services.GetRequiredService<IPhoneClient>(),
     services.GetRequiredService<IJSRuntime>(),
     new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) },
-    simulated: login is null && !provisioned));
-
-// One sign-in for the app. The phone's user interface finds it, and offers "Use the phone here" and "Try again".
-builder.Services.AddSingleton(services => new PhoneSignIn(
-    services.GetRequiredService<IPhoneClient>(),
-    provisioned ? new HttpPhoneLoginSource(new HttpClient { BaseAddress = address }) : new DemoLogin(login)));
+    simulated));
 
 var app = builder.Build();
 await app.Services.GetRequiredService<Recordings>().StartAsync();
-_ = StartPhoneAsync(app.Services.GetRequiredService<IPhoneClient>(), app.Services.GetRequiredService<PhoneSignIn>());
 await app.RunAsync();
 
 static async Task<Login?> LoadLoginAsync(Uri address)
@@ -71,13 +56,6 @@ static async Task<Login?> LoadLoginAsync(Uri address)
     return response is { IsSuccessStatusCode: true, Content.Headers.ContentType.MediaType: "application/json" }
         ? await response.Content.ReadFromJsonAsync(LoginJson.Default.Login)
         : null;
-}
-
-// In the background, so the app can be used before the phone is ready. The phone shows its own state.
-static async Task StartPhoneAsync(IPhoneClient phone, PhoneSignIn signIn)
-{
-    await phone.ConnectAsync();
-    await signIn.StartAsync();
 }
 
 static async Task<bool> IsProvisionedAsync(Uri address)
@@ -95,12 +73,10 @@ namespace Pondhawk.Phone.Demo
     /// The login from serve.mjs, which has one user and one sign-in. A real app asks its server, which knows who is
     /// signed in and which of their sign-ins is the newest.
     /// </summary>
-    internal sealed class DemoLogin(Login? login) : IPhoneLoginSource
+    internal sealed class DemoLogin(Login login) : IPhoneLoginSource
     {
-        public Task<PhoneLogin?> GetLoginAsync(CancellationToken cancellationToken) => Task.FromResult<PhoneLogin?>(
-            login is null
-                ? new PhoneLogin(new Uri("wss://simulated.invalid/ws"), "110", "simulated", "none")
-                : new PhoneLogin(login.Server, login.Extension, login.Domain, login.Password));
+        public Task<PhoneLogin?> GetLoginAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<PhoneLogin?>(new PhoneLogin(login.Server, login.Extension, login.Domain, login.Password));
 
         public Task<bool> IsCurrentAsync(PhoneLogin current, CancellationToken cancellationToken) => Task.FromResult(true);
     }

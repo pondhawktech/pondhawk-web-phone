@@ -39,20 +39,6 @@ public sealed partial class PublicApiPurityTests
         ["NativeFault"] = "normalized failure category",
     };
 
-    /// <summary>
-    /// The provider SPI is allowed a narrow transport vocabulary the public API is not: it
-    /// configures signalling transport, media encryption and DTMF carriage, which are provider
-    /// settings with no business-level synonym.
-    /// </summary>
-    private static readonly Dictionary<string, string> ProviderSpiExemptions = new(StringComparer.Ordinal)
-    {
-        ["SipTransport"] = "provider transport selection",
-        ["SrtpPolicy"] = "provider media encryption policy",
-        ["Srtp"] = "provider media encryption policy",
-        ["SipInfo"] = "DTMF carriage mechanism",
-        ["NativeFault"] = "normalized failure category",
-    };
-
     [Fact]
     public void Public_abstractions_use_no_telephony_implementation_vocabulary()
     {
@@ -61,10 +47,16 @@ public sealed partial class PublicApiPurityTests
     }
 
     [Fact]
-    public void Provider_spi_uses_no_vendor_or_transport_implementation_vocabulary()
+    public void An_app_sees_only_the_phone_and_its_call_rules()
     {
-        Offenders("Pondhawk.Phone.Providers", ProviderSpiExemptions).ShouldBeEmpty(
-            "the provider SPI names primitives; vendor vocabulary belongs inside an adapter");
+        // The coordinator, the providers, the simulation and the in-process client are how the phone works, not what
+        // an app uses. An app sets the phone up with AddWebPhone, so none of them need be public.
+        string[] callRules = ["CoordinatorOptions", "DoNotDisturbPolicy", "OperationDeadlines", "RecordingPolicy", "WrapUpPolicy"];
+
+        typeof(IPhoneClient).Assembly.GetExportedTypes()
+            .Where(type => type.Namespace != "Pondhawk.Phone" && !(type.Namespace == "Pondhawk.Phone.Core" && callRules.Contains(type.Name)))
+            .Select(type => type.FullName)
+            .ShouldBeEmpty();
     }
 
     [Fact]

@@ -2,12 +2,14 @@
 @inject NavigationManager Navigation
 @inject IServiceProvider Services
 
-<nav><strong>Phone demo</strong><NavLink href="" Match="NavLinkMatch.All">Contacts</NavLink><NavLink href="notes">Notes</NavLink></nav>
+<nav><strong>Phone demo</strong><NavLink href="" Match="NavLinkMatch.All">Contacts</NavLink><NavLink href="notes">Notes</NavLink><NavLink href="calls">Calls</NavLink></nav>
 <main>@Body</main>
-@if (Services.GetService<SimulationPhoneProvider>() is { } simulator)
+@if (Services.GetService<PhoneSimulator>() is { } simulator)
 {
     <FarEnd Simulator="simulator" />
 }
 
 @* Outside the page body, so a call goes on while the pages change. *@
-<SoftPhone OnCallAnswered="call => Navigation.NavigateTo(Contacts.PageFor(call.RemoteParty.Number))" />
+@* Alt+Shift+A answers, X hangs up, M mutes, H holds. A call while this tab is hidden shows a notification. *@
+<SoftPhone Shortcuts="PhoneShortcuts.Default" NotifyCalls="true"
+           OnCallAnswered="call => Navigation.NavigateTo(Contacts.PageFor(call.RemoteParty.Number))" />

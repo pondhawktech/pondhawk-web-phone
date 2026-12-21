@@ -82,6 +82,7 @@ public sealed record CallRecordingSnapshot(string? Id, RecordingState State, boo
 /// <param name="Disposition">How the call ended.</param>
 /// <param name="Failure">The normalized failure, when the call failed.</param>
 /// <param name="Recording">The recording of this call.</param>
+/// <param name="Quality">How well its audio travelled; set when a connected call ends and it was measured.</param>
 public sealed record PhoneCallSnapshot(
     CallId Id,
     AccountId AccountId,
@@ -97,7 +98,8 @@ public sealed record PhoneCallSnapshot(
     DateTimeOffset? EndedAt,
     CallDisposition Disposition,
     PhoneFailure? Failure,
-    CallRecordingSnapshot Recording)
+    CallRecordingSnapshot Recording,
+    CallQuality? Quality = null)
 {
     /// <summary>Whether the call has reached a terminal state.</summary>
     public bool IsTerminal => State is CallState.Disconnected or CallState.Failed;

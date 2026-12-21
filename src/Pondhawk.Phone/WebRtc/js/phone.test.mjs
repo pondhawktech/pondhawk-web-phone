@@ -1,7 +1,7 @@
 // Copyright (c) Pond Hawk Technologies Inc. All rights reserved.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isReachable, parseRecording } from './phone.js';
+import { callQuality, isReachable, parseRecording } from './phone.js';
 
 const sdp = (connection, ...candidates) => ['v=0', 'm=audio 5000 UDP/TLS/RTP/SAVPF 0', `c=IN IP4 ${connection}`,
   ...candidates.map(c => `a=candidate:1 1 ${c} typ host`), ''].join('\r\n');
@@ -29,4 +29,14 @@ test('what the PBX says about recording', () => {
 });
 test('other messages are not about recording', () => {
   for (const body of ['Hello', '', undefined, 'null', '{"type": "chat", "state": "on"}', '{"type": "recording"}']) assert.equal(parseRecording(body), null);
+});
+
+test('call quality comes from the received audio and the connection in use', () => {
+  const stats = new Map([
+    ['in', { type: 'inbound-rtp', kind: 'audio', packetsReceived: 990, packetsLost: 10, jitter: 0.0123 }],
+    ['old', { type: 'candidate-pair', nominated: false, state: 'failed', totalRoundTripTime: 9, responsesReceived: 1 }],
+    ['pair', { type: 'candidate-pair', nominated: true, state: 'succeeded', totalRoundTripTime: 0.5, responsesReceived: 10 }],
+  ]);
+  assert.deepEqual(callQuality(stats), { packetLossPercent: 1, jitterMilliseconds: 12.3, roundTripMilliseconds: 50 });
+  assert.equal(callQuality(new Map([['in', { type: 'inbound-rtp', kind: 'audio', packetsReceived: 0 }]])), null);
 });

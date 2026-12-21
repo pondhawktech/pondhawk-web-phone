@@ -3,7 +3,7 @@
 namespace Pondhawk.Phone.Simulation;
 
 /// <summary>Which simulated operation a fault applies to.</summary>
-public enum SimulatedOperation
+internal enum SimulatedOperation
 {
     /// <summary>Registration.</summary>
     Register = 0,
@@ -46,7 +46,7 @@ public enum SimulatedOperation
 }
 
 /// <summary>What the simulated stack should do wrong.</summary>
-public enum SimulatedFaultKind
+internal enum SimulatedFaultKind
 {
     /// <summary>Refuse the request outright.</summary>
     Refuse = 0,
@@ -76,7 +76,7 @@ public enum SimulatedFaultKind
 /// <param name="Reason">The failure to report, when the fault refuses.</param>
 /// <param name="Delay">How long to wait, when the fault delays.</param>
 /// <param name="Occurrences">How many times it fires before disarming.</param>
-public sealed record SimulatedFault(
+internal sealed record SimulatedFault(
     SimulatedOperation Operation,
     SimulatedFaultKind Kind,
     PhoneFailureReason Reason = PhoneFailureReason.ProviderFault,

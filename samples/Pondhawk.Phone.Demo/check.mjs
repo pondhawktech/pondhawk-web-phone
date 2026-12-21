@@ -1,6 +1,6 @@
 // Uses the published demo as a person would, in headless Chrome: real clicks, real sound elements.
-//   dotnet publish -c Release && node check.mjs [sim] [blocked] [pbx] [hidden] [recording] [agents]
-// All but `sim` and `blocked` make calls inside the PBX only: the echo test, and extensions 110 and 111.
+//   dotnet publish -c Release && node check.mjs [sim] [blocked] [notify] [pbx] [hidden] [recording] [agents]
+// All but `sim`, `blocked` and `notify` make calls inside the PBX only: the echo test, and extensions 110 and 111.
 import { find, open, pause, plays } from './browser.mjs';
 
 const suites = {
@@ -39,6 +39,48 @@ const suites = {
     await p.go('/caller/8135550100'); await p.until('after a reload it is still there', `document.querySelectorAll('.recordings audio').length === 1`, 30); await p.press('Open the phone');
     await p.until('the phone stops moving', `!document.querySelector('.pondhawk-phone').innerText.includes('turn on the ringtone')`); // That line goes with the first click.
     await p.press('Sound settings'); await p.until('devices are listed', `document.querySelectorAll('.phone-devices select').length === 3`); await p.picture('devices');
+
+    // The keys work from anywhere in the app.
+    const key = letter => p.run(`document.querySelector('textarea, h1').dispatchEvent(new KeyboardEvent('keydown', { code: 'Key${letter}', key: '${letter}', altKey: true, shiftKey: true, bubbles: true }))`);
+    await p.press('A customer calls'); await p.shows('a call rings', 'Incoming call');
+    await key('A'); await p.shows('Alt+Shift+A answers it', 'Connected');
+    await key('M'); await p.until('Alt+Shift+M mutes', `document.querySelector('.phone-call button[aria-pressed="true"]') !== null`);
+    await key('H'); await p.shows('Alt+Shift+H holds', 'On hold');
+    await key('H'); await p.until('and resumes', `!document.querySelector('.pondhawk-phone').innerText.includes('On hold')`);
+    await key('X'); await p.shows('Alt+Shift+X hangs up', 'Call ended');
+
+    // The app built its call history from the phone's events.
+    await p.run(`Blazor.navigateTo('/calls')`);
+    // In this demo it lasts as long as the page: the reload above started it again.
+    await p.until('the app lists the call', `document.querySelectorAll('.calls tbody tr').length === 1`);
+    await p.until('with how it ended and its quality', `document.querySelector('.calls tbody tr').innerText.includes('LocalHangUp') && document.querySelector('.calls tbody tr').innerText.includes('% lost')`);
+    const events = ['CallStarted', 'CallAnswered', 'CallMuted', 'CallHeld', 'CallResumed', 'CallEnded', 'WrapUpStarted'];
+    await p.until('and each event, in order', `[...document.querySelectorAll('.events li')].map(li => li.innerText.split(' ')[1]).filter(e => ${JSON.stringify(events)}.includes(e)).reverse().join() === '${events.join()}'`);
+    await p.picture('calls');
+  },
+
+  // A call while the page is hidden shows a notification, and only then. The browser is given the permission the
+  // agent would give, and the page is told it is hidden; the notifications themselves are Chrome's.
+  async notify(p) {
+    await p.go('/'); await p.until('the app starts', `!!document.querySelector('.phone-launcher')`, 30);
+    await p.send('Browser.grantPermissions', { permissions: ['notifications'], origin: await p.run('location.origin') });
+    await p.run(`(() => {
+      window.notices = [];
+      const Real = Notification;
+      window.Notification = class extends Real {
+        constructor(title, options) { super(title, options); notices.push({ title, body: options.body, notice: this }); }
+        close() { this.closed = true; super.close(); }
+      };
+      Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true });
+    })()`);
+    await p.press('A customer calls'); await p.shows('a call rings', 'Incoming call');
+    await p.until('a hidden page shows a notification', `notices.length === 1 && notices[0].title === 'Incoming call' && notices[0].body === '(813) 555-0100'`);
+    await p.press('Answer'); await p.shows('it is answered', 'Connected');
+    await p.until('answering takes the notification away', `notices[0].notice.closed === true`);
+    await p.press('They hang up'); await p.press('Done');
+    await p.run(`delete document.visibilityState`);
+    await p.press('Extension 101 calls'); await p.shows('another call rings', 'Incoming call'); await pause(500);
+    if (await p.run('notices.length') !== 1) throw new Error('a visible page showed a notification');
   },
 
   async blocked(p) {

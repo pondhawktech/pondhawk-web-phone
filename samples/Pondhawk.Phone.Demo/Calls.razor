@@ -1,0 +1,67 @@
+@page "/calls"
+@implements IDisposable
+@inject CallLog Log
+
+<h1>Calls</h1>
+<p>Built by the app from the phone's events. The phone keeps no history itself.</p>
+
+@if (Log.Calls.Count == 0)
+{
+    <p>No calls yet.</p>
+}
+else
+{
+    <table class="calls">
+        <thead><tr><th>When</th><th>Who</th><th>How it ended</th><th>Talk</th><th>Quality</th></tr></thead>
+        <tbody>
+            @foreach (var call in Log.Calls)
+            {
+                <tr>
+                    <td>@call.Call.StartedAt.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)</td>
+                    <td>@(call.Call.Direction == CallDirection.Incoming ? "From" : "To") @PhoneNumber.ToDisplay(call.Call.RemoteParty.Number)</td>
+                    <td>@call.Call.Disposition</td>
+                    <td>@call.TalkTime.ToString(@"m\:ss", CultureInfo.InvariantCulture)</td>
+                    <td>@Quality(call.Quality)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Events</h2>
+<ol class="events" reversed>
+    @foreach (var activity in Log.Events)
+    {
+        <li><time>@activity.At.ToLocalTime().ToString("T", CultureInfo.CurrentCulture)</time> @Describe(activity)</li>
+    }
+</ol>
+
+@code {
+    protected override void OnInitialized() => Log.Changed += Redraw;
+
+    public void Dispose() => Log.Changed -= Redraw;
+
+    // The phone does not call listeners on the renderer.
+    private void Redraw() => _ = InvokeAsync(StateHasChanged);
+
+    private static string Quality(CallQuality? quality) => quality is null
+        ? ""
+        : FormattableString.Invariant($"{quality.PacketLossPercent:0.#} % lost, {quality.JitterMilliseconds:0} ms jitter, {quality.RoundTripMilliseconds:0} ms round trip");
+
+    private static string Describe(PhoneActivity activity) => activity switch
+    {
+        CallActivity call => $"{activity.GetType().Name} {PhoneNumber.ToDisplay(call.Call.RemoteParty.Number)}"
+            + (call is CallTransferStarted or CallTransferred ? $" to {Destination(call)}" : ""),
+        RegistrationChanged registration => $"{activity.GetType().Name}: {registration.Registration.State}",
+        DoNotDisturbChanged dnd => $"Do not disturb {(dnd.Enabled ? "on" : "off")}",
+        PhoneNotice notice => $"Notice: {notice.Message}",
+        _ => activity.GetType().Name,
+    };
+
+    private static string Destination(CallActivity call) => call switch
+    {
+        CallTransferStarted started => started.Destination,
+        CallTransferred transferred => transferred.Destination,
+        _ => "",
+    };
+}

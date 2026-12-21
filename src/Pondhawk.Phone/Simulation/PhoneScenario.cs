@@ -3,7 +3,7 @@
 namespace Pondhawk.Phone.Simulation;
 
 /// <summary>How the simulated world treats something the scenario does not describe.</summary>
-public enum ScenarioMode
+internal enum ScenarioMode
 {
     /// <summary>Anything unspecified behaves sensibly by default.</summary>
     Permissive = 0,
@@ -23,7 +23,7 @@ public enum ScenarioMode
 /// <param name="Succeeds">Whether registration succeeds.</param>
 /// <param name="After">How long it takes.</param>
 /// <param name="FailureReason">Why it fails, when it does.</param>
-public sealed record RegistrationRule(
+internal sealed record RegistrationRule(
     bool Succeeds = true,
     TimeSpan After = default,
     PhoneFailureReason FailureReason = PhoneFailureReason.Unauthorized);
@@ -39,7 +39,7 @@ public sealed record RegistrationRule(
 /// <param name="RemoteHangUpAfter">When the far end hangs up, if it does.</param>
 /// <param name="FailsWith">Why the call fails, if it does.</param>
 /// <param name="FailsAfter">When the call fails.</param>
-public sealed record DialRule(
+internal sealed record DialRule(
     string Destination,
     TimeSpan? RingAfter = null,
     TimeSpan? ConnectAfter = null,
@@ -51,7 +51,7 @@ public sealed record DialRule(
 /// <param name="From">Who is calling.</param>
 /// <param name="At">How long after the provider starts the call arrives.</param>
 /// <param name="AbandonAfter">How long the caller waits before giving up, if they do.</param>
-public sealed record InboundCallRule(
+internal sealed record InboundCallRule(
     string From,
     TimeSpan At,
     TimeSpan? AbandonAfter = null);
@@ -69,7 +69,7 @@ public sealed record InboundCallRule(
 /// Serializable, so a demo or a QA script is data rather than code.
 /// </para>
 /// </remarks>
-public sealed record PhoneScenario
+internal sealed record PhoneScenario
 {
     /// <summary>A name, for diagnostics and for whoever has to read the file.</summary>
     public string Name { get; init; } = "unnamed";

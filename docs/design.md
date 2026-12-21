@@ -27,7 +27,7 @@ Made with the owner 2026-12-19, and W-11 and W-12 on 2026-12-20.
 
 | Package | Contents | May reference |
 |---|---|---|
-| `Pondhawk.Phone` | Calls in the browser through JsSIP, with the JavaScript bundled (`WebRtc`), the API, call rules (`Core`), what a provider must do (`Providers`), the client that runs in the app (`InProcess`) and `Simulation`. | nothing of ours |
+| `Pondhawk.Phone` | Calls in the browser through JsSIP, with the JavaScript bundled (`WebRtc`), the API, call rules (`Core`), what a provider must do (`Providers`), the client that runs in the app (`InProcess`), `Simulation`, and `Hosting`, which puts them together (`AddPhone`). Apps see only the API, the call rules' options and `Hosting`; the rest is internal. | nothing of ours |
 | `Pondhawk.Phone.Blazor` | Dial pad, calls, transfers, devices, ringtone, click-to-call. | `Pondhawk.Phone` |
 
 `DependencyRuleTests` enforces this, and the layers inside `Pondhawk.Phone`.
@@ -41,7 +41,7 @@ The code refers to these by number.
 | D-1 | **Hold is a flag beside the call's state**, not a state. Either side can hold, and both can at once. |
 | D-2 | **The provider registers again after a failure**, not the call rules. Two layers retrying would double the rate. |
 | D-3 | **Logging goes through `Pondhawk.Logging`**, and measurements through .NET's own meters. No exporter is chosen here. |
-| D-4 | **The phone keeps no database.** Call history belongs to the app, which can build it from the events. |
+| D-4 | **The phone keeps no database.** Call history belongs to the app, which builds it with an `IPhoneListener`. |
 | D-5 | **Audio levels have their own stream**, outside the events. A lost sample is only a frame a meter did not draw. |
 | D-6 | **The user interface plays the ringtone**, on the device the user chose. The provider does not. |
 | D-7 | **The PBX records, and the phone shows only what the PBX says.** The phone never assumes that a request worked. |

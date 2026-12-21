@@ -21,7 +21,7 @@ namespace Pondhawk.Phone.InProcess;
 /// after it has stopped.
 /// </para>
 /// </remarks>
-public sealed class InProcessPhoneClient : IPhoneClient
+internal sealed class InProcessPhoneClient : IPhoneClient, IPhoneEventSource
 {
     private readonly ILogger _logger;
     private readonly PhoneCoordinator _coordinator;
@@ -252,8 +252,14 @@ public sealed class InProcessPhoneClient : IPhoneClient
         return SubmitAsync(new SelectAudioDevicesCommand(selection) { Id = CommandId.New() }, cancellationToken);
     }
 
-    /// <inheritdoc />
-    public async IAsyncEnumerable<PhoneEvent> ReadEventsAsync(
+    IAsyncEnumerable<PhoneEvent> IPhoneEventSource.ReadEventsAsync(CancellationToken cancellationToken) =>
+        ReadEventsAsync(cancellationToken);
+
+    /// <summary>
+    /// Reads the event stream. Each reader has its own buffer. One that falls behind it, or reads across a
+    /// reconnection, is given a <see cref="PhoneResynchronizedEvent"/> with the whole state, never a gap.
+    /// </summary>
+    internal async IAsyncEnumerable<PhoneEvent> ReadEventsAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);

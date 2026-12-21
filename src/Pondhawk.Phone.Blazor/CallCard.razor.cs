@@ -32,6 +32,10 @@ public partial class CallCard
     [Parameter]
     public bool HasFreeLine { get; set; }
 
+    /// <summary>The keys that work the phone, which its buttons name.</summary>
+    [Parameter]
+    public PhoneShortcuts? Shortcuts { get; set; }
+
     private bool IsRinging => Call.State == CallState.IncomingRinging;
 
     private bool IsHeld => Call.HoldState.HasFlag(HoldState.LocalHeld);
@@ -81,4 +85,6 @@ public partial class CallCard
     }
 
     private void CloseTransfer() => (_open, _destination) = (null, string.Empty);
+
+    private static string? Keys(string? keys) => keys is null ? null : $"Key: {keys}";
 }

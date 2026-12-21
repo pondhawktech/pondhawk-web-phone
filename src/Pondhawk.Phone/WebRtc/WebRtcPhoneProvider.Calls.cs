@@ -5,7 +5,7 @@ using Pondhawk.Phone.Providers;
 namespace Pondhawk.Phone.WebRtc;
 
 /// <summary>What happens to calls, and the transfers they take part in.</summary>
-public sealed partial class WebRtcPhoneProvider
+internal sealed partial class WebRtcPhoneProvider
 {
     private sealed class Call(string id, CallDirection direction)
     {
@@ -299,7 +299,7 @@ public sealed partial class WebRtcPhoneProvider
     {
         if (_calls.Remove(call.Id.Value))
         {
-            EmitFor(call, new CallTerminatedEvent(disposition, failure)
+            EmitFor(call, new CallTerminatedEvent(disposition, failure, e?.Quality)
             {
                 Diagnostics = e is null ? new Dictionary<string, string>() : FailureMap.Diagnostics(e),
             });

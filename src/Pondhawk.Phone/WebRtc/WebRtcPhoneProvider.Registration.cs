@@ -13,7 +13,7 @@ namespace Pondhawk.Phone.WebRtc;
 /// registration after the first also comes here (<see cref="Renew"/>), because the app may have to
 /// say first whether this is still the user's newest sign-in.
 /// </remarks>
-public sealed partial class WebRtcPhoneProvider
+internal sealed partial class WebRtcPhoneProvider
 {
     private sealed class Registration
     {

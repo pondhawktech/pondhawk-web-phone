@@ -1,6 +1,7 @@
 // Copyright (c) Pond Hawk Technologies Inc. All rights reserved.
 
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 
 namespace Pondhawk.Phone.Blazor;
@@ -19,6 +20,8 @@ public partial class SoftPhone
     private IReadOnlyList<AudioDevice> _devices = [];
     private AudioDeviceSelection _saved = new();
     private IJSObjectReference? _script;
+    private IDisposable? _listening;
+    private (bool Notify, PhoneShortcuts? Keys)? _applied;
     private DotNetObjectReference<SoftPhone>? _self;
     private (string Name, string? Device)? _sound;
     private bool _guarded;
@@ -50,6 +53,20 @@ public partial class SoftPhone
     /// </summary>
     [Parameter]
     public bool Floating { get; set; } = true;
+
+    /// <summary>
+    /// Whether a call that rings while the app's page is hidden shows a notification. The browser asks the agent once,
+    /// the first time they click in the phone; clicking the notification brings the page forward. Off by default.
+    /// </summary>
+    [Parameter]
+    public bool NotifyCalls { get; set; }
+
+    /// <summary>
+    /// Keys that answer, hang up, mute and hold from anywhere in the app, such as <see cref="PhoneShortcuts.Default"/>.
+    /// None by default. The phone's buttons name their keys to screen readers.
+    /// </summary>
+    [Parameter]
+    public PhoneShortcuts? Shortcuts { get; set; }
 
     private PhoneSnapshot? Snapshot => Phone.CurrentSnapshot;
 
@@ -125,6 +142,30 @@ public partial class SoftPhone
 
     private IReadOnlyList<AudioDevice> Outputs => [.. _devices.Where(d => d.Kind != AudioDeviceKind.Input)];
 
+    /// <summary>One of <see cref="Shortcuts"/> was pressed. Called by the script.</summary>
+    /// <param name="action">answer, hangUp, mute or hold.</param>
+    /// <returns>When the phone has been asked.</returns>
+    [JSInvokable]
+    public Task Shortcut(string action)
+    {
+        var calls = LiveCalls.ToList();
+        var talking = calls.FirstOrDefault(c => c is { State: CallState.Connected, HoldState: HoldState.None });
+        var held = calls.Where(c => c.State == CallState.Connected && c.HoldState.HasFlag(HoldState.LocalHeld)).ToList();
+        Task<CommandResult>? asked = action switch
+        {
+            "answer" when calls.FirstOrDefault(c => c is { State: CallState.IncomingRinging, LineNumber: not null }) is { } ringing
+                => Phone.AnswerAsync(ringing.Id),
+            "hangUp" when (talking ?? calls.FirstOrDefault(c => c.Direction == CallDirection.Outgoing && c.ConnectedAt is null)) is { } call
+                => Phone.HangUpAsync(call.Id),
+            "mute" when talking is not null => Phone.SetMutedAsync(!Snapshot!.IsMuted),
+            "hold" when talking is not null => Phone.HoldAsync(talking.Id),
+            "hold" when held is [var only] => Phone.SwitchToAsync(only.Id),
+            _ => null,
+        };
+
+        return asked ?? Task.CompletedTask;
+    }
+
     /// <summary>The browser allows sound now. Called by the script.</summary>
     [JSInvokable]
     public void SoundAllowed()
@@ -139,6 +180,7 @@ public partial class SoftPhone
         Phone.SnapshotChanged -= OnSnapshotChanged;
         Phone.ConnectionStateChanged -= OnConnectionChanged;
         Ui.Changed -= Redraw;
+        _listening?.Dispose();
         await _closing.CancelAsync();
 
         if (_script is not null)
@@ -162,6 +204,8 @@ public partial class SoftPhone
     /// <inheritdoc />
     protected override void OnInitialized()
     {
+        // Set up by AddWebPhone, the phone starts with its user interface. An app that set it up itself starts it.
+        _ = Services.GetService<PhoneStartup>()?.StartAsync();
         Phone.SnapshotChanged += OnSnapshotChanged;
         Phone.ConnectionStateChanged += OnConnectionChanged;
         Ui.Changed += Redraw;
@@ -194,7 +238,8 @@ public partial class SoftPhone
         }
 
         _script = script;
-        _ = WatchAsync(_closing.Token);
+        _listening = Feed.Subscribe(new Listener(this));
+        await ApplyOptionsAsync();
         await UpdateSoundAsync();
         StateHasChanged();
     }
@@ -213,69 +258,50 @@ public partial class SoftPhone
     // What happens, as opposed to what is
     // ---------------------------------------------------------------------
 
-    private async Task WatchAsync(CancellationToken cancellationToken)
+    // The phone tells this component what happens as it tells the app's own listeners: each in its own queue, so
+    // a slow listener of the app's delays nothing here. Not called on the renderer, hence InvokeAsync.
+    private sealed class Listener(SoftPhone owner) : IPhoneListener
     {
-        try
-        {
-            await foreach (var phoneEvent in Phone.ReadEventsAsync(cancellationToken))
-            {
-                await InvokeAsync(() => HandleAsync(phoneEvent));
-            }
-        }
-        catch (Exception exception) when (exception is OperationCanceledException or ObjectDisposedException)
-        {
-            // The phone was switched off, or this component was removed.
-        }
+        public Task OnEventAsync(PhoneActivity activity, CancellationToken cancellationToken) =>
+            owner._closing.IsCancellationRequested ? Task.CompletedTask : owner.InvokeAsync(() => owner.HandleAsync(activity));
     }
 
-    private async Task HandleAsync(PhoneEvent phoneEvent)
+    private async Task HandleAsync(PhoneActivity activity)
     {
-        switch (phoneEvent)
+        switch (activity)
         {
-            case PhoneNoticeEvent notice:
+            case PhoneNotice notice:
                 Ui.Show(notice.Message, notice.Severity);
                 break;
 
-            case CallAddedEvent added:
-                await AnnounceAsync(added.Call);
+            case CallStarted started:
+                await AnnounceAsync(started.Call);
                 break;
 
-            case CallChangedEvent { Call: { Direction: CallDirection.Incoming, State: CallState.Connected } answered }
-                when Ui.TryAnnounceAnswer(answered.Id):
+            case CallAnswered { Call: { Direction: CallDirection.Incoming } answered } when Ui.TryAnnounceAnswer(answered.Id):
+                await ClearNotificationAsync(answered.Id);
                 await InvokeAppAsync(OnCallAnswered, answered);
                 break;
 
-            case CallRemovedEvent removed:
-                Ui.Forget(removed.CallId);
+            case CallEnded ended:
+                await ClearNotificationAsync(ended.Call.Id);
+                Ui.Forget(ended.Call.Id);
                 break;
 
-            case BlindTransferChangedEvent { Transfer: { State: BlindTransferState.Succeeded } transfer }:
-                ShowTransferred(transfer.Destination);
-                break;
-
-            case AttendedTransferChangedEvent { Transfer: { State: AttendedTransferState.Completed } transfer }:
-                ShowTransferred(transfer.Destination);
+            case CallTransferred transferred:
+                ShowTransferred(transferred.Destination);
                 break;
 
             // The browser names its devices only after it has allowed the microphone, and that
             // happens while registering.
-            case RegistrationChangedEvent { Registration.State: RegistrationState.Registered }:
+            case RegistrationChanged { Registration.State: RegistrationState.Registered }:
                 await LoadDevicesAsync();
                 break;
 
-            case AudioDevicesChangedEvent changed:
+            case AudioDevicesChanged changed:
                 _devices = changed.Devices;
                 await ApplySavedDevicesAsync();
                 StateHasChanged();
-                break;
-
-            case PhoneResynchronizedEvent resynchronized:
-                foreach (var call in resynchronized.Snapshot.Calls)
-                {
-                    await AnnounceAsync(call);
-                }
-
-                await LoadDevicesAsync();
                 break;
 
             default:
@@ -283,8 +309,38 @@ public partial class SoftPhone
         }
     }
 
+    private async Task ClearNotificationAsync(CallId call)
+    {
+        if (NotifyCalls && _script is not null)
+        {
+            await _script.InvokeVoidAsync("clearNotification", call.Value.ToString());
+        }
+    }
+
     private void ShowTransferred(string destination) =>
         Ui.Show($"Transferred to {PhoneNumber.ToDisplay(destination)}.", PhoneNoticeSeverity.Information);
+
+    /// <inheritdoc />
+    protected override async Task OnParametersSetAsync()
+    {
+        if ((NotifyCalls, Shortcuts) != _applied && _script is not null)
+        {
+            await ApplyOptionsAsync();
+        }
+    }
+
+    private async Task ApplyOptionsAsync()
+    {
+        _applied = (NotifyCalls, Shortcuts);
+        if (NotifyCalls)
+        {
+            await _script!.InvokeVoidAsync("allowNotifications");
+        }
+
+        await _script!.InvokeVoidAsync("shortcuts", Shortcuts is { } keys
+            ? new Dictionary<string, string?> { ["answer"] = keys.Answer, ["hangUp"] = keys.HangUp, ["mute"] = keys.Mute, ["hold"] = keys.Hold }
+            : null);
+    }
 
     private async Task AnnounceAsync(PhoneCallSnapshot call)
     {
@@ -294,6 +350,13 @@ public partial class SoftPhone
         }
 
         Ui.Open();
+        if (NotifyCalls && _script is not null)
+        {
+            var number = PhoneNumber.ToDisplay(call.RemoteParty.Number);
+            await _script.InvokeVoidAsync(
+                "notifyCall", call.Id.Value.ToString(), "Incoming call", call.RemoteParty.DisplayName is { Length: > 0 } name ? $"{name}, {number}" : number);
+        }
+
         await InvokeAppAsync(OnIncomingCall, call);
     }
 

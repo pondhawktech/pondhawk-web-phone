@@ -44,6 +44,7 @@ public sealed partial class DependencyRuleTests
     [InlineData("Pondhawk.Phone/InProcess", "Core,Providers")]
     [InlineData("Pondhawk.Phone/Simulation", "Providers")]             // A provider has no call rules.
     [InlineData("Pondhawk.Phone/WebRtc", "Providers")]                 // Nor does this one.
+    [InlineData("Pondhawk.Phone/Hosting", "Core,InProcess,Providers,Simulation,WebRtc")] // Puts the phone together.
     [InlineData("Pondhawk.Phone.Blazor", "")]                          // Works with any IPhoneClient.
     [InlineData("Pondhawk.Phone.Provisioning", "")]
     public void A_layer_uses_only_the_public_api_and_the_layers_it_may(string layer, string allowed)
@@ -78,6 +79,6 @@ public sealed partial class DependencyRuleTests
     private static partial Regex Comment();
 
     // A using, or a partly qualified name: "Providers.ProviderEvent".
-    [GeneratedRegex(@"(?:Pondhawk\.Phone\.|(?<![\w.""]))(Providers|Core|InProcess|Simulation|WebRtc|Blazor)(?=[.;])")]
+    [GeneratedRegex(@"(?:Pondhawk\.Phone\.|(?<![\w.""]))(Providers|Core|InProcess|Simulation|WebRtc|Hosting|Blazor)(?=[.;])")]
     private static partial Regex LayerName();
 }

@@ -24,18 +24,18 @@ public sealed class SimulationContractTests : PhoneProviderContractTests
     {
         private readonly SimulationPhoneProvider _provider = new();
 
-        public override IPhoneProvider Provider => _provider;
+        internal override IPhoneProvider Provider => _provider;
 
-        public override Task<ProviderCallId> DeliverInboundCallAsync(string from) =>
+        internal override Task<ProviderCallId> DeliverInboundCallAsync(string from) =>
             Task.FromResult(_provider.InjectIncomingCall(from));
 
-        public override Task AnswerRemotelyAsync(ProviderCallId callId)
+        internal override Task AnswerRemotelyAsync(ProviderCallId callId)
         {
             _provider.RemoteAnswer(callId);
             return Task.CompletedTask;
         }
 
-        public override Task HangUpRemotelyAsync(ProviderCallId callId)
+        internal override Task HangUpRemotelyAsync(ProviderCallId callId)
         {
             _provider.RemoteHangUp(callId);
             return Task.CompletedTask;

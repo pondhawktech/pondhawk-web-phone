@@ -20,6 +20,25 @@ export function isReachable(sdp) {
 }
 
 /** What a message from the PBX says about recording, or null when it is about something else. */
+/** The quality of a call so far, from its connection's statistics; null before any audio arrived. */
+export function callQuality(stats) {
+  let inbound, pair;
+  stats.forEach(s => {
+    if (s.type === 'inbound-rtp' && s.kind === 'audio') inbound = s;
+    if (s.type === 'candidate-pair' && s.nominated && s.state === 'succeeded') pair = s;
+  });
+  if (!inbound || !(inbound.packetsReceived > 0)) return null;
+  const lost = Math.max(0, inbound.packetsLost ?? 0);
+  const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
+  return {
+    packetLossPercent: round(100 * lost / (lost + inbound.packetsReceived), 2),
+    jitterMilliseconds: round((inbound.jitter ?? 0) * 1000, 1),
+    roundTripMilliseconds: pair?.responsesReceived > 0
+      ? round(1000 * pair.totalRoundTripTime / pair.responsesReceived, 1)
+      : round(1000 * (pair?.currentRoundTripTime ?? 0), 1),
+  };
+}
+
 export function parseRecording(body) {
   try {
     const { type, state, id, reason } = JSON.parse(body);
@@ -256,9 +275,18 @@ export function createPhone(dotnet) {
 
   function finish(call, event) {
     if (!calls.delete(call.id)) return;
+    clearInterval(call.measuring);
     stopStream(call.microphone);
     if (call.speaker) call.speaker.srcObject = null;
-    emit({ type: 'ended', callId: call.id, ...call.problem, ...event });
+    emit({ type: 'ended', callId: call.id, ...call.problem, ...event, quality: call.quality ?? null });
+  }
+
+  // A closed connection reports nothing, so the quality is measured while the call lasts.
+  async function measure(call) {
+    const connection = call.session?.connection;
+    if (!connection || connection.connectionState === 'closed') return;
+    const quality = callQuality(await connection.getStats());
+    if (quality) call.quality = quality;
   }
 
   function applyMute(call) {
@@ -286,7 +314,12 @@ export function createPhone(dotnet) {
       emit({ type: 'state', callId: call.id, state: e.response?.body ? 'EarlyMedia' : 'OutgoingRinging' });
     });
     session.on('accepted', () => { call.accepted = true; emit({ type: 'state', callId: call.id, state: 'Connecting' }); });
-    session.on('confirmed', () => { call.connected = true; applyMute(call); emit({ type: 'state', callId: call.id, state: 'Connected' }); });
+    session.on('confirmed', () => {
+      call.connected = true;
+      applyMute(call);
+      emit({ type: 'state', callId: call.id, state: 'Connected' });
+      call.measuring ??= setInterval(() => measure(call).catch(() => {}), 2000);
+    });
     for (const name of ['hold', 'unhold']) {
       // Our own hold is reported when the PBX agrees to it, not when we ask. See hold() below.
       session.on(name, e => { if (e.originator === 'remote') emit({ type: 'remote-hold', callId: call.id, held: name === 'hold' }); });

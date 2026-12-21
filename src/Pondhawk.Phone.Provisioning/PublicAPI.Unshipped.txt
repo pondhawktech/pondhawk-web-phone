@@ -1,0 +1,123 @@
+#nullable enable
+const Pondhawk.Phone.Provisioning.PhoneLoginEndpoints.Header = "X-Pondhawk-Phone" -> string!
+override Pondhawk.Phone.Provisioning.AgentPhone.Equals(object? obj) -> bool
+override Pondhawk.Phone.Provisioning.AgentPhone.GetHashCode() -> int
+override Pondhawk.Phone.Provisioning.AgentPhone.ToString() -> string!
+override Pondhawk.Phone.Provisioning.NewExtension.Equals(object? obj) -> bool
+override Pondhawk.Phone.Provisioning.NewExtension.GetHashCode() -> int
+override Pondhawk.Phone.Provisioning.NewExtension.ToString() -> string!
+override Pondhawk.Phone.Provisioning.PhoneLoginResponse.Equals(object? obj) -> bool
+override Pondhawk.Phone.Provisioning.PhoneLoginResponse.GetHashCode() -> int
+override Pondhawk.Phone.Provisioning.PhoneLoginResponse.ToString() -> string!
+override Pondhawk.Phone.Provisioning.SignInState.Equals(object? obj) -> bool
+override Pondhawk.Phone.Provisioning.SignInState.GetHashCode() -> int
+override Pondhawk.Phone.Provisioning.SignInState.ToString() -> string!
+Pondhawk.Phone.Provisioning.AgentPhone
+Pondhawk.Phone.Provisioning.AgentPhone.<Clone>$() -> Pondhawk.Phone.Provisioning.AgentPhone!
+Pondhawk.Phone.Provisioning.AgentPhone.AgentPhone(string! UserId, string! Extension, string! ProtectedPassword, string? NewestSignIn = null) -> void
+Pondhawk.Phone.Provisioning.AgentPhone.Deconstruct(out string! UserId, out string! Extension, out string! ProtectedPassword, out string? NewestSignIn) -> void
+Pondhawk.Phone.Provisioning.AgentPhone.Equals(Pondhawk.Phone.Provisioning.AgentPhone? other) -> bool
+Pondhawk.Phone.Provisioning.AgentPhone.Extension.get -> string!
+Pondhawk.Phone.Provisioning.AgentPhone.Extension.init -> void
+Pondhawk.Phone.Provisioning.AgentPhone.NewestSignIn.get -> string?
+Pondhawk.Phone.Provisioning.AgentPhone.NewestSignIn.init -> void
+Pondhawk.Phone.Provisioning.AgentPhone.ProtectedPassword.get -> string!
+Pondhawk.Phone.Provisioning.AgentPhone.ProtectedPassword.init -> void
+Pondhawk.Phone.Provisioning.AgentPhone.UserId.get -> string!
+Pondhawk.Phone.Provisioning.AgentPhone.UserId.init -> void
+Pondhawk.Phone.Provisioning.AgentPhones
+Pondhawk.Phone.Provisioning.AgentPhones.AgentPhones(Pondhawk.Phone.Provisioning.IAgentPhoneStore! store, Pondhawk.Phone.Provisioning.IPbxExtensions! pbx, Microsoft.Extensions.Options.IOptions<Pondhawk.Phone.Provisioning.PhoneProvisioningOptions!>! options, Microsoft.Extensions.Logging.ILogger<Pondhawk.Phone.Provisioning.AgentPhones!>? logger = null) -> void
+Pondhawk.Phone.Provisioning.AgentPhones.ChangePasswordAsync(string! userId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Pondhawk.Phone.Provisioning.AgentPhones.ClaimAsync(string! userId, string! signInId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Pondhawk.Phone.Provisioning.AgentPhones.Dispose() -> void
+Pondhawk.Phone.Provisioning.AgentPhones.IsNewestAsync(string! userId, string! signInId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool?>!
+Pondhawk.Phone.Provisioning.AgentPhones.ProvideAsync(string! userId, string! displayName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.Provisioning.AgentPhone!>!
+Pondhawk.Phone.Provisioning.AgentPhones.RemoveAsync(string! userId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Pondhawk.Phone.Provisioning.AgentPhones.SignInAsync(string! userId, string? displayName = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.Provisioning.PhoneLoginResponse?>!
+Pondhawk.Phone.Provisioning.IAgentPhoneStore
+Pondhawk.Phone.Provisioning.IAgentPhoneStore.AddAsync(Pondhawk.Phone.Provisioning.AgentPhone! phone, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Pondhawk.Phone.Provisioning.IAgentPhoneStore.DeleteAsync(string! userId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Pondhawk.Phone.Provisioning.IAgentPhoneStore.FindAsync(string! userId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Pondhawk.Phone.Provisioning.AgentPhone?>!
+Pondhawk.Phone.Provisioning.IAgentPhoneStore.ReplacePasswordAsync(string! userId, string! expected, string! protectedPassword, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Pondhawk.Phone.Provisioning.IAgentPhoneStore.SetNewestSignInAsync(string! userId, string! signInId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Pondhawk.Phone.Provisioning.IPbxExtensions
+Pondhawk.Phone.Provisioning.IPbxExtensions.ChangePasswordAsync(string! extension, string! password, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Pondhawk.Phone.Provisioning.IPbxExtensions.CreateAsync(Pondhawk.Phone.Provisioning.NewExtension! extension, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+Pondhawk.Phone.Provisioning.IPbxExtensions.DeleteAsync(string! extension, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Pondhawk.Phone.Provisioning.IPbxExtensions.ListAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Pondhawk.Phone.Provisioning.NewExtension
+Pondhawk.Phone.Provisioning.NewExtension.<Clone>$() -> Pondhawk.Phone.Provisioning.NewExtension!
+Pondhawk.Phone.Provisioning.NewExtension.Deconstruct(out string! DisplayName, out string! Password) -> void
+Pondhawk.Phone.Provisioning.NewExtension.DisplayName.get -> string!
+Pondhawk.Phone.Provisioning.NewExtension.DisplayName.init -> void
+Pondhawk.Phone.Provisioning.NewExtension.Equals(Pondhawk.Phone.Provisioning.NewExtension? other) -> bool
+Pondhawk.Phone.Provisioning.NewExtension.NewExtension(string! DisplayName, string! Password) -> void
+Pondhawk.Phone.Provisioning.NewExtension.Password.get -> string!
+Pondhawk.Phone.Provisioning.NewExtension.Password.init -> void
+Pondhawk.Phone.Provisioning.PbxProvisioningException
+Pondhawk.Phone.Provisioning.PbxProvisioningException.PbxProvisioningException() -> void
+Pondhawk.Phone.Provisioning.PbxProvisioningException.PbxProvisioningException(Pondhawk.Phone.Provisioning.PbxRefusal reason, string! message, System.Exception? innerException = null) -> void
+Pondhawk.Phone.Provisioning.PbxProvisioningException.PbxProvisioningException(string! message) -> void
+Pondhawk.Phone.Provisioning.PbxProvisioningException.PbxProvisioningException(string! message, System.Exception! innerException) -> void
+Pondhawk.Phone.Provisioning.PbxProvisioningException.Reason.get -> Pondhawk.Phone.Provisioning.PbxRefusal
+Pondhawk.Phone.Provisioning.PbxProvisioningServices
+Pondhawk.Phone.Provisioning.PbxRefusal
+Pondhawk.Phone.Provisioning.PbxRefusal.Forbidden = 3 -> Pondhawk.Phone.Provisioning.PbxRefusal
+Pondhawk.Phone.Provisioning.PbxRefusal.Invalid = 5 -> Pondhawk.Phone.Provisioning.PbxRefusal
+Pondhawk.Phone.Provisioning.PbxRefusal.NotFound = 2 -> Pondhawk.Phone.Provisioning.PbxRefusal
+Pondhawk.Phone.Provisioning.PbxRefusal.RangeFull = 1 -> Pondhawk.Phone.Provisioning.PbxRefusal
+Pondhawk.Phone.Provisioning.PbxRefusal.Unavailable = 4 -> Pondhawk.Phone.Provisioning.PbxRefusal
+Pondhawk.Phone.Provisioning.PbxRefusal.Unknown = 0 -> Pondhawk.Phone.Provisioning.PbxRefusal
+Pondhawk.Phone.Provisioning.PbxServiceOptions
+Pondhawk.Phone.Provisioning.PbxServiceOptions.Address.get -> System.Uri?
+Pondhawk.Phone.Provisioning.PbxServiceOptions.Address.set -> void
+Pondhawk.Phone.Provisioning.PbxServiceOptions.PbxServiceOptions() -> void
+Pondhawk.Phone.Provisioning.PbxServiceOptions.Region.get -> string!
+Pondhawk.Phone.Provisioning.PbxServiceOptions.Region.set -> void
+Pondhawk.Phone.Provisioning.PbxServiceOptions.ServerId.get -> string!
+Pondhawk.Phone.Provisioning.PbxServiceOptions.ServerId.set -> void
+Pondhawk.Phone.Provisioning.PhoneLoginEndpoints
+Pondhawk.Phone.Provisioning.PhoneLoginResponse
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.<Clone>$() -> Pondhawk.Phone.Provisioning.PhoneLoginResponse!
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.Deconstruct(out System.Uri! Server, out string! UserName, out string! Domain, out string! Password, out string? DisplayName, out string! SignInId) -> void
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.DisplayName.get -> string?
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.DisplayName.init -> void
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.Domain.get -> string!
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.Domain.init -> void
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.Equals(Pondhawk.Phone.Provisioning.PhoneLoginResponse? other) -> bool
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.Password.get -> string!
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.Password.init -> void
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.PhoneLoginResponse(System.Uri! Server, string! UserName, string! Domain, string! Password, string? DisplayName, string! SignInId) -> void
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.Server.get -> System.Uri!
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.Server.init -> void
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.SignInId.get -> string!
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.SignInId.init -> void
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.UserName.get -> string!
+Pondhawk.Phone.Provisioning.PhoneLoginResponse.UserName.init -> void
+Pondhawk.Phone.Provisioning.PhoneProvisioningOptions
+Pondhawk.Phone.Provisioning.PhoneProvisioningOptions.CurrentMasterKey.get -> string?
+Pondhawk.Phone.Provisioning.PhoneProvisioningOptions.CurrentMasterKey.set -> void
+Pondhawk.Phone.Provisioning.PhoneProvisioningOptions.Domain.get -> string!
+Pondhawk.Phone.Provisioning.PhoneProvisioningOptions.Domain.set -> void
+Pondhawk.Phone.Provisioning.PhoneProvisioningOptions.MasterKeys.get -> System.Collections.Generic.Dictionary<string!, string!>!
+Pondhawk.Phone.Provisioning.PhoneProvisioningOptions.PhoneProvisioningOptions() -> void
+Pondhawk.Phone.Provisioning.PhoneProvisioningOptions.Server.get -> System.Uri?
+Pondhawk.Phone.Provisioning.PhoneProvisioningOptions.Server.set -> void
+Pondhawk.Phone.Provisioning.SignInState
+Pondhawk.Phone.Provisioning.SignInState.<Clone>$() -> Pondhawk.Phone.Provisioning.SignInState!
+Pondhawk.Phone.Provisioning.SignInState.Current.get -> bool
+Pondhawk.Phone.Provisioning.SignInState.Current.init -> void
+Pondhawk.Phone.Provisioning.SignInState.Deconstruct(out bool Current) -> void
+Pondhawk.Phone.Provisioning.SignInState.Equals(Pondhawk.Phone.Provisioning.SignInState? other) -> bool
+Pondhawk.Phone.Provisioning.SignInState.SignInState(bool Current) -> void
+static Pondhawk.Phone.Provisioning.AgentPhone.operator !=(Pondhawk.Phone.Provisioning.AgentPhone? left, Pondhawk.Phone.Provisioning.AgentPhone? right) -> bool
+static Pondhawk.Phone.Provisioning.AgentPhone.operator ==(Pondhawk.Phone.Provisioning.AgentPhone? left, Pondhawk.Phone.Provisioning.AgentPhone? right) -> bool
+static Pondhawk.Phone.Provisioning.NewExtension.operator !=(Pondhawk.Phone.Provisioning.NewExtension? left, Pondhawk.Phone.Provisioning.NewExtension? right) -> bool
+static Pondhawk.Phone.Provisioning.NewExtension.operator ==(Pondhawk.Phone.Provisioning.NewExtension? left, Pondhawk.Phone.Provisioning.NewExtension? right) -> bool
+static Pondhawk.Phone.Provisioning.PbxProvisioningServices.AddPbxProvisioningService(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Pondhawk.Phone.Provisioning.PbxServiceOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Pondhawk.Phone.Provisioning.PhoneLoginEndpoints.AddPhoneProvisioning(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Pondhawk.Phone.Provisioning.PhoneProvisioningOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Pondhawk.Phone.Provisioning.PhoneLoginEndpoints.MapPhoneLogin(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! prefix = "/phone", System.Func<System.Security.Claims.ClaimsPrincipal!, string?>? userId = null, System.Func<System.Security.Claims.ClaimsPrincipal!, string?>? displayName = null) -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+static Pondhawk.Phone.Provisioning.PhoneLoginResponse.operator !=(Pondhawk.Phone.Provisioning.PhoneLoginResponse? left, Pondhawk.Phone.Provisioning.PhoneLoginResponse? right) -> bool
+static Pondhawk.Phone.Provisioning.PhoneLoginResponse.operator ==(Pondhawk.Phone.Provisioning.PhoneLoginResponse? left, Pondhawk.Phone.Provisioning.PhoneLoginResponse? right) -> bool
+static Pondhawk.Phone.Provisioning.SignInState.operator !=(Pondhawk.Phone.Provisioning.SignInState? left, Pondhawk.Phone.Provisioning.SignInState? right) -> bool
+static Pondhawk.Phone.Provisioning.SignInState.operator ==(Pondhawk.Phone.Provisioning.SignInState? left, Pondhawk.Phone.Provisioning.SignInState? right) -> bool

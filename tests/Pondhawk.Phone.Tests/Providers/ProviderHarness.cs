@@ -23,19 +23,19 @@ public abstract class ProviderHarness : IAsyncDisposable
     private CancellationTokenSource? _reading;
 
     /// <summary>The provider being tested.</summary>
-    public abstract IPhoneProvider Provider { get; }
+    internal abstract IPhoneProvider Provider { get; }
 
     /// <summary>Everything the provider has reported so far, in order.</summary>
-    public List<ProviderEvent> Observed { get; } = [];
+    internal List<ProviderEvent> Observed { get; } = [];
 
     /// <summary>Delivers an inbound call, and returns the provider's identifier for it.</summary>
-    public abstract Task<ProviderCallId> DeliverInboundCallAsync(string from);
+    internal abstract Task<ProviderCallId> DeliverInboundCallAsync(string from);
 
     /// <summary>Makes the far end answer an outbound call.</summary>
-    public abstract Task AnswerRemotelyAsync(ProviderCallId callId);
+    internal abstract Task AnswerRemotelyAsync(ProviderCallId callId);
 
     /// <summary>Makes the far end hang up.</summary>
-    public abstract Task HangUpRemotelyAsync(ProviderCallId callId);
+    internal abstract Task HangUpRemotelyAsync(ProviderCallId callId);
 
     /// <summary>Starts the provider and begins collecting its events.</summary>
     public async Task StartAsync()
@@ -70,7 +70,7 @@ public abstract class ProviderHarness : IAsyncDisposable
     /// <typeparam name="TEvent">The event to wait for.</typeparam>
     /// <param name="predicate">Which one, when several are possible.</param>
     /// <returns>The matching event.</returns>
-    public async Task<TEvent> WaitForAsync<TEvent>(Func<TEvent, bool>? predicate = null)
+    internal async Task<TEvent> WaitForAsync<TEvent>(Func<TEvent, bool>? predicate = null)
         where TEvent : ProviderEvent
     {
         predicate ??= _ => true;

@@ -59,7 +59,7 @@ public readonly record struct HostInstanceId(Guid Value)
 
 /// <summary>Identifies one connected client, used together with <see cref="CommandId"/> for deduplication.</summary>
 /// <param name="Value">The underlying value.</param>
-public readonly record struct ClientInstanceId(Guid Value)
+internal readonly record struct ClientInstanceId(Guid Value)
 {
     /// <summary>Creates a new unique client-instance identifier.</summary>
     /// <returns>A new <see cref="ClientInstanceId"/>.</returns>

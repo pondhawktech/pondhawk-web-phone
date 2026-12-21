@@ -23,7 +23,7 @@
     @if (IsRinging)
     {
         <div class="phone-actions wide">
-            <button type="button" class="call" disabled="@IsBusy" @onclick="() => Run(p => p.AnswerAsync(Call.Id))"><PhoneIcon Name="call" />@(OtherCallIsActive ? "Hold and answer" : "Answer")</button>
+            <button type="button" class="call" disabled="@IsBusy" aria-keyshortcuts="@Shortcuts?.Answer" title="@Keys(Shortcuts?.Answer)" @onclick="() => Run(p => p.AnswerAsync(Call.Id))"><PhoneIcon Name="call" />@(OtherCallIsActive ? "Hold and answer" : "Answer")</button>
             <button type="button" class="end" @onclick="() => Run(p => p.RejectAsync(Call.Id))"><PhoneIcon Name="end" />Decline</button>
         </div>
     }
@@ -31,20 +31,20 @@
     {
         @* Every button keeps its place, whatever the call's state, so that a habit never presses the wrong one. *@
         <div class="phone-actions">
-            <button type="button" aria-pressed="@(IsMuted ? "true" : "false")" disabled="@(!IsConnected || IsHeld)" @onclick="() => Run(p => p.SetMutedAsync(!IsMuted))"><PhoneIcon Name="@(IsMuted ? "mic-off" : "mic")" />@(IsMuted ? "Unmute" : "Mute")</button>
+            <button type="button" aria-pressed="@(IsMuted ? "true" : "false")" disabled="@(!IsConnected || IsHeld)" aria-keyshortcuts="@Shortcuts?.Mute" title="@Keys(Shortcuts?.Mute)" @onclick="() => Run(p => p.SetMutedAsync(!IsMuted))"><PhoneIcon Name="@(IsMuted ? "mic-off" : "mic")" />@(IsMuted ? "Unmute" : "Mute")</button>
             @if (IsHeld)
             {
-                <button type="button" disabled="@(IsBusy || InAttendedTransfer)" @onclick="() => Run(p => p.SwitchToAsync(Call.Id))"><PhoneIcon Name="play" />Resume</button>
+                <button type="button" disabled="@(IsBusy || InAttendedTransfer)" aria-keyshortcuts="@Shortcuts?.Hold" title="@Keys(Shortcuts?.Hold)" @onclick="() => Run(p => p.SwitchToAsync(Call.Id))"><PhoneIcon Name="play" />Resume</button>
             }
             else
             {
-                <button type="button" disabled="@(!IsConnected || IsBusy || InAttendedTransfer)" @onclick="() => Run(p => p.HoldAsync(Call.Id))"><PhoneIcon Name="pause" />Hold</button>
+                <button type="button" disabled="@(!IsConnected || IsBusy || InAttendedTransfer)" aria-keyshortcuts="@Shortcuts?.Hold" title="@Keys(Shortcuts?.Hold)" @onclick="() => Run(p => p.HoldAsync(Call.Id))"><PhoneIcon Name="pause" />Hold</button>
             }
             <button type="button" disabled="@(!IsConnected || IsHeld)" aria-expanded="@(_open == "keypad" ? "true" : "false")" @onclick='() => Toggle("keypad")'><PhoneIcon Name="keypad" />Keypad</button>
             <button type="button" disabled="@(!IsConnected || IsBusy || InAttendedTransfer)" aria-expanded="@(_open == "transfer" ? "true" : "false")" @onclick='() => Toggle("transfer")'><PhoneIcon Name="transfer" />Transfer</button>
         </div>
         <div class="phone-actions wide one">
-            <button type="button" class="end" @onclick="() => Run(p => p.HangUpAsync(Call.Id))"><PhoneIcon Name="end" />Hang up</button>
+            <button type="button" class="end" aria-keyshortcuts="@Shortcuts?.HangUp" title="@Keys(Shortcuts?.HangUp)" @onclick="() => Run(p => p.HangUpAsync(Call.Id))"><PhoneIcon Name="end" />Hang up</button>
         </div>
 
         @if (Call is { State: CallState.Connected, Recording.State: not RecordingState.Unavailable })

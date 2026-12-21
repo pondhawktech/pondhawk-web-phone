@@ -12,7 +12,7 @@ namespace Pondhawk.Phone.Core;
 /// silently drop them. A transfer that fails must leave the agent talking to someone, or must say
 /// clearly that it could not.
 /// </remarks>
-public sealed partial class PhoneCoordinator
+internal sealed partial class PhoneCoordinator
 {
     private readonly Dictionary<CallId, BlindTransferSnapshot> _blindTransfers = [];
     private readonly Dictionary<TransferId, AttendedTransfer> _attended = [];

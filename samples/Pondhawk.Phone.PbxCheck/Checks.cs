@@ -2,10 +2,9 @@
 
 using System.Diagnostics;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Pondhawk.Phone.Core;
-using Pondhawk.Phone.InProcess;
-using Pondhawk.Phone.WebRtc;
 
 namespace Pondhawk.Phone.PbxCheck;
 
@@ -93,21 +92,8 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         await UntilAsync(phone, s => Audible(s, first) && !Audible(s, second), "switched to the first call");
         await HasAudioAsync(0, "first call again");
 
-        _ = Task.Run(async () =>
-        {
-            await foreach (var e in phone.ReadEventsAsync())
-            {
-                if (e is PhoneNoticeEvent notice)
-                {
-                    log($"      notice: {notice.Message}");
-                }
-
-                if (e is AudioRouteChangedEvent { Failure: { } failure })
-                {
-                    log($"      {failure.Message}");
-                }
-            }
-        });
+        await using var feed = new PhoneActivityFeed(phone, [new NoticeLog(log)]);
+        feed.Start();
 
         var microphone = devices.Last(d => d.Kind == AudioDeviceKind.Input);
         var speaker = devices.Last(d => d.Kind == AudioDeviceKind.Output);
@@ -235,29 +221,35 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         await EndEchoTestAsync(phone, call);
     }
 
-    private InProcessPhoneClient NewPhone(TimeSpan? checkEvery = null) => new(
-        new WebRtcPhoneProvider(javaScript, new WebRtcPhoneOptions
+    // Each phone has its own services, as each would in its own browser tab.
+    private IPhoneClient NewPhone(TimeSpan? checkEvery = null) => new ServiceCollection()
+        .AddSingleton(javaScript)
+        .AddPhone(phone =>
         {
-            Server = new Uri(_login.GetProperty("server").GetString()!),
-            ConnectionCheckInterval = checkEvery ?? TimeSpan.FromMinutes(1),
-        }),
-        new InProcessPhoneClientOptions
-        {
-            // One more than a person gets, because one line is the phone calling itself.
-            Coordinator = new CoordinatorOptions
+            // The checks register by themselves, with RegistrationRequest, so no login source is asked.
+            phone.LoginSource = _ => throw new NotSupportedException("The checks register by themselves.");
+            phone.ConnectionCheckInterval = checkEvery ?? TimeSpan.FromMinutes(1);
+
+            // One more line than a person gets, because one line is the phone calling itself.
+            phone.Calls = new CoordinatorOptions
             {
                 Lines = new TwoLinePolicy { MaximumCalls = 3 },
                 Recording = new RecordingPolicy { Enabled = true },
-            },
-        });
+            };
+        })
+        .BuildServiceProvider()
+        .GetRequiredService<IPhoneClient>();
 
     private RegistrationRequest Login() => new(
         AccountId.Primary,
         _login.GetProperty("extension").GetString()!,
         _login.GetProperty("domain").GetString()!,
-        _login.GetProperty("password").GetString()!);
+        _login.GetProperty("password").GetString()!)
+    {
+        Server = new Uri(_login.GetProperty("server").GetString()!),
+    };
 
-    private async Task<InProcessPhoneClient> RegisteredAsync(TimeSpan? checkEvery = null)
+    private async Task<IPhoneClient> RegisteredAsync(TimeSpan? checkEvery = null)
     {
         var phone = NewPhone(checkEvery);
         await phone.ConnectAsync();
@@ -272,13 +264,13 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
     }
 
     private static async Task<RegistrationSnapshot> Registration(
-        InProcessPhoneClient phone, RegistrationState state, int seconds = 15)
+        IPhoneClient phone, RegistrationState state, int seconds = 15)
     {
         await UntilAsync(phone, s => s.Registrations.SingleOrDefault()?.State == state, $"registration {state}", seconds);
         return phone.CurrentSnapshot!.Registrations.Single();
     }
 
-    private static async Task<CallId> DialAsync(InProcessPhoneClient phone, string number)
+    private static async Task<CallId> DialAsync(IPhoneClient phone, string number)
     {
         var dialled = await phone.MakeCallAsync(new DialRequest(number, AccountId.Primary));
         Need(dialled.IsAccepted, $"{dialled.Failure}");
@@ -288,7 +280,7 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         return dialled.Value;
     }
 
-    private async Task<(CallId Near, CallId Far)> CallMyselfAsync(InProcessPhoneClient phone)
+    private async Task<(CallId Near, CallId Far)> CallMyselfAsync(IPhoneClient phone)
     {
         var near = (await phone.MakeCallAsync(
             new DialRequest(_login.GetProperty("extension").GetString()!, AccountId.Primary))).Value;
@@ -302,7 +294,7 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         return (near, far);
     }
 
-    private static async Task ResumeAsync(InProcessPhoneClient phone, CallId call)
+    private static async Task ResumeAsync(IPhoneClient phone, CallId call)
     {
         if (Call(phone, call).HoldState.HasFlag(HoldState.LocalHeld))
         {
@@ -311,11 +303,11 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         }
     }
 
-    private static Task EndedAsync(InProcessPhoneClient phone, CallId call, CallDisposition expected) => UntilAsync(
+    private static Task EndedAsync(IPhoneClient phone, CallId call, CallDisposition expected) => UntilAsync(
         phone, s => s.Calls.Any(c => c.Id == call && c.Disposition == expected), $"call ended as {expected}");
 
     /// <summary># ends the echo test, but only after its spoken introduction of 22 s.</summary>
-    private static async Task EndEchoTestAsync(InProcessPhoneClient phone, CallId call)
+    private static async Task EndEchoTestAsync(IPhoneClient phone, CallId call)
     {
         for (var i = 0; i < 10 && !Call(phone, call).IsTerminal; i++)
         {
@@ -336,14 +328,14 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         Need(after[0] - before[0] > 70 && after[1] - before[1] > 70, $"no audio: {what}");
     }
 
-    private static PhoneCallSnapshot Call(InProcessPhoneClient phone, CallId id) =>
+    private static PhoneCallSnapshot Call(IPhoneClient phone, CallId id) =>
         phone.CurrentSnapshot!.Calls.Single(c => c.Id == id);
 
     private static bool Audible(PhoneSnapshot snapshot, CallId id) =>
         snapshot.Calls.Any(c => c.Id == id && c.IsAudible && c.HoldState == HoldState.None);
 
     private static async Task UntilAsync(
-        InProcessPhoneClient phone, Func<PhoneSnapshot, bool> condition, string what, int seconds = 15)
+        IPhoneClient phone, Func<PhoneSnapshot, bool> condition, string what, int seconds = 15)
     {
         var started = Stopwatch.GetTimestamp();
 
@@ -364,5 +356,19 @@ internal sealed class Checks(IJSRuntime javaScript, Action<string> log)
         {
             throw new InvalidOperationException(otherwise);
         }
+    }
+}
+
+/// <summary>Writes what the phone tells the agent, such as a lost speaker, to the check's log.</summary>
+internal sealed class NoticeLog(Action<string> log) : IPhoneListener
+{
+    public Task OnEventAsync(PhoneActivity activity, CancellationToken cancellationToken)
+    {
+        if (activity is PhoneNotice notice)
+        {
+            log($"      notice: {notice.Message}");
+        }
+
+        return Task.CompletedTask;
     }
 }

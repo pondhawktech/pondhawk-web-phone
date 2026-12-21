@@ -3,7 +3,7 @@
 namespace Pondhawk.Phone.Core;
 
 /// <summary>The outcome of asking the journal to resume a client from a known position.</summary>
-public enum ReplayOutcome
+internal enum ReplayOutcome
 {
     /// <summary>The position is retained. The returned events carry the client forward.</summary>
     Resumable = 0,
@@ -35,7 +35,7 @@ public enum ReplayOutcome
 /// which is cheap and always correct.
 /// </para>
 /// </remarks>
-public sealed class EventJournal
+internal sealed class EventJournal
 {
     private readonly Lock _gate = new();
     private readonly Queue<PhoneEvent> _events;

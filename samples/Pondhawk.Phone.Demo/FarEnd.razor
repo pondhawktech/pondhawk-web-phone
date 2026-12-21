@@ -1,21 +1,13 @@
 <aside>
     <h2>Simulated far end</h2>
     <p>No real calls. These buttons act for the other person.</p>
-    <button type="button" @onclick='() => Simulator.InjectIncomingCall("+18135550100")'>A customer calls</button>
-    <button type="button" @onclick='() => Simulator.InjectIncomingCall("101")'>Extension 101 calls</button>
-    <button type="button" @onclick="() => OnLast(Simulator.RemoteAnswer)">They answer</button>
-    <button type="button" @onclick="() => OnLast(Simulator.RemoteHangUp)">They hang up</button>
+    <button type="button" @onclick='() => Simulator.CallIn("+18135550100")'>A customer calls</button>
+    <button type="button" @onclick='() => Simulator.CallIn("101")'>Extension 101 calls</button>
+    <button type="button" @onclick="() => Simulator.Answer()">They answer</button>
+    <button type="button" @onclick="() => Simulator.HangUp()">They hang up</button>
 </aside>
 
 @code {
     [Parameter, EditorRequired]
-    public required SimulationPhoneProvider Simulator { get; set; }
-
-    private void OnLast(Action<Providers.ProviderCallId> action)
-    {
-        if (Simulator.KnownCalls is [.., var last])
-        {
-            action(last);
-        }
-    }
+    public required PhoneSimulator Simulator { get; set; }
 }

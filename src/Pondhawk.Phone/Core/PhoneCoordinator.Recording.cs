@@ -7,7 +7,7 @@ namespace Pondhawk.Phone.Core;
 /// <summary>
 /// Recording. The PBX records; the phone asks, and shows only what the PBX says is true.
 /// </summary>
-public sealed partial class PhoneCoordinator
+internal sealed partial class PhoneCoordinator
 {
     private readonly Dictionary<CallId, RecordingRequest> _recordingRequests = [];
 

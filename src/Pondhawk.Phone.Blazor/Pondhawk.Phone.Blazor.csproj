@@ -22,4 +22,18 @@
     <InternalsVisibleTo Include="Pondhawk.Phone.Blazor.Tests" />
   </ItemGroup>
 
+  <!-- What apps may use. A change to it fails the build until PublicAPI.*.txt records it, so it is always seen. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Razor generates BuildRenderTree without nullable annotations; that is not ours to declare. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);RS0041</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
 </Project>

@@ -33,7 +33,7 @@ namespace Pondhawk.Phone.Providers;
 /// </item>
 /// </list>
 /// </remarks>
-public interface IPhoneProvider : IAsyncDisposable
+internal interface IPhoneProvider : IAsyncDisposable
 {
     /// <summary>A stable name for this provider, used in diagnostics and configuration.</summary>
     string ProviderName { get; }

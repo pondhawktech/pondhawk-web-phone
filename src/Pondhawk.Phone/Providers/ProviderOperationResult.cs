@@ -12,7 +12,7 @@ namespace Pondhawk.Phone.Providers;
 /// </remarks>
 /// <param name="Accepted">Whether the provider took the request.</param>
 /// <param name="Failure">Why the provider refused, when it did.</param>
-public record ProviderOperationResult(bool Accepted, PhoneFailure? Failure)
+internal record ProviderOperationResult(bool Accepted, PhoneFailure? Failure)
 {
     /// <summary>A successful submission.</summary>
     /// <returns>An accepted result.</returns>
@@ -50,5 +50,5 @@ public record ProviderOperationResult(bool Accepted, PhoneFailure? Failure)
 /// <param name="Accepted">Whether the provider took the request.</param>
 /// <param name="Failure">Why the provider refused, when it did.</param>
 /// <param name="Value">The value produced, when the request was accepted.</param>
-public sealed record ProviderOperationResult<T>(bool Accepted, PhoneFailure? Failure, T? Value)
+internal sealed record ProviderOperationResult<T>(bool Accepted, PhoneFailure? Failure, T? Value)
     : ProviderOperationResult(Accepted, Failure);

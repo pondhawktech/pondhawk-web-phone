@@ -6,7 +6,7 @@ wrap-up and call recording.
 
 | Package | What it is |
 |---|---|
-| `Pondhawk.Phone` | Calls over WebRTC, the call rules, the API and a simulator |
+| `Pondhawk.Phone` | Calls over WebRTC, the call rules, the API, the call history events and a simulator |
 | `Pondhawk.Phone.Blazor` | The user interface. Brings the other one. |
 | `Pondhawk.Phone.Provisioning` | For the app's ASP.NET Core server: gives agents extensions and serves the phone's login |
 
@@ -24,6 +24,10 @@ Needs the .NET 10 SDK and Node (to bundle the JavaScript).
 
 `samples/Pondhawk.Phone.PbxCheck` and the demo's `check.mjs` use the phone in headless Chrome. They call the PBX, so
 they need the VPN and the extension's password, and they do not run on GitHub.
+
+Each package lists what apps may use in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`. A change to it fails the
+build until the files record it, so that no change to the public API goes unseen. A new member goes in
+`PublicAPI.Unshipped.txt`; at a release, its lines move to `PublicAPI.Shipped.txt`.
 
 ## Publish
 

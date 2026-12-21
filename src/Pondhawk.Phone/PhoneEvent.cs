@@ -10,7 +10,7 @@ namespace Pondhawk.Phone;
 /// Every event carries the phone instance it came from and its position in that run's journal, so
 /// a reconnecting client can tell resumption from a restart.
 /// </remarks>
-public abstract record PhoneEvent
+internal abstract record PhoneEvent
 {
     /// <summary>The phone run that emitted this event.</summary>
     /// <remarks>Assigned by the journal when the event is appended. Do not set.</remarks>
@@ -31,39 +31,39 @@ public abstract record PhoneEvent
 
 /// <summary>A registration changed state.</summary>
 /// <param name="Registration">The new registration state.</param>
-public sealed record RegistrationChangedEvent(RegistrationSnapshot Registration) : PhoneEvent;
+internal sealed record RegistrationChangedEvent(RegistrationSnapshot Registration) : PhoneEvent;
 
 /// <summary>A call was created, either by dialling or by arriving from the network.</summary>
 /// <param name="Call">The new call.</param>
-public sealed record CallAddedEvent(PhoneCallSnapshot Call) : PhoneEvent;
+internal sealed record CallAddedEvent(PhoneCallSnapshot Call) : PhoneEvent;
 
 /// <summary>A call changed in any respect: lifecycle, hold, pending operation or audio ownership.</summary>
 /// <param name="Call">The call's new state.</param>
-public sealed record CallChangedEvent(PhoneCallSnapshot Call) : PhoneEvent;
+internal sealed record CallChangedEvent(PhoneCallSnapshot Call) : PhoneEvent;
 
 /// <summary>A call reached a terminal state.</summary>
 /// <param name="Call">The call's final state.</param>
-public sealed record CallEndedEvent(PhoneCallSnapshot Call) : PhoneEvent;
+internal sealed record CallEndedEvent(PhoneCallSnapshot Call) : PhoneEvent;
 
 /// <summary>A call was removed from presentation after its retention period elapsed.</summary>
 /// <param name="CallId">The call that is no longer being presented.</param>
-public sealed record CallRemovedEvent(CallId CallId) : PhoneEvent;
+internal sealed record CallRemovedEvent(CallId CallId) : PhoneEvent;
 
 /// <summary>A line appearance changed.</summary>
 /// <param name="Line">The line's new state.</param>
-public sealed record LineChangedEvent(PhoneLineSnapshot Line) : PhoneEvent;
+internal sealed record LineChangedEvent(PhoneLineSnapshot Line) : PhoneEvent;
 
 /// <summary>A blind transfer changed state.</summary>
 /// <param name="Transfer">The transfer's new state.</param>
-public sealed record BlindTransferChangedEvent(BlindTransferSnapshot Transfer) : PhoneEvent;
+internal sealed record BlindTransferChangedEvent(BlindTransferSnapshot Transfer) : PhoneEvent;
 
 /// <summary>An attended-transfer workflow changed state.</summary>
 /// <param name="Transfer">The workflow's new state.</param>
-public sealed record AttendedTransferChangedEvent(AttendedTransferSnapshot Transfer) : PhoneEvent;
+internal sealed record AttendedTransferChangedEvent(AttendedTransferSnapshot Transfer) : PhoneEvent;
 
 /// <summary>The microphone mute setting changed.</summary>
 /// <param name="IsMuted">Whether the microphone is now muted.</param>
-public sealed record MuteChangedEvent(bool IsMuted) : PhoneEvent;
+internal sealed record MuteChangedEvent(bool IsMuted) : PhoneEvent;
 
 /// <summary>
 /// Do-not-disturb was switched on or off, or refused another call while on.
@@ -77,15 +77,15 @@ public sealed record MuteChangedEvent(bool IsMuted) : PhoneEvent;
 /// How many calls have been refused since it was switched on. Zero whenever it is switched off or
 /// on, since each session counts afresh.
 /// </param>
-public sealed record DoNotDisturbChangedEvent(bool Enabled, int MissedWhileEnabled) : PhoneEvent;
+internal sealed record DoNotDisturbChangedEvent(bool Enabled, int MissedWhileEnabled) : PhoneEvent;
 
 /// <summary>Wrap-up started, got more time, or ended.</summary>
 /// <param name="WrapUp">The wrap-up in progress, or <see langword="null"/> when it ended.</param>
-public sealed record WrapUpChangedEvent(WrapUpSnapshot? WrapUp) : PhoneEvent;
+internal sealed record WrapUpChangedEvent(WrapUpSnapshot? WrapUp) : PhoneEvent;
 
 /// <summary>The set of available audio devices changed.</summary>
 /// <param name="Devices">The devices now available.</param>
-public sealed record AudioDevicesChangedEvent(IReadOnlyList<AudioDevice> Devices) : PhoneEvent;
+internal sealed record AudioDevicesChangedEvent(IReadOnlyList<AudioDevice> Devices) : PhoneEvent;
 
 /// <summary>The devices actually in use changed, whether by selection or by fallback.</summary>
 /// <param name="Devices">The devices now in effect.</param>
@@ -93,7 +93,7 @@ public sealed record AudioDevicesChangedEvent(IReadOnlyList<AudioDevice> Devices
 /// Set when the change was a forced fallback rather than a selection — for example, the chosen
 /// headset was unplugged.
 /// </param>
-public sealed record AudioRouteChangedEvent(
+internal sealed record AudioRouteChangedEvent(
     EffectiveAudioDevices Devices,
     PhoneFailure? Failure) : PhoneEvent;
 
@@ -104,7 +104,7 @@ public sealed record AudioRouteChangedEvent(
 /// <param name="Severity">How serious the notice is.</param>
 /// <param name="Message">What to tell the user.</param>
 /// <param name="Failure">The underlying normalized failure, when there is one.</param>
-public sealed record PhoneNoticeEvent(
+internal sealed record PhoneNoticeEvent(
     PhoneNoticeSeverity Severity,
     string Message,
     PhoneFailure? Failure) : PhoneEvent;
@@ -126,12 +126,12 @@ public sealed record PhoneNoticeEvent(
 /// </remarks>
 /// <param name="Snapshot">The state that replaces everything previously observed.</param>
 /// <param name="Reason">Why resynchronization was necessary.</param>
-public sealed record PhoneResynchronizedEvent(
+internal sealed record PhoneResynchronizedEvent(
     PhoneSnapshot Snapshot,
     ResynchronizationReason Reason) : PhoneEvent;
 
 /// <summary>Why a client had to resynchronize.</summary>
-public enum ResynchronizationReason
+internal enum ResynchronizationReason
 {
     /// <summary>The client connected for the first time.</summary>
     InitialConnection = 0,

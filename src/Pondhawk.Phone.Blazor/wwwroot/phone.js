@@ -69,7 +69,7 @@ export async function start(page) {
   if (!allowed) ['pointerdown', 'keydown'].forEach(e => document.addEventListener(e, unlock, true));
   return allowed;
 }
-export function stop() { stopSound(); guard(false); forget(); owner = null; }
+export function stop() { stopSound(); guard(false); forget(); shortcuts(null); stopNotifying(); owner = null; }
 
 /** Asks before the page is closed or reloaded during a call, because that ends the call. */
 const warn = e => e.preventDefault();
@@ -82,3 +82,65 @@ export function loadDevices() {
 export function saveDevices(...devices) {
   try { localStorage.setItem(KEY, JSON.stringify(devices)); } catch { /* Private window: chosen for this visit only. */ }
 }
+
+// ---- A call while the page is hidden ----
+
+const notices = new Map();
+let asking = null;
+
+/** Browsers ask for permission only after a click: the agent's first one in the phone asks. */
+export function allowNotifications() {
+  if (!('Notification' in window) || Notification.permission !== 'default' || asking) return;
+  asking = e => {
+    if (!e.target?.closest?.('.pondhawk-phone')) return;
+    stopAsking();
+    Notification.requestPermission().catch(() => {});
+  };
+  ['pointerdown', 'keydown'].forEach(e => document.addEventListener(e, asking, true));
+}
+function stopAsking() {
+  if (asking) ['pointerdown', 'keydown'].forEach(e => document.removeEventListener(e, asking, true));
+  asking = null;
+}
+
+/** Shows a notification for a ringing call, only while the page is hidden. Clicking it brings the page forward. */
+export function notifyCall(id, title, body) {
+  if (document.visibilityState === 'visible' || !('Notification' in window) || Notification.permission !== 'granted') return false;
+  const notice = new Notification(title, { body, tag: `pondhawk-phone-${id}`, requireInteraction: true });
+  notice.onclick = () => { window.focus(); notice.close(); };
+  notices.set(id, notice);
+  return true;
+}
+export function clearNotification(id) { notices.get(id)?.close(); notices.delete(id); }
+function stopNotifying() { stopAsking(); notices.forEach(n => n.close()); notices.clear(); }
+
+// ---- Keys ----
+
+let keys = null;
+
+/** Parses "Alt+Shift+A" into what a key event says; letters and digits by their place, not by what Alt types. */
+export function parseShortcut(text) {
+  const parts = text.split('+').map(p => p.trim()).filter(Boolean);
+  const key = parts.pop() ?? '';
+  const has = name => parts.some(p => p.toLowerCase() === name);
+  const code = /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : /^[0-9]$/.test(key) ? `Digit${key}` : key;
+  return { code, alt: has('alt'), shift: has('shift'), ctrl: has('control') || has('ctrl'), meta: has('meta') };
+}
+const matches = (s, e) => (e.code === s.code || e.key === s.code)
+  && e.altKey === s.alt && e.shiftKey === s.shift && e.ctrlKey === s.ctrl && e.metaKey === s.meta;
+
+/** Listens for the phone's keys anywhere on the page, and tells the phone which action was asked for. */
+export function shortcuts(map) {
+  if (keys) document.removeEventListener('keydown', keys, true);
+  keys = null;
+  if (!map) return;
+  const wanted = Object.entries(map).filter(([, text]) => text).map(([action, text]) => [action, parseShortcut(text)]);
+  keys = e => {
+    const found = wanted.find(([, s]) => matches(s, e));
+    if (!found || e.repeat) return;
+    e.preventDefault();
+    owner?.invokeMethodAsync('Shortcut', found[0]);
+  };
+  document.addEventListener('keydown', keys, true);
+}
+

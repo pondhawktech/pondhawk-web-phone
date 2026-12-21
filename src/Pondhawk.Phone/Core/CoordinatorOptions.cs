@@ -52,7 +52,7 @@ public sealed record DoNotDisturbPolicy
     /// lets upstream routing treat the agent as away rather than engaged; deployments that prefer
     /// a busy indication can say so.
     /// </summary>
-    public RejectReason RefuseWith { get; init; } = RejectReason.TemporarilyUnavailable;
+    internal RejectReason RefuseWith { get; init; } = RejectReason.TemporarilyUnavailable;
 }
 
 /// <summary>The time an agent gets after an outside call, with no new calls.</summary>

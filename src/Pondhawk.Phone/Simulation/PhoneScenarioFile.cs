@@ -13,7 +13,7 @@ namespace Pondhawk.Phone.Simulation;
 /// file format is that somebody who is not a developer can open it, understand it, and change a
 /// number.
 /// </remarks>
-public static class PhoneScenarioFile
+internal static class PhoneScenarioFile
 {
     private static readonly JsonSerializerOptions Options = new()
     {

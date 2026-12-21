@@ -11,7 +11,7 @@ namespace Pondhawk.Phone.Providers;
 /// stores it and hands it back; it must never parse it.
 /// </remarks>
 /// <param name="Value">The provider's identifier.</param>
-public readonly record struct ProviderCallId(string Value)
+internal readonly record struct ProviderCallId(string Value)
 {
     /// <inheritdoc />
     public override string ToString() => Value;
@@ -27,7 +27,7 @@ public readonly record struct ProviderCallId(string Value)
 /// given.
 /// </remarks>
 /// <param name="Value">The underlying value.</param>
-public readonly record struct CallToken(Guid Value)
+internal readonly record struct CallToken(Guid Value)
 {
     /// <summary>Creates a new unique token.</summary>
     /// <returns>A new <see cref="CallToken"/>.</returns>
@@ -46,7 +46,7 @@ public readonly record struct CallToken(Guid Value)
 /// provider as suspect.
 /// </remarks>
 /// <param name="Value">The underlying value.</param>
-public readonly record struct ProviderEventSequence(long Value)
+internal readonly record struct ProviderEventSequence(long Value)
 {
     /// <summary>Returns the next position.</summary>
     /// <returns>The following <see cref="ProviderEventSequence"/>.</returns>
@@ -61,7 +61,7 @@ public readonly record struct ProviderEventSequence(long Value)
 /// Distinct values because the two-line policy needs busy and temporarily-unavailable to be
 /// different outcomes. The mapping to a protocol status code belongs inside the adapter.
 /// </remarks>
-public enum RejectReason
+internal enum RejectReason
 {
     /// <summary>The user declined the call.</summary>
     Decline = 0,
@@ -82,7 +82,7 @@ public enum RejectReason
 /// phone-wide mute; the runtime applies it to whichever call owns local audio.
 /// </remarks>
 [Flags]
-public enum MuteDirections
+internal enum MuteDirections
 {
     /// <summary>Nothing is muted.</summary>
     None = 0,
@@ -96,7 +96,7 @@ public enum MuteDirections
 
 /// <summary>How DTMF is carried.</summary>
 [Flags]
-public enum DtmfTransports
+internal enum DtmfTransports
 {
     /// <summary>No transport.</summary>
     None = 0,
@@ -121,7 +121,7 @@ public enum DtmfTransports
 /// <param name="Duration">How long to hold the tone, or <see langword="null"/> for the provider's default.</param>
 /// <param name="Preferred">The transport to prefer, subject to what the provider supports.</param>
 /// <param name="PlayLocalTone">Whether the user should hear the tone they sent.</param>
-public sealed record DtmfRequest(
+internal sealed record DtmfRequest(
     DtmfDigit Digit,
     TimeSpan? Duration = null,
     DtmfTransports Preferred = DtmfTransports.Rfc2833,
