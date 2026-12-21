@@ -133,7 +133,8 @@ try {
   need(await b.run('signIns') === signIns + 1, 'it asked the app for its login once more, and the app has none');
   const refused = await b.run('registers');
   log('      waiting 70 s, past the minute check'); await pause(70000);
-  need(await b.run('registers') === refused, `it never tried again (${refused - registers} REGISTER messages in its one attempt)`);
+  need(refused - registers === 2, `its one attempt was one REGISTER and one answer to the challenge (${refused - registers} sent)`);
+  need(await b.run('registers') === refused, 'it never tried again');
   const again = await api('DELETE', '/demo/extensions/900');
   need(again.status === 404, 'deleting 900 again answers 404, which the app treats as done');
   await close(b);
@@ -148,7 +149,8 @@ try {
   await wake(c);
   await c.until('the old password is refused', `signIns > ${signIns4}`, 30);
   await c.shows('and the new one registers', 'Ready', 30);
-  need(await c.run('signIns') === signIns4 + 1, `one more login was asked for (${await c.run('registers') - registers4} REGISTER messages)`);
+  need(await c.run('signIns') === signIns4 + 1, 'one more login was asked for');
+  need(await c.run('registers') - registers4 === 4, `two REGISTER messages refused, two with the new password (${await c.run('registers') - registers4} sent)`);
   await dial(c, '110'); await p110.shows('110 rings', 'Incoming call', 20); await p110.press('Answer'); await c.shows('901 to 110 connects', 'Connected');
   await audio(c, '901 with its new password calling 110'); await c.press('Hang up'); await over(c); await over(p110);
 } catch (e) {

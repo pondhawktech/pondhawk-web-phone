@@ -212,7 +212,10 @@ export function createPhone(dotnet) {
       reconnected = false;
     });
     on('registrationRefreshed', () => emit({ type: 'registered' }));
-    on('registrationFailed', e => emit({ type: 'registration-failed', cause: e.cause, status: e.response?.status_code }));
+    // JsSIP reports the failure before it marks itself unregistered. Stopping it then, as the provider does after a
+    // refused login, would send an un-REGISTER, which the PBX refuses too: two more failures for fail2ban. So the
+    // report waits until JsSIP is done.
+    on('registrationFailed', e => queueMicrotask(() => emit({ type: 'registration-failed', cause: e.cause, status: e.response?.status_code })));
     on('disconnected', e => { reconnected = true; emit({ type: 'disconnected', status: e?.code }); });
     on('newRTCSession', ({ originator, session, request }) => {
       if (originator !== 'remote') return;

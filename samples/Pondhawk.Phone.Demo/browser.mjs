@@ -12,7 +12,10 @@ const watch = `window.players = []; window.peers = [];
   window.Audio = class extends Audio { constructor(...a) { super(...a); players.push(this); } };
   window.RTCPeerConnection = class extends RTCPeerConnection { constructor(...a) { super(...a); peers.push(this); } };
   window.registers = 0; const send = WebSocket.prototype.send;
-  WebSocket.prototype.send = function (data) { if (typeof data === 'string' && data.startsWith('REGISTER ')) registers++; return send.call(this, data); };
+  window.sip = []; const stamp = () => (performance.now() / 1000).toFixed(2);
+  const line = (way, data) => { if (typeof data === 'string' && /CSeq: \\d+ REGISTER/.test(data)) sip.push(stamp() + ' ' + way + ' ' + data.split('\\r\\n')[0] + ' ' + data.match(/CSeq: \\d+/)[0] + ' ' + data.match(/Call-ID: \\S+/)[0].slice(9, 17) + ' ' + ((data.match(/^(WWW-)?Authenticate:.*$/mi) ?? data.match(/^Authorization:.*$/mi) ?? [''])[0].replace(/response="[^"]*"/, 'response=…').slice(0, 200))); };
+  WebSocket.prototype.send = function (data) { if (typeof data === 'string' && data.startsWith('REGISTER ')) registers++; line('>', data); return send.call(this, data); };
+  const Socket = window.WebSocket; window.WebSocket = class extends Socket { constructor(...a) { super(...a); sip.push(stamp() + ' socket opened'); this.addEventListener('message', m => line('<', m.data)); this.addEventListener('close', () => sip.push(stamp() + ' socket closed')); } };
   window.signIns = 0; const get = window.fetch;
   window.fetch = function (input, init) { if (String(input?.url ?? input).endsWith('/phone/sign-in')) signIns++; return get.call(this, input, init); };`;
 
