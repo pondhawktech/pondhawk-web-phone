@@ -50,7 +50,8 @@ public sealed class HttpPhoneLoginSource(HttpClient http, string path = "phone/"
         request.Headers.Add(Header, "1");
         using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
 
-        // Anything else, such as the user having signed out of the app, throws, and the phone goes on registering.
+        // Anything else throws, and the phone goes on registering: the app's server being down, the user having signed
+        // out of the app, or a 404 because the user has no extension any more, which the PBX then refuses.
         response.EnsureSuccessStatusCode();
         var state = await response.Content.ReadFromJsonAsync(SignInJson.Default.SignInReply, cancellationToken).ConfigureAwait(false);
         return state?.Current ?? true;

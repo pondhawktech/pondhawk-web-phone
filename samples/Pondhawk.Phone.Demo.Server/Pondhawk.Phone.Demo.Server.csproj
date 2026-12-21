@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- The demo with an app server, as a real app has one: it gives agents extensions and serves their phone login. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Pondhawk.Phone.Provisioning/Pondhawk.Phone.Provisioning.csproj" />
+  </ItemGroup>
+
+</Project>

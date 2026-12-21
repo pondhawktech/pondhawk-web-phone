@@ -1,6 +1,5 @@
 // Copyright (c) Pond Hawk Technologies Inc. All rights reserved.
 
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
@@ -115,6 +114,35 @@ public sealed class AgentPhones : IDisposable
     }
 
     /// <summary>
+    /// Gives the user's extension a new password. Their open phone is refused at its next registration, asks for the
+    /// login again, and goes on with the new one.
+    /// </summary>
+    /// <returns>False when the user has no extension.</returns>
+    public async Task<bool> ChangePasswordAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        await _changing.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            if (await _store.FindAsync(userId, cancellationToken).ConfigureAwait(false) is not { } phone)
+            {
+                return false;
+            }
+
+            var password = NewPassword();
+            await _pbx.ChangePasswordAsync(phone.Extension, password, cancellationToken).ConfigureAwait(false);
+            await _store.SaveAsync(phone with { ProtectedPassword = _protector.Protect(password) }, CancellationToken.None)
+                .ConfigureAwait(false);
+            return true;
+        }
+        finally
+        {
+            _changing.Release();
+        }
+    }
+
+    /// <summary>
     /// Signs in a phone of the user, which becomes their newest, and gives its login. Their other phones stop at their
     /// next registration.
     /// </summary>
@@ -140,16 +168,19 @@ public sealed class AgentPhones : IDisposable
     }
 
     /// <summary>Whether <paramref name="signInId"/> is still the user's newest sign-in.</summary>
-    public async Task<bool> IsNewestAsync(string userId, string signInId, CancellationToken cancellationToken = default)
+    /// <returns><see langword="null"/> when the user has no extension.</returns>
+    public async Task<bool?> IsNewestAsync(string userId, string signInId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        var phone = await _store.FindAsync(userId, cancellationToken).ConfigureAwait(false);
-        return phone?.NewestSignIn is { } newest && string.Equals(newest, signInId, StringComparison.Ordinal);
+        return await _store.FindAsync(userId, cancellationToken).ConfigureAwait(false) is { } phone
+            ? string.Equals(phone.NewestSignIn, signInId, StringComparison.Ordinal)
+            : null;
     }
 
     /// <inheritdoc />
     public void Dispose() => _changing.Dispose();
 
-    // 32 letters, digits, '-' and '_': nothing a SIP stack or FreePBX treats specially.
-    private static string NewPassword() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(24));
+    // 32 letters and digits, as the PBX's provisioning service requires.
+    private static string NewPassword() =>
+        RandomNumberGenerator.GetString("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 32);
 }

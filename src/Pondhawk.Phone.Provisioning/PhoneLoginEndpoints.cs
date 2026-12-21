@@ -11,7 +11,8 @@ namespace Pondhawk.Phone.Provisioning;
 
 /// <summary>
 /// The two addresses the browser's phone calls, for the user who is signed in to the app:
-/// <c>POST {prefix}/sign-in</c> gives the login, and <c>GET {prefix}/sign-in/{id}</c> says whether it is still the newest.
+/// <c>POST {prefix}/sign-in</c> gives the login, and <c>GET {prefix}/sign-in/{id}</c> says whether it is still the newest:
+/// 404 when the user no longer has an extension, so that the phone is refused by the PBX and stops for that reason.
 /// </summary>
 /// <remarks>
 /// Both need the header <c>X-Pondhawk-Phone: 1</c>. Another site cannot send it, so it cannot sign a user's phone in
@@ -66,9 +67,9 @@ public static class PhoneLoginEndpoints
                 : Results.NoContent());
 
         group.MapGet("/sign-in/{id}", async (string id, HttpContext http, AgentPhones phones, CancellationToken cancellationToken) =>
-            Results.Json(
-                new SignInState(await phones.IsNewestAsync(userId(http.User)!, id, cancellationToken).ConfigureAwait(false)),
-                ProvisioningJson.Default.SignInState));
+            await phones.IsNewestAsync(userId(http.User)!, id, cancellationToken).ConfigureAwait(false) is { } newest
+                ? Results.Json(new SignInState(newest), ProvisioningJson.Default.SignInState)
+                : Results.NotFound());
 
         return group;
     }
@@ -78,4 +79,10 @@ public static class PhoneLoginEndpoints
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(PhoneLoginResponse))]
 [JsonSerializable(typeof(SignInState))]
+[JsonSerializable(typeof(Dictionary<string, string>))]
+[JsonSerializable(typeof(CreateRequest))]
+[JsonSerializable(typeof(CreateReply))]
+[JsonSerializable(typeof(PasswordRequest))]
+[JsonSerializable(typeof(List<ExtensionReply>))]
+[JsonSerializable(typeof(ErrorReply))]
 internal sealed partial class ProvisioningJson : JsonSerializerContext;

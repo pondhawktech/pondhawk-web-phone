@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/samples/">
     <Project Path="samples/Pondhawk.Phone.Demo/Pondhawk.Phone.Demo.csproj" />
+    <Project Path="samples/Pondhawk.Phone.Demo.Server/Pondhawk.Phone.Demo.Server.csproj" />
     <Project Path="samples/Pondhawk.Phone.PbxCheck/Pondhawk.Phone.PbxCheck.csproj" />
   </Folder>
   <Folder Name="/src/">

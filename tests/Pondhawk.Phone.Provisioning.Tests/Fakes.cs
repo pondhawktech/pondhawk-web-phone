@@ -55,6 +55,17 @@ internal sealed class FakePbx : IPbxExtensions
             ? Task.CompletedTask
             : throw new PbxProvisioningException(PbxRefusal.NotFound, $"No extension {extension}.");
 
+    public Task ChangePasswordAsync(string extension, string password, CancellationToken cancellationToken)
+    {
+        if (!Extensions.TryGetValue(extension, out var old))
+        {
+            throw new PbxProvisioningException(PbxRefusal.NotFound, $"No extension {extension}.");
+        }
+
+        Extensions[extension] = old with { Password = password };
+        return Task.CompletedTask;
+    }
+
     public Task<IReadOnlyList<string>> ListAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<string>>([.. Extensions.Keys.Order(StringComparer.Ordinal)]);
 }

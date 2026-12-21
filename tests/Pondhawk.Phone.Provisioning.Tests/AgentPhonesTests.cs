@@ -31,7 +31,7 @@ public sealed class AgentPhonesTests : IDisposable
         var created = _pbx.Extensions["900"];
         created.DisplayName.ShouldBe("Ann Lee");
         created.Password.Length.ShouldBe(32);
-        created.Password.ShouldMatch("^[A-Za-z0-9_-]+$");
+        created.Password.ShouldMatch("^[A-Za-z0-9]+$");
         _store.Phones["ann"].ProtectedPassword.ShouldNotContain(created.Password);
     }
 
@@ -93,18 +93,18 @@ public sealed class AgentPhonesTests : IDisposable
         first.Domain.ShouldBe("pbx.example.test");
         first.Password.ShouldBe(_pbx.Extensions["900"].Password);
         first.DisplayName.ShouldBe("Ann Lee");
-        (await _phones.IsNewestAsync("ann", first.SignInId, Token)).ShouldBeTrue();
+        (await _phones.IsNewestAsync("ann", first.SignInId, Token)).ShouldBe(true);
 
         var second = (await _phones.SignInAsync("ann", null, Token))!;
         second.SignInId.ShouldNotBe(first.SignInId);
-        (await _phones.IsNewestAsync("ann", first.SignInId, Token)).ShouldBeFalse();
-        (await _phones.IsNewestAsync("ann", second.SignInId, Token)).ShouldBeTrue();
+        (await _phones.IsNewestAsync("ann", first.SignInId, Token)).ShouldBe(false);
+        (await _phones.IsNewestAsync("ann", second.SignInId, Token)).ShouldBe(true);
     }
 
     [Fact]
     public async Task A_user_without_an_extension_gets_no_login_and_no_sign_in_is_theirs()
     {
         (await _phones.SignInAsync("ann", null, Token)).ShouldBeNull();
-        (await _phones.IsNewestAsync("ann", "anything", Token)).ShouldBeFalse();
+        (await _phones.IsNewestAsync("ann", "anything", Token)).ShouldBeNull();
     }
 }

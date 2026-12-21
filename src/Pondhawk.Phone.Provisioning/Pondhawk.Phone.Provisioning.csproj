@@ -12,6 +12,8 @@
   <!-- Pondhawk.Logging brings [Sensitive], which keeps credentials out of logs. -->
   <ItemGroup>
     <PackageReference Include="Pondhawk.Logging" />
+    <!-- Only to find the server's AWS credentials: its role, on EC2. The signing is in StsProof. -->
+    <PackageReference Include="AWSSDK.Core" />
   </ItemGroup>
 
   <ItemGroup>

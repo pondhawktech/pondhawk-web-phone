@@ -14,6 +14,11 @@
     <PackageVersion Include="Pondhawk.Logging" Version="5.1.0" />
   </ItemGroup>
 
+  <!-- Provisioning: only to find the server's AWS credentials. -->
+  <ItemGroup>
+    <PackageVersion Include="AWSSDK.Core" Version="4.1.100.2" />
+  </ItemGroup>
+
   <!-- The web softphone. -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />

@@ -46,6 +46,10 @@ public interface IPbxExtensions
     /// <exception cref="PbxProvisioningException">With <see cref="PbxRefusal.NotFound"/> when there is no such extension.</exception>
     Task DeleteAsync(string extension, CancellationToken cancellationToken);
 
+    /// <summary>Gives an extension in the app's range a new password.</summary>
+    /// <exception cref="PbxProvisioningException">With <see cref="PbxRefusal.NotFound"/> when there is no such extension.</exception>
+    Task ChangePasswordAsync(string extension, string password, CancellationToken cancellationToken);
+
     /// <summary>The extensions in the app's range.</summary>
     Task<IReadOnlyList<string>> ListAsync(CancellationToken cancellationToken);
 }
@@ -65,8 +69,11 @@ public enum PbxRefusal
     /// <summary>The app's server may not do this.</summary>
     Forbidden = 3,
 
-    /// <summary>The service cannot be reached, or failed.</summary>
+    /// <summary>The service cannot be reached, or could not apply the change. Try again later.</summary>
     Unavailable = 4,
+
+    /// <summary>The request was not valid, or the service is not set up for it.</summary>
+    Invalid = 5,
 }
 
 /// <summary>The PBX's provisioning service refused.</summary>

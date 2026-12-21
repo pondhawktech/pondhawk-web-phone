@@ -16,8 +16,11 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.Services.AddPhoneUi();
 
-// serve.mjs supplies the login from a private file. Without it, the far end is simulated.
-var login = await LoadLoginAsync(new Uri(builder.HostEnvironment.BaseAddress));
+// serve.mjs supplies the login from a private file. Without it, the far end is simulated. Served by
+// Pondhawk.Phone.Demo.Server, the app's server gives the signed-in user's login, as in a real app.
+var address = new Uri(builder.HostEnvironment.BaseAddress);
+var provisioned = await IsProvisionedAsync(address);
+var login = provisioned ? null : await LoadLoginAsync(address);
 
 // The agent tells the other person, and then presses Record. An app whose callers hear an announcement first can
 // record those calls from the start, with StartsByItself.
@@ -33,7 +36,7 @@ var options = new InProcessPhoneClientOptions
     },
 };
 
-if (login is null)
+if (login is null && !provisioned)
 {
     builder.Services.AddSingleton(new SimulationPhoneProvider(new SimulationOptions { RecordsCalls = true }));
     builder.Services.AddSingleton<IPhoneClient>(services =>
@@ -49,11 +52,13 @@ builder.Services.AddSingleton(services => new Recordings(
     services.GetRequiredService<IPhoneClient>(),
     services.GetRequiredService<IJSRuntime>(),
     new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) },
-    simulated: login is null));
+    simulated: login is null && !provisioned));
 
 var app = builder.Build();
 await app.Services.GetRequiredService<Recordings>().StartAsync();
-_ = StartPhoneAsync(app.Services.GetRequiredService<IPhoneClient>(), login);
+_ = StartPhoneAsync(
+    app.Services.GetRequiredService<IPhoneClient>(),
+    provisioned ? new HttpPhoneLoginSource(new HttpClient { BaseAddress = address }) : new DemoLogin(login));
 await app.RunAsync();
 
 static async Task<Login?> LoadLoginAsync(Uri address)
@@ -66,10 +71,17 @@ static async Task<Login?> LoadLoginAsync(Uri address)
 }
 
 // In the background, so the app can be used before the phone is ready. The phone shows its own state.
-static async Task StartPhoneAsync(IPhoneClient phone, Login? login)
+static async Task StartPhoneAsync(IPhoneClient phone, IPhoneLoginSource source)
 {
     await phone.ConnectAsync();
-    await new PhoneSignIn(phone, new DemoLogin(login)).StartAsync();
+    await new PhoneSignIn(phone, source).StartAsync();
+}
+
+static async Task<bool> IsProvisionedAsync(Uri address)
+{
+    using var http = new HttpClient { BaseAddress = address };
+    using var response = await http.GetAsync("demo-server.json");
+    return response is { IsSuccessStatusCode: true, Content.Headers.ContentType.MediaType: "application/json" };
 }
 
 namespace Pondhawk.Phone.Demo

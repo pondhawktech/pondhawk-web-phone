@@ -1,6 +1,7 @@
 # Plan: automatic provisioning
 
-Status: **decided with the owner 2026-12-21; steps 2 and 3 done, except the client of the PBX service.** Each agent gets a web phone extension without anyone typing a
+Status: **decided with the owner 2026-12-21; steps 1 to 4 done 2026-12-21.** Left: the encryption of passwords (see
+*To settle*), the app's live range, and the release. Each agent gets a web phone extension without anyone typing a
 login, and loses it when they stop being an agent. The host app controls all of it.
 
 ## Decisions
@@ -68,7 +69,12 @@ short-lived tokens. That is why each user has their own extension, and why it is
   their newest sign-in; `GET /phone/sign-in/{id}` says whether it still is. Both need the header `X-Pondhawk-Phone: 1`,
   so another site cannot sign the user's phone in and stop their open one. Neither is cached.
 - Done, in `Pondhawk.Phone`: `HttpPhoneLoginSource`, the browser's side of those two addresses.
-- Waiting for issue 16: the client of the PBX service, behind `IPbxExtensions`, signed with the server's IAM role.
+- Done: `AddPbxProvisioningService`, the client of the PBX's service (pondhawk-pbx `infra/provisioning/README.md`).
+  Each request carries a proof of the server's AWS role: a signed `sts:GetCallerIdentity` that the PBX sends to AWS
+  itself, with a new nonce each time. AWSSDK.Core only finds the role's credentials; the signing is `StsProof`, and AWS
+  accepted it (`AWS_accepts_the_signature`, run by hand). `AgentPhones.ChangePasswordAsync` changes a password.
+- When the user has no extension any more, `GET /phone/sign-in/{id}` answers 404: the phone then registers, is refused
+  by the PBX, asks for its login once, gets none and stops, with the right reason.
 
 **On the PBX (pondhawk-pbx, by issue)**
 - The provisioning service: create with the right web phone settings, delete, list an app's range; each app's IAM role may
@@ -84,13 +90,18 @@ short-lived tokens. That is why each user has their own extension, and why it is
 1. Issue on pondhawk-pbx for the provisioning service and the test range: pondhawk-pbx issue 16.
 2. Done: the phone: login source, address in the login, one more try after a refusal, "in use elsewhere". Tested with the
    simulator.
-3. Done, except the client of the PBX service, which waits for its interface (issue 16): the provisioning package, tested
-   against a fake PBX service.
-4. The demo's server, then the full test on the PBX: create, sign in, second computer takes over, delete.
+3. Done: the provisioning package, tested against a fake PBX service, then against the real one.
+4. Done: `samples/Pondhawk.Phone.Demo.Server` and its `check.mjs`, the four live tests of issue 16, all passed on
+   2026-12-21 on the test range 900–919: a new extension registers at once, calls both ways and records; a second
+   computer takes over; a create during a call leaves no gap (longest 62 ms without a packet); a delete ends the call
+   and keeps the recording, and the open phone is refused once and stops; after a password change the open phone is
+   refused once, gets the new login and registers. Results are on issue 16.
 5. Release 0.2.0 of all three packages, after the owner says so.
 
 ## To settle
 
-- What the PBX service does when it deletes an extension during a call: wait for the call to end, or end it.
-- What the app shows when its range is full.
-- How the app's server tells the PBX service which app it is, if two apps share one AWS role.
+- **Encryption of passwords.** The package uses ASP.NET Core Data Protection with its default key store, which loses
+  the keys with the server. Pondhawk One's way is a master key held as a mission secret (as pondhawk-identity's
+  `SecretProtector`). Waiting for the owner.
+- **The app's live range on the PBX.** 300–399 is free; 200–299 is not (extension 200 exists).
+- Settled by the PBX (issue 16): a delete ends a call in progress; a full range is `409 range_full`; one app per PBX.

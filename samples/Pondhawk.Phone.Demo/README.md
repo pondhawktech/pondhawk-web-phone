@@ -46,7 +46,10 @@ await new PhoneSignIn(phone, loginSource).StartAsync();
 - When the PBX refuses the login, the phone asks for it once more. A different login is tried; the same one is not, because
   the PBX blocks an address that repeats a refused login.
 
-See [docs/provisioning-plan.md](../../docs/provisioning-plan.md) for how the app's server makes the logins.
+See [docs/provisioning-plan.md](../../docs/provisioning-plan.md) for how the app's server makes the logins. The app's
+server adds `Pondhawk.Phone.Provisioning` (`AddPhoneProvisioning`, `AddPbxProvisioningService`, `MapPhoneLogin`), and the
+browser uses `HttpPhoneLoginSource`. `samples/Pondhawk.Phone.Demo.Server` does all of it; its `check.mjs` runs the live
+tests on the PBX's test range.
 
 Then, in the layout and outside the page body:
 
