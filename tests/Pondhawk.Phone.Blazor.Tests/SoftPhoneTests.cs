@@ -468,7 +468,8 @@ public sealed class SoftPhoneTests : IAsyncLifetime
                 assertion();
                 return;
             }
-            catch (ShouldAssertException) when (DateTime.UtcNow < until)
+            // bUnit's list of script calls grows on the renderer's thread while this one reads it.
+            catch (Exception exception) when (exception is ShouldAssertException or InvalidOperationException && DateTime.UtcNow < until)
             {
                 Thread.Sleep(10);
             }
