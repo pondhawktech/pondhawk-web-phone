@@ -122,6 +122,8 @@ public sealed class PhoneLoginEndpointsTests : IAsyncDisposable
         {
             options.Server = new Uri("wss://pbx.example.test:8089/ws");
             options.Domain = "pbx.example.test";
+            options.MasterKeys["k1"] = Fakes.Key;
+            options.CurrentMasterKey = "k1";
         });
         builder.Services.AddAuthentication("Test")
             .AddScheme<AuthenticationSchemeOptions, TestUser>("Test", options => options.ClaimsIssuer = signedIn ? "ann" : null);

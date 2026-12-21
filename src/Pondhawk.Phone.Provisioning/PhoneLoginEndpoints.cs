@@ -29,7 +29,6 @@ public static class PhoneLoginEndpoints
         Action<PhoneProvisioningOptions> configure)
     {
         services.Configure(configure);
-        services.AddDataProtection();
         services.AddSingleton<AgentPhones>();
         return services;
     }

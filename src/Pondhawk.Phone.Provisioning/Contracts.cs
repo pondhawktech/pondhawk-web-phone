@@ -7,7 +7,7 @@ namespace Pondhawk.Phone.Provisioning;
 /// <summary>An agent's extension, as the app keeps it with the user.</summary>
 /// <param name="UserId">The app's id of the user.</param>
 /// <param name="Extension">The extension's number on the PBX.</param>
-/// <param name="ProtectedPassword">The extension's password, encrypted. Only this package can read it.</param>
+/// <param name="ProtectedPassword">The extension's password, encrypted under a master key that is not in the database.</param>
 /// <param name="NewestSignIn">The id of the user's newest sign-in, which takes the calls.</param>
 public sealed record AgentPhone(
     string UserId,

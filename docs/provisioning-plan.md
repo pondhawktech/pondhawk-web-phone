@@ -1,7 +1,6 @@
 # Plan: automatic provisioning
 
-Status: **decided with the owner 2026-12-21; steps 1 to 4 done 2026-12-21.** Left: the encryption of passwords (see
-*To settle*), the app's live range, and the release. Each agent gets a web phone extension without anyone typing a
+Status: **decided with the owner 2026-12-21; steps 1 to 4 done 2026-12-21.** P-14 done 2026-12-21. Left: the release (P-16). Each agent gets a web phone extension without anyone typing a
 login, and loses it when they stop being an agent. The host app controls all of it.
 
 ## Decisions
@@ -21,6 +20,9 @@ login, and loses it when they stop being an agent. The host app controls all of 
 | P-11 | **A small Pondhawk service on the PBX** creates and deletes web phone extensions, and nothing else. FreePBX's API stays off. |
 | P-12 | **The app's server proves who it is with its AWS IAM role.** No shared secret to store or rotate. |
 | P-13 | **A phone asks the app's server whether it is still the current one** before it registers again. |
+| P-14 | **Passwords are encrypted under a master key held as a mission secret** (`Phone:MasterKeys:<id>`, `Phone:CurrentMasterKey`), as pondhawk-identity's `SecretProtector`; not Data Protection's key store. Decided 2026-12-21. |
+| P-15 | **The app's live range is 300–399.** Decided 2026-12-21. |
+| P-16 | **0.2.0 of all three packages is published once P-14 is built and tested**, after the owner's yes. |
 
 Why not FreePBX's API (P-11): the PBX turns it off on purpose (`harden.sh` in pondhawk-pbx), it opens all of FreePBX's
 administration, and its "add extension" ignores settings a web phone needs (WebRTC, DTLS, one contact); the PBX's
@@ -100,8 +102,4 @@ short-lived tokens. That is why each user has their own extension, and why it is
 
 ## To settle
 
-- **Encryption of passwords.** The package uses ASP.NET Core Data Protection with its default key store, which loses
-  the keys with the server. Pondhawk One's way is a master key held as a mission secret (as pondhawk-identity's
-  `SecretProtector`). Waiting for the owner.
-- **The app's live range on the PBX.** 300–399 is free; 200–299 is not (extension 200 exists).
 - Settled by the PBX (issue 16): a delete ends a call in progress; a full range is `409 range_full`; one app per PBX.

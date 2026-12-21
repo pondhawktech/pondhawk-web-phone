@@ -23,6 +23,11 @@ builder.Services.AddPhoneProvisioning(options =>
 {
     options.Server = builder.Configuration.GetValue<Uri>("Phone:Server");
     options.Domain = builder.Configuration["Phone:Domain"] ?? "";
+
+    // A real app gets its master keys from settings: under Pondhawk One, mission secrets (Phone:MasterKeys:<id>,
+    // Phone:CurrentMasterKey). The demo keeps its agents in memory, so a new key at each start will do.
+    options.MasterKeys["demo"] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+    options.CurrentMasterKey = "demo";
 });
 builder.Services.AddPbxProvisioningService(options => builder.Configuration.GetSection("Pbx").Bind(options));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(cookie =>

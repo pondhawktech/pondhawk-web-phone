@@ -1,6 +1,5 @@
 // Copyright (c) Pond Hawk Technologies Inc. All rights reserved.
 
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
 
 namespace Pondhawk.Phone.Provisioning.Tests;
@@ -15,8 +14,7 @@ public sealed class AgentPhonesTests : IDisposable
     public AgentPhonesTests() => _phones = new AgentPhones(
         _store,
         _pbx,
-        new EphemeralDataProtectionProvider(),
-        Options.Create(new PhoneProvisioningOptions { Server = new Uri("wss://pbx.example.test:8089/ws"), Domain = "pbx.example.test" }));
+        Options.Create(Fakes.Options()));
 
     public void Dispose() => _phones.Dispose();
 
@@ -106,5 +104,22 @@ public sealed class AgentPhonesTests : IDisposable
     {
         (await _phones.SignInAsync("ann", null, Token)).ShouldBeNull();
         (await _phones.IsNewestAsync("ann", "anything", Token)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_sign_in_moves_a_password_to_the_current_master_key()
+    {
+        using (var before = new AgentPhones(_store, _pbx, Options.Create(Fakes.Options("k1"))))
+        {
+            await before.ProvideAsync("ann", "Ann Lee", Token);
+        }
+
+        _store.Phones["ann"].ProtectedPassword.ShouldStartWith("v1.k1.");
+
+        using var after = new AgentPhones(_store, _pbx, Options.Create(Fakes.Options("k2", "k1")));
+        var login = (await after.SignInAsync("ann", null, Token))!;
+
+        login.Password.ShouldBe(_pbx.Extensions["900"].Password);
+        _store.Phones["ann"].ProtectedPassword.ShouldStartWith("v1.k2.");
     }
 }

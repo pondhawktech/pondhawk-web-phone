@@ -69,3 +69,24 @@ internal sealed class FakePbx : IPbxExtensions
     public Task<IReadOnlyList<string>> ListAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<string>>([.. Extensions.Keys.Order(StringComparer.Ordinal)]);
 }
+
+internal static class Fakes
+{
+    public static readonly string Key = Convert.ToBase64String(new byte[32]);
+
+    public static PhoneProvisioningOptions Options(string current = "k1", params string[] others)
+    {
+        var options = new PhoneProvisioningOptions
+        {
+            Server = new Uri("wss://pbx.example.test:8089/ws"),
+            Domain = "pbx.example.test",
+            CurrentMasterKey = current,
+        };
+        foreach (var id in others.Append(current))
+        {
+            options.MasterKeys[id] = Convert.ToBase64String(System.Text.Encoding.ASCII.GetBytes(id.PadRight(32, '.')));
+        }
+
+        return options;
+    }
+}

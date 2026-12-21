@@ -1,7 +1,6 @@
 // Copyright (c) Pond Hawk Technologies Inc. All rights reserved.
 
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
 
 namespace Pondhawk.Phone.Provisioning;
@@ -14,6 +13,15 @@ public sealed class PhoneProvisioningOptions
 
     /// <summary>The SIP domain of the PBX.</summary>
     public string Domain { get; set; } = "";
+
+    /// <summary>
+    /// The master keys that encrypt the extensions' passwords, by id: 32 random bytes each, base64 encoded. Under Pondhawk
+    /// One, mission secrets (<c>Phone:MasterKeys:&lt;id&gt;</c>). Keep a key while any password is under it.
+    /// </summary>
+    public Dictionary<string, string> MasterKeys { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The id of the master key new passwords are encrypted under; one of <see cref="MasterKeys"/>.</summary>
+    public string? CurrentMasterKey { get; set; }
 }
 
 /// <summary>
@@ -26,22 +34,20 @@ public sealed class AgentPhones : IDisposable
     private readonly SemaphoreSlim _changing = new(1, 1);
     private readonly IAgentPhoneStore _store;
     private readonly IPbxExtensions _pbx;
-    private readonly IDataProtector _protector;
+    private readonly PasswordProtector _protector;
     private readonly PhoneProvisioningOptions _options;
 
     /// <summary>Creates the service.</summary>
     public AgentPhones(
         IAgentPhoneStore store,
         IPbxExtensions pbx,
-        IDataProtectionProvider dataProtection,
         IOptions<PhoneProvisioningOptions> options)
     {
-        ArgumentNullException.ThrowIfNull(dataProtection);
         ArgumentNullException.ThrowIfNull(options);
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _pbx = pbx ?? throw new ArgumentNullException(nameof(pbx));
-        _protector = dataProtection.CreateProtector("Pondhawk.Phone.Provisioning.Password");
         _options = options.Value;
+        _protector = new PasswordProtector(_options.MasterKeys, _options.CurrentMasterKey);
     }
 
     /// <summary>Gives the user an extension, unless they have one.</summary>
@@ -161,10 +167,13 @@ public sealed class AgentPhones : IDisposable
         }
 
         var signIn = Guid.NewGuid().ToString("N");
-        await _store.SaveAsync(phone with { NewestSignIn = signIn }, cancellationToken).ConfigureAwait(false);
+        var password = _protector.Unprotect(phone.ProtectedPassword);
 
-        return new PhoneLoginResponse(
-            server, phone.Extension, _options.Domain, _protector.Unprotect(phone.ProtectedPassword), displayName, signIn);
+        // A password under an older master key moves to the current one, so that the old key can be retired.
+        var stored = _protector.IsUnderCurrentKey(phone.ProtectedPassword) ? phone.ProtectedPassword : _protector.Protect(password);
+        await _store.SaveAsync(phone with { NewestSignIn = signIn, ProtectedPassword = stored }, cancellationToken).ConfigureAwait(false);
+
+        return new PhoneLoginResponse(server, phone.Extension, _options.Domain, password, displayName, signIn);
     }
 
     /// <summary>Whether <paramref name="signInId"/> is still the user's newest sign-in.</summary>
