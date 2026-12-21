@@ -2,7 +2,7 @@
 
 The phone reports what happens; the host app decides what to keep. The phone keeps nothing and sends nothing.
 
-Status: H-1 to H-8 and R-3 to R-6 built on 2026-12-21, for 0.3.0 (not yet released). How to use them: the demo's
+Status: H-1 to H-8 and R-3 to R-6 built on 2026-12-21, and published as 0.3.0 on 2026-12-21. How to use them: the demo's
 README, *Call history*.
 
 ## Decisions

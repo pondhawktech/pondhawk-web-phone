@@ -1,6 +1,6 @@
 # Plan: automatic provisioning
 
-Status: **decided with the owner 2026-12-21; steps 1 to 4 done 2026-12-21.** P-14 done 2026-12-21. Published as 0.2.0 on 2026-12-21 (P-16). The review fixes of 2026-12-21 (conditional store writes, claiming after registration) change the store and the login source: 0.3.0, not yet released. Each agent gets a web phone extension without anyone typing a
+Status: **decided with the owner 2026-12-21; steps 1 to 4 done 2026-12-21.** P-14 done 2026-12-21. Published as 0.2.0 on 2026-12-21 (P-16). The review fixes of 2026-12-21 (conditional store writes, claiming after registration) change the store and the login source: published as 0.3.0 on 2026-12-21. Each agent gets a web phone extension without anyone typing a
 login, and loses it when they stop being an agent. The host app controls all of it.
 
 ## Decisions

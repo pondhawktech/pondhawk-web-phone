@@ -1,1 +1,1175 @@
 #nullable enable
+abstract Pondhawk.Phone.PhoneActivity.<Clone>$() -> Pondhawk.Phone.PhoneActivity!
+const Pondhawk.Phone.PhoneActivityFeed.Capacity = 10000 -> int
+override abstract Pondhawk.Phone.CallActivity.<Clone>$() -> Pondhawk.Phone.CallActivity!
+override Pondhawk.Phone.AccountId.GetHashCode() -> int
+override Pondhawk.Phone.AccountId.ToString() -> string!
+override Pondhawk.Phone.AttendedTransferSnapshot.Equals(object? obj) -> bool
+override Pondhawk.Phone.AttendedTransferSnapshot.GetHashCode() -> int
+override Pondhawk.Phone.AttendedTransferSnapshot.ToString() -> string!
+override Pondhawk.Phone.AudioDevice.Equals(object? obj) -> bool
+override Pondhawk.Phone.AudioDevice.GetHashCode() -> int
+override Pondhawk.Phone.AudioDevice.ToString() -> string!
+override Pondhawk.Phone.AudioDevicesChanged.<Clone>$() -> Pondhawk.Phone.AudioDevicesChanged!
+override Pondhawk.Phone.AudioDevicesChanged.Equals(object? obj) -> bool
+override Pondhawk.Phone.AudioDevicesChanged.GetHashCode() -> int
+override Pondhawk.Phone.AudioDevicesChanged.ToString() -> string!
+override Pondhawk.Phone.AudioDeviceSelection.Equals(object? obj) -> bool
+override Pondhawk.Phone.AudioDeviceSelection.GetHashCode() -> int
+override Pondhawk.Phone.AudioDeviceSelection.ToString() -> string!
+override Pondhawk.Phone.AudioLevels.GetHashCode() -> int
+override Pondhawk.Phone.BlindTransferSnapshot.Equals(object? obj) -> bool
+override Pondhawk.Phone.BlindTransferSnapshot.GetHashCode() -> int
+override Pondhawk.Phone.BlindTransferSnapshot.ToString() -> string!
+override Pondhawk.Phone.CallActivity.EqualityContract.get -> System.Type!
+override Pondhawk.Phone.CallActivity.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallActivity.GetHashCode() -> int
+override Pondhawk.Phone.CallActivity.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override Pondhawk.Phone.CallActivity.ToString() -> string!
+override Pondhawk.Phone.CallAnswered.<Clone>$() -> Pondhawk.Phone.CallAnswered!
+override Pondhawk.Phone.CallAnswered.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallAnswered.GetHashCode() -> int
+override Pondhawk.Phone.CallAnswered.ToString() -> string!
+override Pondhawk.Phone.CallEnded.<Clone>$() -> Pondhawk.Phone.CallEnded!
+override Pondhawk.Phone.CallEnded.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallEnded.GetHashCode() -> int
+override Pondhawk.Phone.CallEnded.ToString() -> string!
+override Pondhawk.Phone.CallHeld.<Clone>$() -> Pondhawk.Phone.CallHeld!
+override Pondhawk.Phone.CallHeld.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallHeld.GetHashCode() -> int
+override Pondhawk.Phone.CallHeld.ToString() -> string!
+override Pondhawk.Phone.CallId.GetHashCode() -> int
+override Pondhawk.Phone.CallId.ToString() -> string!
+override Pondhawk.Phone.CallMuted.<Clone>$() -> Pondhawk.Phone.CallMuted!
+override Pondhawk.Phone.CallMuted.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallMuted.GetHashCode() -> int
+override Pondhawk.Phone.CallMuted.ToString() -> string!
+override Pondhawk.Phone.CallQuality.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallQuality.GetHashCode() -> int
+override Pondhawk.Phone.CallQuality.ToString() -> string!
+override Pondhawk.Phone.CallRecordingPaused.<Clone>$() -> Pondhawk.Phone.CallRecordingPaused!
+override Pondhawk.Phone.CallRecordingPaused.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallRecordingPaused.GetHashCode() -> int
+override Pondhawk.Phone.CallRecordingPaused.ToString() -> string!
+override Pondhawk.Phone.CallRecordingResumed.<Clone>$() -> Pondhawk.Phone.CallRecordingResumed!
+override Pondhawk.Phone.CallRecordingResumed.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallRecordingResumed.GetHashCode() -> int
+override Pondhawk.Phone.CallRecordingResumed.ToString() -> string!
+override Pondhawk.Phone.CallRecordingSnapshot.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallRecordingSnapshot.GetHashCode() -> int
+override Pondhawk.Phone.CallRecordingSnapshot.ToString() -> string!
+override Pondhawk.Phone.CallRecordingStarted.<Clone>$() -> Pondhawk.Phone.CallRecordingStarted!
+override Pondhawk.Phone.CallRecordingStarted.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallRecordingStarted.GetHashCode() -> int
+override Pondhawk.Phone.CallRecordingStarted.ToString() -> string!
+override Pondhawk.Phone.CallRecordingStopped.<Clone>$() -> Pondhawk.Phone.CallRecordingStopped!
+override Pondhawk.Phone.CallRecordingStopped.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallRecordingStopped.GetHashCode() -> int
+override Pondhawk.Phone.CallRecordingStopped.ToString() -> string!
+override Pondhawk.Phone.CallResumed.<Clone>$() -> Pondhawk.Phone.CallResumed!
+override Pondhawk.Phone.CallResumed.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallResumed.GetHashCode() -> int
+override Pondhawk.Phone.CallResumed.ToString() -> string!
+override Pondhawk.Phone.CallRinging.<Clone>$() -> Pondhawk.Phone.CallRinging!
+override Pondhawk.Phone.CallRinging.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallRinging.GetHashCode() -> int
+override Pondhawk.Phone.CallRinging.ToString() -> string!
+override Pondhawk.Phone.CallStarted.<Clone>$() -> Pondhawk.Phone.CallStarted!
+override Pondhawk.Phone.CallStarted.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallStarted.GetHashCode() -> int
+override Pondhawk.Phone.CallStarted.ToString() -> string!
+override Pondhawk.Phone.CallTransferCancelled.<Clone>$() -> Pondhawk.Phone.CallTransferCancelled!
+override Pondhawk.Phone.CallTransferCancelled.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallTransferCancelled.GetHashCode() -> int
+override Pondhawk.Phone.CallTransferCancelled.ToString() -> string!
+override Pondhawk.Phone.CallTransferFailed.<Clone>$() -> Pondhawk.Phone.CallTransferFailed!
+override Pondhawk.Phone.CallTransferFailed.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallTransferFailed.GetHashCode() -> int
+override Pondhawk.Phone.CallTransferFailed.ToString() -> string!
+override Pondhawk.Phone.CallTransferred.<Clone>$() -> Pondhawk.Phone.CallTransferred!
+override Pondhawk.Phone.CallTransferred.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallTransferred.GetHashCode() -> int
+override Pondhawk.Phone.CallTransferred.ToString() -> string!
+override Pondhawk.Phone.CallTransferStarted.<Clone>$() -> Pondhawk.Phone.CallTransferStarted!
+override Pondhawk.Phone.CallTransferStarted.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallTransferStarted.GetHashCode() -> int
+override Pondhawk.Phone.CallTransferStarted.ToString() -> string!
+override Pondhawk.Phone.CallUnmuted.<Clone>$() -> Pondhawk.Phone.CallUnmuted!
+override Pondhawk.Phone.CallUnmuted.Equals(object? obj) -> bool
+override Pondhawk.Phone.CallUnmuted.GetHashCode() -> int
+override Pondhawk.Phone.CallUnmuted.ToString() -> string!
+override Pondhawk.Phone.CommandId.GetHashCode() -> int
+override Pondhawk.Phone.CommandId.ToString() -> string!
+override Pondhawk.Phone.CommandResult.Equals(object? obj) -> bool
+override Pondhawk.Phone.CommandResult.GetHashCode() -> int
+override Pondhawk.Phone.CommandResult.ToString() -> string!
+override Pondhawk.Phone.CommandResult<T>.<Clone>$() -> Pondhawk.Phone.CommandResult<T>!
+override Pondhawk.Phone.CommandResult<T>.Equals(object? obj) -> bool
+override Pondhawk.Phone.CommandResult<T>.GetHashCode() -> int
+override Pondhawk.Phone.CommandResult<T>.ToString() -> string!
+override Pondhawk.Phone.Core.CoordinatorOptions.Equals(object? obj) -> bool
+override Pondhawk.Phone.Core.CoordinatorOptions.GetHashCode() -> int
+override Pondhawk.Phone.Core.CoordinatorOptions.ToString() -> string!
+override Pondhawk.Phone.Core.DoNotDisturbPolicy.Equals(object? obj) -> bool
+override Pondhawk.Phone.Core.DoNotDisturbPolicy.GetHashCode() -> int
+override Pondhawk.Phone.Core.DoNotDisturbPolicy.ToString() -> string!
+override Pondhawk.Phone.Core.OperationDeadlines.Equals(object? obj) -> bool
+override Pondhawk.Phone.Core.OperationDeadlines.GetHashCode() -> int
+override Pondhawk.Phone.Core.OperationDeadlines.ToString() -> string!
+override Pondhawk.Phone.Core.RecordingPolicy.Equals(object? obj) -> bool
+override Pondhawk.Phone.Core.RecordingPolicy.GetHashCode() -> int
+override Pondhawk.Phone.Core.RecordingPolicy.ToString() -> string!
+override Pondhawk.Phone.Core.WrapUpPolicy.Equals(object? obj) -> bool
+override Pondhawk.Phone.Core.WrapUpPolicy.GetHashCode() -> int
+override Pondhawk.Phone.Core.WrapUpPolicy.ToString() -> string!
+override Pondhawk.Phone.DialRequest.Equals(object? obj) -> bool
+override Pondhawk.Phone.DialRequest.GetHashCode() -> int
+override Pondhawk.Phone.DialRequest.ToString() -> string!
+override Pondhawk.Phone.DoNotDisturbChanged.<Clone>$() -> Pondhawk.Phone.DoNotDisturbChanged!
+override Pondhawk.Phone.DoNotDisturbChanged.Equals(object? obj) -> bool
+override Pondhawk.Phone.DoNotDisturbChanged.GetHashCode() -> int
+override Pondhawk.Phone.DoNotDisturbChanged.ToString() -> string!
+override Pondhawk.Phone.EffectiveAudioDevices.Equals(object? obj) -> bool
+override Pondhawk.Phone.EffectiveAudioDevices.GetHashCode() -> int
+override Pondhawk.Phone.EffectiveAudioDevices.ToString() -> string!
+override Pondhawk.Phone.EventSequence.GetHashCode() -> int
+override Pondhawk.Phone.EventSequence.ToString() -> string!
+override Pondhawk.Phone.HostInstanceId.GetHashCode() -> int
+override Pondhawk.Phone.HostInstanceId.ToString() -> string!
+override Pondhawk.Phone.ListenerFellBehind.<Clone>$() -> Pondhawk.Phone.ListenerFellBehind!
+override Pondhawk.Phone.ListenerFellBehind.Equals(object? obj) -> bool
+override Pondhawk.Phone.ListenerFellBehind.GetHashCode() -> int
+override Pondhawk.Phone.ListenerFellBehind.ToString() -> string!
+override Pondhawk.Phone.PhoneActivity.Equals(object? obj) -> bool
+override Pondhawk.Phone.PhoneActivity.GetHashCode() -> int
+override Pondhawk.Phone.PhoneActivity.ToString() -> string!
+override Pondhawk.Phone.PhoneCallSnapshot.Equals(object? obj) -> bool
+override Pondhawk.Phone.PhoneCallSnapshot.GetHashCode() -> int
+override Pondhawk.Phone.PhoneCallSnapshot.ToString() -> string!
+override Pondhawk.Phone.PhoneFailure.Equals(object? obj) -> bool
+override Pondhawk.Phone.PhoneFailure.GetHashCode() -> int
+override Pondhawk.Phone.PhoneFailure.ToString() -> string!
+override Pondhawk.Phone.PhoneLineSnapshot.Equals(object? obj) -> bool
+override Pondhawk.Phone.PhoneLineSnapshot.GetHashCode() -> int
+override Pondhawk.Phone.PhoneLineSnapshot.ToString() -> string!
+override Pondhawk.Phone.PhoneLogin.Equals(object? obj) -> bool
+override Pondhawk.Phone.PhoneLogin.GetHashCode() -> int
+override Pondhawk.Phone.PhoneLogin.ToString() -> string!
+override Pondhawk.Phone.PhoneNotice.<Clone>$() -> Pondhawk.Phone.PhoneNotice!
+override Pondhawk.Phone.PhoneNotice.Equals(object? obj) -> bool
+override Pondhawk.Phone.PhoneNotice.GetHashCode() -> int
+override Pondhawk.Phone.PhoneNotice.ToString() -> string!
+override Pondhawk.Phone.PhoneSnapshot.Equals(object? obj) -> bool
+override Pondhawk.Phone.PhoneSnapshot.GetHashCode() -> int
+override Pondhawk.Phone.PhoneSnapshot.ToString() -> string!
+override Pondhawk.Phone.RegistrationChanged.<Clone>$() -> Pondhawk.Phone.RegistrationChanged!
+override Pondhawk.Phone.RegistrationChanged.Equals(object? obj) -> bool
+override Pondhawk.Phone.RegistrationChanged.GetHashCode() -> int
+override Pondhawk.Phone.RegistrationChanged.ToString() -> string!
+override Pondhawk.Phone.RegistrationRequest.Equals(object? obj) -> bool
+override Pondhawk.Phone.RegistrationRequest.GetHashCode() -> int
+override Pondhawk.Phone.RegistrationRequest.ToString() -> string!
+override Pondhawk.Phone.RegistrationSnapshot.Equals(object? obj) -> bool
+override Pondhawk.Phone.RegistrationSnapshot.GetHashCode() -> int
+override Pondhawk.Phone.RegistrationSnapshot.ToString() -> string!
+override Pondhawk.Phone.RemoteParty.Equals(object? obj) -> bool
+override Pondhawk.Phone.RemoteParty.GetHashCode() -> int
+override Pondhawk.Phone.RemoteParty.ToString() -> string!
+override Pondhawk.Phone.TransferId.GetHashCode() -> int
+override Pondhawk.Phone.TransferId.ToString() -> string!
+override Pondhawk.Phone.TwoLinePolicy.Equals(object? obj) -> bool
+override Pondhawk.Phone.TwoLinePolicy.GetHashCode() -> int
+override Pondhawk.Phone.TwoLinePolicy.ToString() -> string!
+override Pondhawk.Phone.WrapUpEnded.<Clone>$() -> Pondhawk.Phone.WrapUpEnded!
+override Pondhawk.Phone.WrapUpEnded.Equals(object? obj) -> bool
+override Pondhawk.Phone.WrapUpEnded.GetHashCode() -> int
+override Pondhawk.Phone.WrapUpEnded.ToString() -> string!
+override Pondhawk.Phone.WrapUpExtended.<Clone>$() -> Pondhawk.Phone.WrapUpExtended!
+override Pondhawk.Phone.WrapUpExtended.Equals(object? obj) -> bool
+override Pondhawk.Phone.WrapUpExtended.GetHashCode() -> int
+override Pondhawk.Phone.WrapUpExtended.ToString() -> string!
+override Pondhawk.Phone.WrapUpSnapshot.Equals(object? obj) -> bool
+override Pondhawk.Phone.WrapUpSnapshot.GetHashCode() -> int
+override Pondhawk.Phone.WrapUpSnapshot.ToString() -> string!
+override Pondhawk.Phone.WrapUpStarted.<Clone>$() -> Pondhawk.Phone.WrapUpStarted!
+override Pondhawk.Phone.WrapUpStarted.Equals(object? obj) -> bool
+override Pondhawk.Phone.WrapUpStarted.GetHashCode() -> int
+override Pondhawk.Phone.WrapUpStarted.ToString() -> string!
+override sealed Pondhawk.Phone.AudioDevicesChanged.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+override sealed Pondhawk.Phone.CallActivity.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+override sealed Pondhawk.Phone.CallAnswered.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallEnded.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallHeld.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallMuted.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallRecordingPaused.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallRecordingResumed.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallRecordingStarted.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallRecordingStopped.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallResumed.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallRinging.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallStarted.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallTransferCancelled.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallTransferFailed.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallTransferred.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallTransferStarted.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CallUnmuted.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+override sealed Pondhawk.Phone.CommandResult<T>.Equals(Pondhawk.Phone.CommandResult? other) -> bool
+override sealed Pondhawk.Phone.DoNotDisturbChanged.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+override sealed Pondhawk.Phone.ListenerFellBehind.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+override sealed Pondhawk.Phone.PhoneNotice.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+override sealed Pondhawk.Phone.RegistrationChanged.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+override sealed Pondhawk.Phone.WrapUpEnded.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+override sealed Pondhawk.Phone.WrapUpExtended.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+override sealed Pondhawk.Phone.WrapUpStarted.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+Pondhawk.Phone.AccountId
+Pondhawk.Phone.AccountId.AccountId() -> void
+Pondhawk.Phone.AccountId.AccountId(string! Value) -> void
+Pondhawk.Phone.AccountId.Deconstruct(out string! Value) -> void
+Pondhawk.Phone.AccountId.Equals(Pondhawk.Phone.AccountId other) -> bool
+Pondhawk.Phone.AccountId.Value.get -> string!
+Pondhawk.Phone.AccountId.Value.init -> void
+Pondhawk.Phone.AttendedTransferSnapshot
+Pondhawk.Phone.AttendedTransferSnapshot.<Clone>$() -> Pondhawk.Phone.AttendedTransferSnapshot!
+Pondhawk.Phone.AttendedTransferSnapshot.AttendedTransferSnapshot(Pondhawk.Phone.TransferId Id, Pondhawk.Phone.CallId OriginalCallId, Pondhawk.Phone.CallId? ConsultationCallId, string! Destination, Pondhawk.Phone.AttendedTransferState State, Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.AttendedTransferSnapshot.ConsultationCallId.get -> Pondhawk.Phone.CallId?
+Pondhawk.Phone.AttendedTransferSnapshot.ConsultationCallId.init -> void
+Pondhawk.Phone.AttendedTransferSnapshot.Deconstruct(out Pondhawk.Phone.TransferId Id, out Pondhawk.Phone.CallId OriginalCallId, out Pondhawk.Phone.CallId? ConsultationCallId, out string! Destination, out Pondhawk.Phone.AttendedTransferState State, out Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.AttendedTransferSnapshot.Destination.get -> string!
+Pondhawk.Phone.AttendedTransferSnapshot.Destination.init -> void
+Pondhawk.Phone.AttendedTransferSnapshot.Equals(Pondhawk.Phone.AttendedTransferSnapshot? other) -> bool
+Pondhawk.Phone.AttendedTransferSnapshot.Failure.get -> Pondhawk.Phone.PhoneFailure?
+Pondhawk.Phone.AttendedTransferSnapshot.Failure.init -> void
+Pondhawk.Phone.AttendedTransferSnapshot.Id.get -> Pondhawk.Phone.TransferId
+Pondhawk.Phone.AttendedTransferSnapshot.Id.init -> void
+Pondhawk.Phone.AttendedTransferSnapshot.OriginalCallId.get -> Pondhawk.Phone.CallId
+Pondhawk.Phone.AttendedTransferSnapshot.OriginalCallId.init -> void
+Pondhawk.Phone.AttendedTransferSnapshot.State.get -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferSnapshot.State.init -> void
+Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.Cancelled = 8 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.Cancelling = 7 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.Completed = 6 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.Completing = 5 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.ConsultationConnected = 4 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.ConsultationRinging = 3 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.Created = 0 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.DialingConsultation = 2 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.Failed = 10 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.HoldingOriginal = 1 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AttendedTransferState.RecoveringOriginal = 9 -> Pondhawk.Phone.AttendedTransferState
+Pondhawk.Phone.AudioDevice
+Pondhawk.Phone.AudioDevice.<Clone>$() -> Pondhawk.Phone.AudioDevice!
+Pondhawk.Phone.AudioDevice.AudioDevice(string! Id, string! DisplayName, Pondhawk.Phone.AudioDeviceKind Kind, bool IsDefault, bool IsAvailable, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! ProviderProperties) -> void
+Pondhawk.Phone.AudioDevice.Deconstruct(out string! Id, out string! DisplayName, out Pondhawk.Phone.AudioDeviceKind Kind, out bool IsDefault, out bool IsAvailable, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! ProviderProperties) -> void
+Pondhawk.Phone.AudioDevice.DisplayName.get -> string!
+Pondhawk.Phone.AudioDevice.DisplayName.init -> void
+Pondhawk.Phone.AudioDevice.Equals(Pondhawk.Phone.AudioDevice? other) -> bool
+Pondhawk.Phone.AudioDevice.Id.get -> string!
+Pondhawk.Phone.AudioDevice.Id.init -> void
+Pondhawk.Phone.AudioDevice.IsAvailable.get -> bool
+Pondhawk.Phone.AudioDevice.IsAvailable.init -> void
+Pondhawk.Phone.AudioDevice.IsDefault.get -> bool
+Pondhawk.Phone.AudioDevice.IsDefault.init -> void
+Pondhawk.Phone.AudioDevice.Kind.get -> Pondhawk.Phone.AudioDeviceKind
+Pondhawk.Phone.AudioDevice.Kind.init -> void
+Pondhawk.Phone.AudioDevice.ProviderProperties.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Pondhawk.Phone.AudioDevice.ProviderProperties.init -> void
+Pondhawk.Phone.AudioDeviceKind
+Pondhawk.Phone.AudioDeviceKind.Input = 0 -> Pondhawk.Phone.AudioDeviceKind
+Pondhawk.Phone.AudioDeviceKind.Output = 1 -> Pondhawk.Phone.AudioDeviceKind
+Pondhawk.Phone.AudioDeviceKind.RingOutput = 2 -> Pondhawk.Phone.AudioDeviceKind
+Pondhawk.Phone.AudioDevicesChanged
+Pondhawk.Phone.AudioDevicesChanged.AudioDevicesChanged(System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.AudioDevice!>! Devices) -> void
+Pondhawk.Phone.AudioDevicesChanged.Deconstruct(out System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.AudioDevice!>! Devices) -> void
+Pondhawk.Phone.AudioDevicesChanged.Devices.get -> System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.AudioDevice!>!
+Pondhawk.Phone.AudioDevicesChanged.Devices.init -> void
+Pondhawk.Phone.AudioDevicesChanged.Equals(Pondhawk.Phone.AudioDevicesChanged? other) -> bool
+Pondhawk.Phone.AudioDeviceSelection
+Pondhawk.Phone.AudioDeviceSelection.<Clone>$() -> Pondhawk.Phone.AudioDeviceSelection!
+Pondhawk.Phone.AudioDeviceSelection.AudioDeviceSelection(string? InputDeviceId = null, string? OutputDeviceId = null, string? RingDeviceId = null) -> void
+Pondhawk.Phone.AudioDeviceSelection.Deconstruct(out string? InputDeviceId, out string? OutputDeviceId, out string? RingDeviceId) -> void
+Pondhawk.Phone.AudioDeviceSelection.Equals(Pondhawk.Phone.AudioDeviceSelection? other) -> bool
+Pondhawk.Phone.AudioDeviceSelection.InputDeviceId.get -> string?
+Pondhawk.Phone.AudioDeviceSelection.InputDeviceId.init -> void
+Pondhawk.Phone.AudioDeviceSelection.OutputDeviceId.get -> string?
+Pondhawk.Phone.AudioDeviceSelection.OutputDeviceId.init -> void
+Pondhawk.Phone.AudioDeviceSelection.RingDeviceId.get -> string?
+Pondhawk.Phone.AudioDeviceSelection.RingDeviceId.init -> void
+Pondhawk.Phone.AudioLevels
+Pondhawk.Phone.AudioLevels.AudioLevels() -> void
+Pondhawk.Phone.AudioLevels.AudioLevels(double Input, double Output) -> void
+Pondhawk.Phone.AudioLevels.Deconstruct(out double Input, out double Output) -> void
+Pondhawk.Phone.AudioLevels.Equals(Pondhawk.Phone.AudioLevels other) -> bool
+Pondhawk.Phone.AudioLevels.Input.get -> double
+Pondhawk.Phone.AudioLevels.Input.init -> void
+Pondhawk.Phone.AudioLevels.IsAudible.get -> bool
+Pondhawk.Phone.AudioLevels.Output.get -> double
+Pondhawk.Phone.AudioLevels.Output.init -> void
+Pondhawk.Phone.BlindTransferSnapshot
+Pondhawk.Phone.BlindTransferSnapshot.<Clone>$() -> Pondhawk.Phone.BlindTransferSnapshot!
+Pondhawk.Phone.BlindTransferSnapshot.BlindTransferSnapshot(Pondhawk.Phone.CallId CallId, string! Destination, Pondhawk.Phone.BlindTransferState State, Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.BlindTransferSnapshot.CallId.get -> Pondhawk.Phone.CallId
+Pondhawk.Phone.BlindTransferSnapshot.CallId.init -> void
+Pondhawk.Phone.BlindTransferSnapshot.Deconstruct(out Pondhawk.Phone.CallId CallId, out string! Destination, out Pondhawk.Phone.BlindTransferState State, out Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.BlindTransferSnapshot.Destination.get -> string!
+Pondhawk.Phone.BlindTransferSnapshot.Destination.init -> void
+Pondhawk.Phone.BlindTransferSnapshot.Equals(Pondhawk.Phone.BlindTransferSnapshot? other) -> bool
+Pondhawk.Phone.BlindTransferSnapshot.Failure.get -> Pondhawk.Phone.PhoneFailure?
+Pondhawk.Phone.BlindTransferSnapshot.Failure.init -> void
+Pondhawk.Phone.BlindTransferSnapshot.State.get -> Pondhawk.Phone.BlindTransferState
+Pondhawk.Phone.BlindTransferSnapshot.State.init -> void
+Pondhawk.Phone.BlindTransferState
+Pondhawk.Phone.BlindTransferState.Failed = 4 -> Pondhawk.Phone.BlindTransferState
+Pondhawk.Phone.BlindTransferState.ProviderPending = 1 -> Pondhawk.Phone.BlindTransferState
+Pondhawk.Phone.BlindTransferState.Requested = 0 -> Pondhawk.Phone.BlindTransferState
+Pondhawk.Phone.BlindTransferState.Ringing = 2 -> Pondhawk.Phone.BlindTransferState
+Pondhawk.Phone.BlindTransferState.Succeeded = 3 -> Pondhawk.Phone.BlindTransferState
+Pondhawk.Phone.BlindTransferState.TimedOut = 5 -> Pondhawk.Phone.BlindTransferState
+Pondhawk.Phone.CallActivity
+Pondhawk.Phone.CallActivity.Call.get -> Pondhawk.Phone.PhoneCallSnapshot!
+Pondhawk.Phone.CallActivity.Call.init -> void
+Pondhawk.Phone.CallActivity.CallActivity(Pondhawk.Phone.CallActivity! original) -> void
+Pondhawk.Phone.CallActivity.CallActivity(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallActivity.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallAnswered
+Pondhawk.Phone.CallAnswered.CallAnswered(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallAnswered.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallAnswered.Equals(Pondhawk.Phone.CallAnswered? other) -> bool
+Pondhawk.Phone.CallDirection
+Pondhawk.Phone.CallDirection.Incoming = 0 -> Pondhawk.Phone.CallDirection
+Pondhawk.Phone.CallDirection.Outgoing = 1 -> Pondhawk.Phone.CallDirection
+Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.AttendedTransferred = 7 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.BlindTransferred = 6 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.Cancelled = 4 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.Failed = 8 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.LocalHangUp = 1 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.Missed = 5 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.None = 0 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.RefusedBusy = 9 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.RefusedDoNotDisturb = 10 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.RefusedWrapUp = 11 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.Rejected = 3 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallDisposition.RemoteHangUp = 2 -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.CallEnded
+Pondhawk.Phone.CallEnded.CallEnded(Pondhawk.Phone.PhoneCallSnapshot! Call, Pondhawk.Phone.CallQuality? Quality) -> void
+Pondhawk.Phone.CallEnded.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call, out Pondhawk.Phone.CallQuality? Quality) -> void
+Pondhawk.Phone.CallEnded.Equals(Pondhawk.Phone.CallEnded? other) -> bool
+Pondhawk.Phone.CallEnded.Quality.get -> Pondhawk.Phone.CallQuality?
+Pondhawk.Phone.CallEnded.Quality.init -> void
+Pondhawk.Phone.CallEnded.TalkTime.get -> System.TimeSpan
+Pondhawk.Phone.CallHeld
+Pondhawk.Phone.CallHeld.ByOtherParty.get -> bool
+Pondhawk.Phone.CallHeld.ByOtherParty.init -> void
+Pondhawk.Phone.CallHeld.CallHeld(Pondhawk.Phone.PhoneCallSnapshot! Call, bool ByOtherParty) -> void
+Pondhawk.Phone.CallHeld.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call, out bool ByOtherParty) -> void
+Pondhawk.Phone.CallHeld.Equals(Pondhawk.Phone.CallHeld? other) -> bool
+Pondhawk.Phone.CallId
+Pondhawk.Phone.CallId.CallId() -> void
+Pondhawk.Phone.CallId.CallId(System.Guid Value) -> void
+Pondhawk.Phone.CallId.Deconstruct(out System.Guid Value) -> void
+Pondhawk.Phone.CallId.Equals(Pondhawk.Phone.CallId other) -> bool
+Pondhawk.Phone.CallId.Value.get -> System.Guid
+Pondhawk.Phone.CallId.Value.init -> void
+Pondhawk.Phone.CallMuted
+Pondhawk.Phone.CallMuted.CallMuted(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallMuted.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallMuted.Equals(Pondhawk.Phone.CallMuted? other) -> bool
+Pondhawk.Phone.CallOperation
+Pondhawk.Phone.CallOperation.Answering = 1 -> Pondhawk.Phone.CallOperation
+Pondhawk.Phone.CallOperation.Disconnecting = 5 -> Pondhawk.Phone.CallOperation
+Pondhawk.Phone.CallOperation.Holding = 2 -> Pondhawk.Phone.CallOperation
+Pondhawk.Phone.CallOperation.None = 0 -> Pondhawk.Phone.CallOperation
+Pondhawk.Phone.CallOperation.Resuming = 3 -> Pondhawk.Phone.CallOperation
+Pondhawk.Phone.CallOperation.Transferring = 4 -> Pondhawk.Phone.CallOperation
+Pondhawk.Phone.CallQuality
+Pondhawk.Phone.CallQuality.<Clone>$() -> Pondhawk.Phone.CallQuality!
+Pondhawk.Phone.CallQuality.CallQuality(double PacketLossPercent, double JitterMilliseconds, double RoundTripMilliseconds) -> void
+Pondhawk.Phone.CallQuality.Deconstruct(out double PacketLossPercent, out double JitterMilliseconds, out double RoundTripMilliseconds) -> void
+Pondhawk.Phone.CallQuality.Equals(Pondhawk.Phone.CallQuality? other) -> bool
+Pondhawk.Phone.CallQuality.JitterMilliseconds.get -> double
+Pondhawk.Phone.CallQuality.JitterMilliseconds.init -> void
+Pondhawk.Phone.CallQuality.PacketLossPercent.get -> double
+Pondhawk.Phone.CallQuality.PacketLossPercent.init -> void
+Pondhawk.Phone.CallQuality.RoundTripMilliseconds.get -> double
+Pondhawk.Phone.CallQuality.RoundTripMilliseconds.init -> void
+Pondhawk.Phone.CallRecordingPaused
+Pondhawk.Phone.CallRecordingPaused.CallRecordingPaused(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRecordingPaused.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRecordingPaused.Equals(Pondhawk.Phone.CallRecordingPaused? other) -> bool
+Pondhawk.Phone.CallRecordingResumed
+Pondhawk.Phone.CallRecordingResumed.CallRecordingResumed(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRecordingResumed.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRecordingResumed.Equals(Pondhawk.Phone.CallRecordingResumed? other) -> bool
+Pondhawk.Phone.CallRecordingSnapshot
+Pondhawk.Phone.CallRecordingSnapshot.<Clone>$() -> Pondhawk.Phone.CallRecordingSnapshot!
+Pondhawk.Phone.CallRecordingSnapshot.CallRecordingSnapshot(string? Id, Pondhawk.Phone.RecordingState State, bool IsPending, bool Exists) -> void
+Pondhawk.Phone.CallRecordingSnapshot.Deconstruct(out string? Id, out Pondhawk.Phone.RecordingState State, out bool IsPending, out bool Exists) -> void
+Pondhawk.Phone.CallRecordingSnapshot.Equals(Pondhawk.Phone.CallRecordingSnapshot? other) -> bool
+Pondhawk.Phone.CallRecordingSnapshot.Exists.get -> bool
+Pondhawk.Phone.CallRecordingSnapshot.Exists.init -> void
+Pondhawk.Phone.CallRecordingSnapshot.Id.get -> string?
+Pondhawk.Phone.CallRecordingSnapshot.Id.init -> void
+Pondhawk.Phone.CallRecordingSnapshot.IsPending.get -> bool
+Pondhawk.Phone.CallRecordingSnapshot.IsPending.init -> void
+Pondhawk.Phone.CallRecordingSnapshot.State.get -> Pondhawk.Phone.RecordingState
+Pondhawk.Phone.CallRecordingSnapshot.State.init -> void
+Pondhawk.Phone.CallRecordingStarted
+Pondhawk.Phone.CallRecordingStarted.CallRecordingStarted(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRecordingStarted.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRecordingStarted.Equals(Pondhawk.Phone.CallRecordingStarted? other) -> bool
+Pondhawk.Phone.CallRecordingStopped
+Pondhawk.Phone.CallRecordingStopped.CallRecordingStopped(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRecordingStopped.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRecordingStopped.Equals(Pondhawk.Phone.CallRecordingStopped? other) -> bool
+Pondhawk.Phone.CallResumed
+Pondhawk.Phone.CallResumed.ByOtherParty.get -> bool
+Pondhawk.Phone.CallResumed.ByOtherParty.init -> void
+Pondhawk.Phone.CallResumed.CallResumed(Pondhawk.Phone.PhoneCallSnapshot! Call, bool ByOtherParty) -> void
+Pondhawk.Phone.CallResumed.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call, out bool ByOtherParty) -> void
+Pondhawk.Phone.CallResumed.Equals(Pondhawk.Phone.CallResumed? other) -> bool
+Pondhawk.Phone.CallRinging
+Pondhawk.Phone.CallRinging.CallRinging(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRinging.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallRinging.Equals(Pondhawk.Phone.CallRinging? other) -> bool
+Pondhawk.Phone.CallStarted
+Pondhawk.Phone.CallStarted.CallStarted(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallStarted.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallStarted.Equals(Pondhawk.Phone.CallStarted? other) -> bool
+Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.Connected = 6 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.Connecting = 5 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.Created = 0 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.Disconnected = 8 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.Disconnecting = 7 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.EarlyMedia = 4 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.Failed = 9 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.IncomingRinging = 1 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.OutgoingDialing = 2 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallState.OutgoingRinging = 3 -> Pondhawk.Phone.CallState
+Pondhawk.Phone.CallTransferCancelled
+Pondhawk.Phone.CallTransferCancelled.CallTransferCancelled(Pondhawk.Phone.PhoneCallSnapshot! Call, string! Destination) -> void
+Pondhawk.Phone.CallTransferCancelled.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call, out string! Destination) -> void
+Pondhawk.Phone.CallTransferCancelled.Destination.get -> string!
+Pondhawk.Phone.CallTransferCancelled.Destination.init -> void
+Pondhawk.Phone.CallTransferCancelled.Equals(Pondhawk.Phone.CallTransferCancelled? other) -> bool
+Pondhawk.Phone.CallTransferFailed
+Pondhawk.Phone.CallTransferFailed.Attended.get -> bool
+Pondhawk.Phone.CallTransferFailed.Attended.init -> void
+Pondhawk.Phone.CallTransferFailed.CallTransferFailed(Pondhawk.Phone.PhoneCallSnapshot! Call, string! Destination, bool Attended, Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.CallTransferFailed.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call, out string! Destination, out bool Attended, out Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.CallTransferFailed.Destination.get -> string!
+Pondhawk.Phone.CallTransferFailed.Destination.init -> void
+Pondhawk.Phone.CallTransferFailed.Equals(Pondhawk.Phone.CallTransferFailed? other) -> bool
+Pondhawk.Phone.CallTransferFailed.Failure.get -> Pondhawk.Phone.PhoneFailure?
+Pondhawk.Phone.CallTransferFailed.Failure.init -> void
+Pondhawk.Phone.CallTransferred
+Pondhawk.Phone.CallTransferred.Attended.get -> bool
+Pondhawk.Phone.CallTransferred.Attended.init -> void
+Pondhawk.Phone.CallTransferred.CallTransferred(Pondhawk.Phone.PhoneCallSnapshot! Call, string! Destination, bool Attended) -> void
+Pondhawk.Phone.CallTransferred.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call, out string! Destination, out bool Attended) -> void
+Pondhawk.Phone.CallTransferred.Destination.get -> string!
+Pondhawk.Phone.CallTransferred.Destination.init -> void
+Pondhawk.Phone.CallTransferred.Equals(Pondhawk.Phone.CallTransferred? other) -> bool
+Pondhawk.Phone.CallTransferStarted
+Pondhawk.Phone.CallTransferStarted.Attended.get -> bool
+Pondhawk.Phone.CallTransferStarted.Attended.init -> void
+Pondhawk.Phone.CallTransferStarted.CallTransferStarted(Pondhawk.Phone.PhoneCallSnapshot! Call, string! Destination, bool Attended) -> void
+Pondhawk.Phone.CallTransferStarted.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call, out string! Destination, out bool Attended) -> void
+Pondhawk.Phone.CallTransferStarted.Destination.get -> string!
+Pondhawk.Phone.CallTransferStarted.Destination.init -> void
+Pondhawk.Phone.CallTransferStarted.Equals(Pondhawk.Phone.CallTransferStarted? other) -> bool
+Pondhawk.Phone.CallUnmuted
+Pondhawk.Phone.CallUnmuted.CallUnmuted(Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallUnmuted.Deconstruct(out Pondhawk.Phone.PhoneCallSnapshot! Call) -> void
+Pondhawk.Phone.CallUnmuted.Equals(Pondhawk.Phone.CallUnmuted? other) -> bool
+Pondhawk.Phone.CommandId
+Pondhawk.Phone.CommandId.CommandId() -> void
+Pondhawk.Phone.CommandId.CommandId(System.Guid Value) -> void
+Pondhawk.Phone.CommandId.Deconstruct(out System.Guid Value) -> void
+Pondhawk.Phone.CommandId.Equals(Pondhawk.Phone.CommandId other) -> bool
+Pondhawk.Phone.CommandId.Value.get -> System.Guid
+Pondhawk.Phone.CommandId.Value.init -> void
+Pondhawk.Phone.CommandOutcome
+Pondhawk.Phone.CommandOutcome.Accepted = 0 -> Pondhawk.Phone.CommandOutcome
+Pondhawk.Phone.CommandOutcome.Duplicate = 2 -> Pondhawk.Phone.CommandOutcome
+Pondhawk.Phone.CommandOutcome.Invalid = 3 -> Pondhawk.Phone.CommandOutcome
+Pondhawk.Phone.CommandOutcome.Rejected = 1 -> Pondhawk.Phone.CommandOutcome
+Pondhawk.Phone.CommandResult
+Pondhawk.Phone.CommandResult.CommandId.get -> Pondhawk.Phone.CommandId
+Pondhawk.Phone.CommandResult.CommandId.init -> void
+Pondhawk.Phone.CommandResult.CommandResult(Pondhawk.Phone.CommandOutcome Outcome, Pondhawk.Phone.CommandId CommandId, Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.CommandResult.CommandResult(Pondhawk.Phone.CommandResult! original) -> void
+Pondhawk.Phone.CommandResult.Deconstruct(out Pondhawk.Phone.CommandOutcome Outcome, out Pondhawk.Phone.CommandId CommandId, out Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.CommandResult.Failure.get -> Pondhawk.Phone.PhoneFailure?
+Pondhawk.Phone.CommandResult.Failure.init -> void
+Pondhawk.Phone.CommandResult.IsAccepted.get -> bool
+Pondhawk.Phone.CommandResult.Outcome.get -> Pondhawk.Phone.CommandOutcome
+Pondhawk.Phone.CommandResult.Outcome.init -> void
+Pondhawk.Phone.CommandResult<T>
+Pondhawk.Phone.CommandResult<T>.CommandResult(Pondhawk.Phone.CommandOutcome Outcome, Pondhawk.Phone.CommandId CommandId, Pondhawk.Phone.PhoneFailure? Failure, T? Value) -> void
+Pondhawk.Phone.CommandResult<T>.Deconstruct(out Pondhawk.Phone.CommandOutcome Outcome, out Pondhawk.Phone.CommandId CommandId, out Pondhawk.Phone.PhoneFailure? Failure, out T? Value) -> void
+Pondhawk.Phone.CommandResult<T>.Equals(Pondhawk.Phone.CommandResult<T>? other) -> bool
+Pondhawk.Phone.CommandResult<T>.Value.get -> T?
+Pondhawk.Phone.CommandResult<T>.Value.init -> void
+Pondhawk.Phone.Core.CoordinatorOptions
+Pondhawk.Phone.Core.CoordinatorOptions.<Clone>$() -> Pondhawk.Phone.Core.CoordinatorOptions!
+Pondhawk.Phone.Core.CoordinatorOptions.CoordinatorOptions() -> void
+Pondhawk.Phone.Core.CoordinatorOptions.Deadlines.get -> Pondhawk.Phone.Core.OperationDeadlines!
+Pondhawk.Phone.Core.CoordinatorOptions.Deadlines.init -> void
+Pondhawk.Phone.Core.CoordinatorOptions.DoNotDisturb.get -> Pondhawk.Phone.Core.DoNotDisturbPolicy!
+Pondhawk.Phone.Core.CoordinatorOptions.DoNotDisturb.init -> void
+Pondhawk.Phone.Core.CoordinatorOptions.Equals(Pondhawk.Phone.Core.CoordinatorOptions? other) -> bool
+Pondhawk.Phone.Core.CoordinatorOptions.JournalCapacity.get -> int
+Pondhawk.Phone.Core.CoordinatorOptions.JournalCapacity.init -> void
+Pondhawk.Phone.Core.CoordinatorOptions.Lines.get -> Pondhawk.Phone.TwoLinePolicy!
+Pondhawk.Phone.Core.CoordinatorOptions.Lines.init -> void
+Pondhawk.Phone.Core.CoordinatorOptions.MailboxCapacity.get -> int
+Pondhawk.Phone.Core.CoordinatorOptions.MailboxCapacity.init -> void
+Pondhawk.Phone.Core.CoordinatorOptions.Recording.get -> Pondhawk.Phone.Core.RecordingPolicy!
+Pondhawk.Phone.Core.CoordinatorOptions.Recording.init -> void
+Pondhawk.Phone.Core.CoordinatorOptions.WrapUp.get -> Pondhawk.Phone.Core.WrapUpPolicy!
+Pondhawk.Phone.Core.CoordinatorOptions.WrapUp.init -> void
+Pondhawk.Phone.Core.DoNotDisturbPolicy
+Pondhawk.Phone.Core.DoNotDisturbPolicy.<Clone>$() -> Pondhawk.Phone.Core.DoNotDisturbPolicy!
+Pondhawk.Phone.Core.DoNotDisturbPolicy.DoNotDisturbPolicy() -> void
+Pondhawk.Phone.Core.DoNotDisturbPolicy.Equals(Pondhawk.Phone.Core.DoNotDisturbPolicy? other) -> bool
+Pondhawk.Phone.Core.OperationDeadlines
+Pondhawk.Phone.Core.OperationDeadlines.<Clone>$() -> Pondhawk.Phone.Core.OperationDeadlines!
+Pondhawk.Phone.Core.OperationDeadlines.Answer.get -> System.TimeSpan
+Pondhawk.Phone.Core.OperationDeadlines.Answer.init -> void
+Pondhawk.Phone.Core.OperationDeadlines.Dial.get -> System.TimeSpan
+Pondhawk.Phone.Core.OperationDeadlines.Dial.init -> void
+Pondhawk.Phone.Core.OperationDeadlines.Equals(Pondhawk.Phone.Core.OperationDeadlines? other) -> bool
+Pondhawk.Phone.Core.OperationDeadlines.HangUp.get -> System.TimeSpan
+Pondhawk.Phone.Core.OperationDeadlines.HangUp.init -> void
+Pondhawk.Phone.Core.OperationDeadlines.Hold.get -> System.TimeSpan
+Pondhawk.Phone.Core.OperationDeadlines.Hold.init -> void
+Pondhawk.Phone.Core.OperationDeadlines.OperationDeadlines() -> void
+Pondhawk.Phone.Core.OperationDeadlines.Recording.get -> System.TimeSpan
+Pondhawk.Phone.Core.OperationDeadlines.Recording.init -> void
+Pondhawk.Phone.Core.OperationDeadlines.Resume.get -> System.TimeSpan
+Pondhawk.Phone.Core.OperationDeadlines.Resume.init -> void
+Pondhawk.Phone.Core.OperationDeadlines.Transfer.get -> System.TimeSpan
+Pondhawk.Phone.Core.OperationDeadlines.Transfer.init -> void
+Pondhawk.Phone.Core.RecordingPolicy
+Pondhawk.Phone.Core.RecordingPolicy.<Clone>$() -> Pondhawk.Phone.Core.RecordingPolicy!
+Pondhawk.Phone.Core.RecordingPolicy.Enabled.get -> bool
+Pondhawk.Phone.Core.RecordingPolicy.Enabled.init -> void
+Pondhawk.Phone.Core.RecordingPolicy.Equals(Pondhawk.Phone.Core.RecordingPolicy? other) -> bool
+Pondhawk.Phone.Core.RecordingPolicy.RecordingPolicy() -> void
+Pondhawk.Phone.Core.RecordingPolicy.StartsByItself.get -> System.Func<Pondhawk.Phone.PhoneCallSnapshot!, bool>!
+Pondhawk.Phone.Core.RecordingPolicy.StartsByItself.init -> void
+Pondhawk.Phone.Core.WrapUpPolicy
+Pondhawk.Phone.Core.WrapUpPolicy.<Clone>$() -> Pondhawk.Phone.Core.WrapUpPolicy!
+Pondhawk.Phone.Core.WrapUpPolicy.Duration.get -> System.TimeSpan
+Pondhawk.Phone.Core.WrapUpPolicy.Duration.init -> void
+Pondhawk.Phone.Core.WrapUpPolicy.Equals(Pondhawk.Phone.Core.WrapUpPolicy? other) -> bool
+Pondhawk.Phone.Core.WrapUpPolicy.Extension.get -> System.TimeSpan
+Pondhawk.Phone.Core.WrapUpPolicy.Extension.init -> void
+Pondhawk.Phone.Core.WrapUpPolicy.ShortestOutsideNumber.get -> int
+Pondhawk.Phone.Core.WrapUpPolicy.ShortestOutsideNumber.init -> void
+Pondhawk.Phone.Core.WrapUpPolicy.WrapUpPolicy() -> void
+Pondhawk.Phone.DialRequest
+Pondhawk.Phone.DialRequest.<Clone>$() -> Pondhawk.Phone.DialRequest!
+Pondhawk.Phone.DialRequest.AccountId.get -> Pondhawk.Phone.AccountId
+Pondhawk.Phone.DialRequest.AccountId.init -> void
+Pondhawk.Phone.DialRequest.Deconstruct(out string! Destination, out Pondhawk.Phone.AccountId AccountId) -> void
+Pondhawk.Phone.DialRequest.Destination.get -> string!
+Pondhawk.Phone.DialRequest.Destination.init -> void
+Pondhawk.Phone.DialRequest.DialRequest(string! Destination, Pondhawk.Phone.AccountId AccountId) -> void
+Pondhawk.Phone.DialRequest.Equals(Pondhawk.Phone.DialRequest? other) -> bool
+Pondhawk.Phone.DoNotDisturbChanged
+Pondhawk.Phone.DoNotDisturbChanged.Deconstruct(out bool Enabled) -> void
+Pondhawk.Phone.DoNotDisturbChanged.DoNotDisturbChanged(bool Enabled) -> void
+Pondhawk.Phone.DoNotDisturbChanged.Enabled.get -> bool
+Pondhawk.Phone.DoNotDisturbChanged.Enabled.init -> void
+Pondhawk.Phone.DoNotDisturbChanged.Equals(Pondhawk.Phone.DoNotDisturbChanged? other) -> bool
+Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.A = 12 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.B = 13 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.C = 14 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D = 15 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D0 = 0 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D1 = 1 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D2 = 2 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D3 = 3 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D4 = 4 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D5 = 5 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D6 = 6 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D7 = 7 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D8 = 8 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.D9 = 9 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.Flash = 16 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.Hash = 11 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfDigit.Star = 10 -> Pondhawk.Phone.DtmfDigit
+Pondhawk.Phone.DtmfTone
+Pondhawk.Phone.EffectiveAudioDevices
+Pondhawk.Phone.EffectiveAudioDevices.<Clone>$() -> Pondhawk.Phone.EffectiveAudioDevices!
+Pondhawk.Phone.EffectiveAudioDevices.Deconstruct(out Pondhawk.Phone.AudioDevice? InputDevice, out Pondhawk.Phone.AudioDevice? OutputDevice, out Pondhawk.Phone.AudioDevice? RingDevice) -> void
+Pondhawk.Phone.EffectiveAudioDevices.EffectiveAudioDevices(Pondhawk.Phone.AudioDevice? InputDevice, Pondhawk.Phone.AudioDevice? OutputDevice, Pondhawk.Phone.AudioDevice? RingDevice) -> void
+Pondhawk.Phone.EffectiveAudioDevices.Equals(Pondhawk.Phone.EffectiveAudioDevices? other) -> bool
+Pondhawk.Phone.EffectiveAudioDevices.InputDevice.get -> Pondhawk.Phone.AudioDevice?
+Pondhawk.Phone.EffectiveAudioDevices.InputDevice.init -> void
+Pondhawk.Phone.EffectiveAudioDevices.OutputDevice.get -> Pondhawk.Phone.AudioDevice?
+Pondhawk.Phone.EffectiveAudioDevices.OutputDevice.init -> void
+Pondhawk.Phone.EffectiveAudioDevices.RingDevice.get -> Pondhawk.Phone.AudioDevice?
+Pondhawk.Phone.EffectiveAudioDevices.RingDevice.init -> void
+Pondhawk.Phone.EventSequence
+Pondhawk.Phone.EventSequence.CompareTo(Pondhawk.Phone.EventSequence other) -> int
+Pondhawk.Phone.EventSequence.Deconstruct(out long Value) -> void
+Pondhawk.Phone.EventSequence.Equals(Pondhawk.Phone.EventSequence other) -> bool
+Pondhawk.Phone.EventSequence.EventSequence() -> void
+Pondhawk.Phone.EventSequence.EventSequence(long Value) -> void
+Pondhawk.Phone.EventSequence.Next() -> Pondhawk.Phone.EventSequence
+Pondhawk.Phone.EventSequence.Value.get -> long
+Pondhawk.Phone.EventSequence.Value.init -> void
+Pondhawk.Phone.HoldState
+Pondhawk.Phone.HoldState.LocalHeld = 1 -> Pondhawk.Phone.HoldState
+Pondhawk.Phone.HoldState.None = 0 -> Pondhawk.Phone.HoldState
+Pondhawk.Phone.HoldState.RemoteHeld = 2 -> Pondhawk.Phone.HoldState
+Pondhawk.Phone.HostInstanceId
+Pondhawk.Phone.HostInstanceId.Deconstruct(out System.Guid Value) -> void
+Pondhawk.Phone.HostInstanceId.Equals(Pondhawk.Phone.HostInstanceId other) -> bool
+Pondhawk.Phone.HostInstanceId.HostInstanceId() -> void
+Pondhawk.Phone.HostInstanceId.HostInstanceId(System.Guid Value) -> void
+Pondhawk.Phone.HostInstanceId.Value.get -> System.Guid
+Pondhawk.Phone.HostInstanceId.Value.init -> void
+Pondhawk.Phone.HttpPhoneLoginSource
+Pondhawk.Phone.HttpPhoneLoginSource.ClaimAsync(Pondhawk.Phone.PhoneLogin! login, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Pondhawk.Phone.HttpPhoneLoginSource.GetLoginAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Pondhawk.Phone.PhoneLogin?>!
+Pondhawk.Phone.HttpPhoneLoginSource.HttpPhoneLoginSource(System.Net.Http.HttpClient! http, string! path = "phone/") -> void
+Pondhawk.Phone.HttpPhoneLoginSource.IsCurrentAsync(Pondhawk.Phone.PhoneLogin! login, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Pondhawk.Phone.IPhoneClient
+Pondhawk.Phone.IPhoneClient.AnswerAsync(Pondhawk.Phone.CallId callId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.BeginAttendedTransferAsync(Pondhawk.Phone.CallId callId, string! destination, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult<Pondhawk.Phone.TransferId>!>!
+Pondhawk.Phone.IPhoneClient.BlindTransferAsync(Pondhawk.Phone.CallId callId, string! destination, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.CancelAttendedTransferAsync(Pondhawk.Phone.TransferId transferId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.CompleteAttendedTransferAsync(Pondhawk.Phone.TransferId transferId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.ConnectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Pondhawk.Phone.IPhoneClient.ConnectionState.get -> Pondhawk.Phone.PhoneConnectionState
+Pondhawk.Phone.IPhoneClient.ConnectionStateChanged -> System.EventHandler<Pondhawk.Phone.PhoneConnectionState>?
+Pondhawk.Phone.IPhoneClient.CurrentSnapshot.get -> Pondhawk.Phone.PhoneSnapshot?
+Pondhawk.Phone.IPhoneClient.DisconnectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Pondhawk.Phone.IPhoneClient.EndWrapUpAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.ExtendWrapUpAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.GetAudioDevicesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.AudioDevice!>!>!
+Pondhawk.Phone.IPhoneClient.HangUpAsync(Pondhawk.Phone.CallId callId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.HoldAsync(Pondhawk.Phone.CallId callId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.MakeCallAsync(Pondhawk.Phone.DialRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult<Pondhawk.Phone.CallId>!>!
+Pondhawk.Phone.IPhoneClient.ReadAudioLevelsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Pondhawk.Phone.AudioLevels>!
+Pondhawk.Phone.IPhoneClient.RegisterAsync(Pondhawk.Phone.RegistrationRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.RejectAsync(Pondhawk.Phone.CallId callId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.ResumeAsync(Pondhawk.Phone.CallId callId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.SelectAudioDevicesAsync(Pondhawk.Phone.AudioDeviceSelection! selection, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.SendDtmfAsync(Pondhawk.Phone.CallId callId, Pondhawk.Phone.DtmfDigit digit, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.SendDtmfAsync(Pondhawk.Phone.CallId callId, Pondhawk.Phone.DtmfDigit digit, System.TimeSpan duration, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.SetDoNotDisturbAsync(bool enabled, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.SetMutedAsync(bool muted, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.SetRecordingAsync(Pondhawk.Phone.CallId callId, bool enabled, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.SnapshotChanged -> System.EventHandler<Pondhawk.Phone.PhoneSnapshot!>?
+Pondhawk.Phone.IPhoneClient.SwitchToAsync(Pondhawk.Phone.CallId callId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneClient.UnregisterAsync(Pondhawk.Phone.AccountId accountId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.IPhoneListener
+Pondhawk.Phone.IPhoneListener.OnEventAsync(Pondhawk.Phone.PhoneActivity! activity, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Pondhawk.Phone.IPhoneLoginSource
+Pondhawk.Phone.IPhoneLoginSource.ClaimAsync(Pondhawk.Phone.PhoneLogin! login, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Pondhawk.Phone.IPhoneLoginSource.GetLoginAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Pondhawk.Phone.PhoneLogin?>!
+Pondhawk.Phone.IPhoneLoginSource.IsCurrentAsync(Pondhawk.Phone.PhoneLogin! login, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Pondhawk.Phone.LineState
+Pondhawk.Phone.LineState.Active = 2 -> Pondhawk.Phone.LineState
+Pondhawk.Phone.LineState.Clearing = 4 -> Pondhawk.Phone.LineState
+Pondhawk.Phone.LineState.Held = 3 -> Pondhawk.Phone.LineState
+Pondhawk.Phone.LineState.Idle = 0 -> Pondhawk.Phone.LineState
+Pondhawk.Phone.LineState.Ringing = 1 -> Pondhawk.Phone.LineState
+Pondhawk.Phone.ListenerFellBehind
+Pondhawk.Phone.ListenerFellBehind.Deconstruct(out int Dropped) -> void
+Pondhawk.Phone.ListenerFellBehind.Dropped.get -> int
+Pondhawk.Phone.ListenerFellBehind.Dropped.init -> void
+Pondhawk.Phone.ListenerFellBehind.Equals(Pondhawk.Phone.ListenerFellBehind? other) -> bool
+Pondhawk.Phone.ListenerFellBehind.ListenerFellBehind(int Dropped) -> void
+Pondhawk.Phone.PhoneActivity
+Pondhawk.Phone.PhoneActivity.At.get -> System.DateTimeOffset
+Pondhawk.Phone.PhoneActivity.At.init -> void
+Pondhawk.Phone.PhoneActivity.PhoneActivity() -> void
+Pondhawk.Phone.PhoneActivity.PhoneActivity(Pondhawk.Phone.PhoneActivity! original) -> void
+Pondhawk.Phone.PhoneActivityFeed
+Pondhawk.Phone.PhoneActivityFeed.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Pondhawk.Phone.PhoneActivityFeed.PhoneActivityFeed(Pondhawk.Phone.IPhoneClient! phone, System.Collections.Generic.IEnumerable<Pondhawk.Phone.IPhoneListener!>! listeners, Microsoft.Extensions.Logging.ILogger<Pondhawk.Phone.PhoneActivityFeed!>? logger = null) -> void
+Pondhawk.Phone.PhoneActivityFeed.Start() -> void
+Pondhawk.Phone.PhoneActivityFeed.Subscribe(Pondhawk.Phone.IPhoneListener! listener) -> System.IDisposable!
+Pondhawk.Phone.PhoneAvailability
+Pondhawk.Phone.PhoneAvailability.Available = 0 -> Pondhawk.Phone.PhoneAvailability
+Pondhawk.Phone.PhoneAvailability.DoNotDisturb = 2 -> Pondhawk.Phone.PhoneAvailability
+Pondhawk.Phone.PhoneAvailability.WrapUp = 1 -> Pondhawk.Phone.PhoneAvailability
+Pondhawk.Phone.PhoneCallSnapshot
+Pondhawk.Phone.PhoneCallSnapshot.<Clone>$() -> Pondhawk.Phone.PhoneCallSnapshot!
+Pondhawk.Phone.PhoneCallSnapshot.AccountId.get -> Pondhawk.Phone.AccountId
+Pondhawk.Phone.PhoneCallSnapshot.AccountId.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.ConnectedAt.get -> System.DateTimeOffset?
+Pondhawk.Phone.PhoneCallSnapshot.ConnectedAt.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.Deconstruct(out Pondhawk.Phone.CallId Id, out Pondhawk.Phone.AccountId AccountId, out int? LineNumber, out Pondhawk.Phone.CallDirection Direction, out Pondhawk.Phone.CallState State, out Pondhawk.Phone.HoldState HoldState, out Pondhawk.Phone.CallOperation PendingOperation, out bool OwnsLocalAudio, out Pondhawk.Phone.RemoteParty! RemoteParty, out System.DateTimeOffset StartedAt, out System.DateTimeOffset? ConnectedAt, out System.DateTimeOffset? EndedAt, out Pondhawk.Phone.CallDisposition Disposition, out Pondhawk.Phone.PhoneFailure? Failure, out Pondhawk.Phone.CallRecordingSnapshot! Recording, out Pondhawk.Phone.CallQuality? Quality) -> void
+Pondhawk.Phone.PhoneCallSnapshot.Direction.get -> Pondhawk.Phone.CallDirection
+Pondhawk.Phone.PhoneCallSnapshot.Direction.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.Disposition.get -> Pondhawk.Phone.CallDisposition
+Pondhawk.Phone.PhoneCallSnapshot.Disposition.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.EndedAt.get -> System.DateTimeOffset?
+Pondhawk.Phone.PhoneCallSnapshot.EndedAt.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.Equals(Pondhawk.Phone.PhoneCallSnapshot? other) -> bool
+Pondhawk.Phone.PhoneCallSnapshot.Failure.get -> Pondhawk.Phone.PhoneFailure?
+Pondhawk.Phone.PhoneCallSnapshot.Failure.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.HoldState.get -> Pondhawk.Phone.HoldState
+Pondhawk.Phone.PhoneCallSnapshot.HoldState.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.Id.get -> Pondhawk.Phone.CallId
+Pondhawk.Phone.PhoneCallSnapshot.Id.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.IsAudible.get -> bool
+Pondhawk.Phone.PhoneCallSnapshot.IsTerminal.get -> bool
+Pondhawk.Phone.PhoneCallSnapshot.LineNumber.get -> int?
+Pondhawk.Phone.PhoneCallSnapshot.LineNumber.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.OwnsLocalAudio.get -> bool
+Pondhawk.Phone.PhoneCallSnapshot.OwnsLocalAudio.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.PendingOperation.get -> Pondhawk.Phone.CallOperation
+Pondhawk.Phone.PhoneCallSnapshot.PendingOperation.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.PhoneCallSnapshot(Pondhawk.Phone.CallId Id, Pondhawk.Phone.AccountId AccountId, int? LineNumber, Pondhawk.Phone.CallDirection Direction, Pondhawk.Phone.CallState State, Pondhawk.Phone.HoldState HoldState, Pondhawk.Phone.CallOperation PendingOperation, bool OwnsLocalAudio, Pondhawk.Phone.RemoteParty! RemoteParty, System.DateTimeOffset StartedAt, System.DateTimeOffset? ConnectedAt, System.DateTimeOffset? EndedAt, Pondhawk.Phone.CallDisposition Disposition, Pondhawk.Phone.PhoneFailure? Failure, Pondhawk.Phone.CallRecordingSnapshot! Recording, Pondhawk.Phone.CallQuality? Quality = null) -> void
+Pondhawk.Phone.PhoneCallSnapshot.Quality.get -> Pondhawk.Phone.CallQuality?
+Pondhawk.Phone.PhoneCallSnapshot.Quality.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.Recording.get -> Pondhawk.Phone.CallRecordingSnapshot!
+Pondhawk.Phone.PhoneCallSnapshot.Recording.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.RemoteParty.get -> Pondhawk.Phone.RemoteParty!
+Pondhawk.Phone.PhoneCallSnapshot.RemoteParty.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.StartedAt.get -> System.DateTimeOffset
+Pondhawk.Phone.PhoneCallSnapshot.StartedAt.init -> void
+Pondhawk.Phone.PhoneCallSnapshot.State.get -> Pondhawk.Phone.CallState
+Pondhawk.Phone.PhoneCallSnapshot.State.init -> void
+Pondhawk.Phone.PhoneConnectionState
+Pondhawk.Phone.PhoneConnectionState.Connected = 2 -> Pondhawk.Phone.PhoneConnectionState
+Pondhawk.Phone.PhoneConnectionState.Connecting = 1 -> Pondhawk.Phone.PhoneConnectionState
+Pondhawk.Phone.PhoneConnectionState.Disconnected = 0 -> Pondhawk.Phone.PhoneConnectionState
+Pondhawk.Phone.PhoneConnectionState.Incompatible = 4 -> Pondhawk.Phone.PhoneConnectionState
+Pondhawk.Phone.PhoneConnectionState.Reconnecting = 3 -> Pondhawk.Phone.PhoneConnectionState
+Pondhawk.Phone.PhoneFailure
+Pondhawk.Phone.PhoneFailure.<Clone>$() -> Pondhawk.Phone.PhoneFailure!
+Pondhawk.Phone.PhoneFailure.Deconstruct(out Pondhawk.Phone.PhoneFailureReason Reason, out string! Message, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Diagnostics) -> void
+Pondhawk.Phone.PhoneFailure.Diagnostics.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Pondhawk.Phone.PhoneFailure.Diagnostics.init -> void
+Pondhawk.Phone.PhoneFailure.Equals(Pondhawk.Phone.PhoneFailure? other) -> bool
+Pondhawk.Phone.PhoneFailure.Message.get -> string!
+Pondhawk.Phone.PhoneFailure.Message.init -> void
+Pondhawk.Phone.PhoneFailure.PhoneFailure(Pondhawk.Phone.PhoneFailureReason Reason, string! Message, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Diagnostics) -> void
+Pondhawk.Phone.PhoneFailure.Reason.get -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailure.Reason.init -> void
+Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.AudioDeviceUnavailable = 13 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.Busy = 6 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.Cancelled = 18 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.CertificateFailure = 14 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.Forbidden = 4 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.InUseElsewhere = 22 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.InvalidDestination = 2 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.InvalidState = 1 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.MediaFailure = 12 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.NativeFault = 17 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.NetworkUnavailable = 9 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.None = 0 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.NotFound = 5 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.OperationTimedOut = 19 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.OriginalCallRecoveryFailed = 20 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.ProviderFault = 16 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.RegistrationLost = 10 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.RemoteRejected = 11 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.RequestTimeout = 8 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.TemporarilyUnavailable = 7 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.Unauthorized = 3 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.Unknown = 21 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneFailureReason.Unsupported = 15 -> Pondhawk.Phone.PhoneFailureReason
+Pondhawk.Phone.PhoneLineSnapshot
+Pondhawk.Phone.PhoneLineSnapshot.<Clone>$() -> Pondhawk.Phone.PhoneLineSnapshot!
+Pondhawk.Phone.PhoneLineSnapshot.CallId.get -> Pondhawk.Phone.CallId?
+Pondhawk.Phone.PhoneLineSnapshot.CallId.init -> void
+Pondhawk.Phone.PhoneLineSnapshot.Deconstruct(out int Number, out Pondhawk.Phone.CallId? CallId, out Pondhawk.Phone.LineState State, out bool OwnsLocalAudio) -> void
+Pondhawk.Phone.PhoneLineSnapshot.Equals(Pondhawk.Phone.PhoneLineSnapshot? other) -> bool
+Pondhawk.Phone.PhoneLineSnapshot.Number.get -> int
+Pondhawk.Phone.PhoneLineSnapshot.Number.init -> void
+Pondhawk.Phone.PhoneLineSnapshot.OwnsLocalAudio.get -> bool
+Pondhawk.Phone.PhoneLineSnapshot.OwnsLocalAudio.init -> void
+Pondhawk.Phone.PhoneLineSnapshot.PhoneLineSnapshot(int Number, Pondhawk.Phone.CallId? CallId, Pondhawk.Phone.LineState State, bool OwnsLocalAudio) -> void
+Pondhawk.Phone.PhoneLineSnapshot.State.get -> Pondhawk.Phone.LineState
+Pondhawk.Phone.PhoneLineSnapshot.State.init -> void
+Pondhawk.Phone.PhoneLogin
+Pondhawk.Phone.PhoneLogin.<Clone>$() -> Pondhawk.Phone.PhoneLogin!
+Pondhawk.Phone.PhoneLogin.AuthorizationName.get -> string?
+Pondhawk.Phone.PhoneLogin.AuthorizationName.init -> void
+Pondhawk.Phone.PhoneLogin.Deconstruct(out System.Uri! Server, out string! UserName, out string! Domain, out string! Password, out string? DisplayName, out string? AuthorizationName, out string? SignInId) -> void
+Pondhawk.Phone.PhoneLogin.DisplayName.get -> string?
+Pondhawk.Phone.PhoneLogin.DisplayName.init -> void
+Pondhawk.Phone.PhoneLogin.Domain.get -> string!
+Pondhawk.Phone.PhoneLogin.Domain.init -> void
+Pondhawk.Phone.PhoneLogin.Equals(Pondhawk.Phone.PhoneLogin? other) -> bool
+Pondhawk.Phone.PhoneLogin.Password.get -> string!
+Pondhawk.Phone.PhoneLogin.Password.init -> void
+Pondhawk.Phone.PhoneLogin.PhoneLogin(System.Uri! Server, string! UserName, string! Domain, string! Password, string? DisplayName = null, string? AuthorizationName = null, string? SignInId = null) -> void
+Pondhawk.Phone.PhoneLogin.Server.get -> System.Uri!
+Pondhawk.Phone.PhoneLogin.Server.init -> void
+Pondhawk.Phone.PhoneLogin.SignInId.get -> string?
+Pondhawk.Phone.PhoneLogin.SignInId.init -> void
+Pondhawk.Phone.PhoneLogin.UserName.get -> string!
+Pondhawk.Phone.PhoneLogin.UserName.init -> void
+Pondhawk.Phone.PhoneNotice
+Pondhawk.Phone.PhoneNotice.Deconstruct(out Pondhawk.Phone.PhoneNoticeSeverity Severity, out string! Message, out Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.PhoneNotice.Equals(Pondhawk.Phone.PhoneNotice? other) -> bool
+Pondhawk.Phone.PhoneNotice.Failure.get -> Pondhawk.Phone.PhoneFailure?
+Pondhawk.Phone.PhoneNotice.Failure.init -> void
+Pondhawk.Phone.PhoneNotice.Message.get -> string!
+Pondhawk.Phone.PhoneNotice.Message.init -> void
+Pondhawk.Phone.PhoneNotice.PhoneNotice(Pondhawk.Phone.PhoneNoticeSeverity Severity, string! Message, Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.PhoneNotice.Severity.get -> Pondhawk.Phone.PhoneNoticeSeverity
+Pondhawk.Phone.PhoneNotice.Severity.init -> void
+Pondhawk.Phone.PhoneNoticeSeverity
+Pondhawk.Phone.PhoneNoticeSeverity.Error = 2 -> Pondhawk.Phone.PhoneNoticeSeverity
+Pondhawk.Phone.PhoneNoticeSeverity.Information = 0 -> Pondhawk.Phone.PhoneNoticeSeverity
+Pondhawk.Phone.PhoneNoticeSeverity.Warning = 1 -> Pondhawk.Phone.PhoneNoticeSeverity
+Pondhawk.Phone.PhoneOptions
+Pondhawk.Phone.PhoneOptions.Calls.get -> Pondhawk.Phone.Core.CoordinatorOptions!
+Pondhawk.Phone.PhoneOptions.Calls.set -> void
+Pondhawk.Phone.PhoneOptions.ConnectionCheckInterval.get -> System.TimeSpan
+Pondhawk.Phone.PhoneOptions.ConnectionCheckInterval.set -> void
+Pondhawk.Phone.PhoneOptions.LoginSource.get -> System.Func<System.IServiceProvider!, Pondhawk.Phone.IPhoneLoginSource!>?
+Pondhawk.Phone.PhoneOptions.LoginSource.set -> void
+Pondhawk.Phone.PhoneOptions.PhoneOptions() -> void
+Pondhawk.Phone.PhoneOptions.Simulate.get -> bool
+Pondhawk.Phone.PhoneOptions.Simulate.set -> void
+Pondhawk.Phone.PhoneServiceCollectionExtensions
+Pondhawk.Phone.PhoneSignIn
+Pondhawk.Phone.PhoneSignIn.Dispose() -> void
+Pondhawk.Phone.PhoneSignIn.PhoneSignIn(Pondhawk.Phone.IPhoneClient! phone, Pondhawk.Phone.IPhoneLoginSource! source, Pondhawk.Phone.AccountId? accountId = null, System.TimeProvider? time = null) -> void
+Pondhawk.Phone.PhoneSignIn.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.PhoneSignIn.State.get -> Pondhawk.Phone.PhoneSignInState
+Pondhawk.Phone.PhoneSignIn.StateChanged -> System.EventHandler?
+Pondhawk.Phone.PhoneSignIn.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Pondhawk.Phone.CommandResult!>!
+Pondhawk.Phone.PhoneSignInState
+Pondhawk.Phone.PhoneSignInState.AppUnreachable = 2 -> Pondhawk.Phone.PhoneSignInState
+Pondhawk.Phone.PhoneSignInState.NoPhone = 3 -> Pondhawk.Phone.PhoneSignInState
+Pondhawk.Phone.PhoneSignInState.SignedIn = 4 -> Pondhawk.Phone.PhoneSignInState
+Pondhawk.Phone.PhoneSignInState.Starting = 1 -> Pondhawk.Phone.PhoneSignInState
+Pondhawk.Phone.PhoneSignInState.Stopped = 0 -> Pondhawk.Phone.PhoneSignInState
+Pondhawk.Phone.PhoneSimulator
+Pondhawk.Phone.PhoneSimulator.Answer(string? number = null) -> void
+Pondhawk.Phone.PhoneSimulator.CallIn(string! from) -> void
+Pondhawk.Phone.PhoneSimulator.HangUp(string? number = null) -> void
+Pondhawk.Phone.PhoneSnapshot
+Pondhawk.Phone.PhoneSnapshot.<Clone>$() -> Pondhawk.Phone.PhoneSnapshot!
+Pondhawk.Phone.PhoneSnapshot.AttendedTransfers.get -> System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.AttendedTransferSnapshot!>!
+Pondhawk.Phone.PhoneSnapshot.AttendedTransfers.init -> void
+Pondhawk.Phone.PhoneSnapshot.AudioDevices.get -> Pondhawk.Phone.EffectiveAudioDevices!
+Pondhawk.Phone.PhoneSnapshot.AudioDevices.init -> void
+Pondhawk.Phone.PhoneSnapshot.Availability.get -> Pondhawk.Phone.PhoneAvailability
+Pondhawk.Phone.PhoneSnapshot.BlindTransfers.get -> System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.BlindTransferSnapshot!>!
+Pondhawk.Phone.PhoneSnapshot.BlindTransfers.init -> void
+Pondhawk.Phone.PhoneSnapshot.Calls.get -> System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.PhoneCallSnapshot!>!
+Pondhawk.Phone.PhoneSnapshot.Calls.init -> void
+Pondhawk.Phone.PhoneSnapshot.Deconstruct(out Pondhawk.Phone.HostInstanceId HostInstanceId, out Pondhawk.Phone.EventSequence Sequence, out System.DateTimeOffset Timestamp, out System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.RegistrationSnapshot!>! Registrations, out System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.PhoneLineSnapshot!>! Lines, out System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.PhoneCallSnapshot!>! Calls, out System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.AttendedTransferSnapshot!>! AttendedTransfers, out System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.BlindTransferSnapshot!>! BlindTransfers, out bool IsMuted, out bool DoNotDisturb, out int MissedWhileDoNotDisturb, out Pondhawk.Phone.WrapUpSnapshot? WrapUp, out Pondhawk.Phone.EffectiveAudioDevices! AudioDevices) -> void
+Pondhawk.Phone.PhoneSnapshot.DoNotDisturb.get -> bool
+Pondhawk.Phone.PhoneSnapshot.DoNotDisturb.init -> void
+Pondhawk.Phone.PhoneSnapshot.Equals(Pondhawk.Phone.PhoneSnapshot? other) -> bool
+Pondhawk.Phone.PhoneSnapshot.HostInstanceId.get -> Pondhawk.Phone.HostInstanceId
+Pondhawk.Phone.PhoneSnapshot.HostInstanceId.init -> void
+Pondhawk.Phone.PhoneSnapshot.IsMuted.get -> bool
+Pondhawk.Phone.PhoneSnapshot.IsMuted.init -> void
+Pondhawk.Phone.PhoneSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.PhoneLineSnapshot!>!
+Pondhawk.Phone.PhoneSnapshot.Lines.init -> void
+Pondhawk.Phone.PhoneSnapshot.MissedWhileDoNotDisturb.get -> int
+Pondhawk.Phone.PhoneSnapshot.MissedWhileDoNotDisturb.init -> void
+Pondhawk.Phone.PhoneSnapshot.PhoneSnapshot(Pondhawk.Phone.HostInstanceId HostInstanceId, Pondhawk.Phone.EventSequence Sequence, System.DateTimeOffset Timestamp, System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.RegistrationSnapshot!>! Registrations, System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.PhoneLineSnapshot!>! Lines, System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.PhoneCallSnapshot!>! Calls, System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.AttendedTransferSnapshot!>! AttendedTransfers, System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.BlindTransferSnapshot!>! BlindTransfers, bool IsMuted, bool DoNotDisturb, int MissedWhileDoNotDisturb, Pondhawk.Phone.WrapUpSnapshot? WrapUp, Pondhawk.Phone.EffectiveAudioDevices! AudioDevices) -> void
+Pondhawk.Phone.PhoneSnapshot.Registrations.get -> System.Collections.Generic.IReadOnlyList<Pondhawk.Phone.RegistrationSnapshot!>!
+Pondhawk.Phone.PhoneSnapshot.Registrations.init -> void
+Pondhawk.Phone.PhoneSnapshot.Sequence.get -> Pondhawk.Phone.EventSequence
+Pondhawk.Phone.PhoneSnapshot.Sequence.init -> void
+Pondhawk.Phone.PhoneSnapshot.Timestamp.get -> System.DateTimeOffset
+Pondhawk.Phone.PhoneSnapshot.Timestamp.init -> void
+Pondhawk.Phone.PhoneSnapshot.WrapUp.get -> Pondhawk.Phone.WrapUpSnapshot?
+Pondhawk.Phone.PhoneSnapshot.WrapUp.init -> void
+Pondhawk.Phone.PhoneStartup
+Pondhawk.Phone.PhoneStartup.PhoneStartup(Pondhawk.Phone.IPhoneClient! phone, Pondhawk.Phone.PhoneActivityFeed! feed, Pondhawk.Phone.PhoneSignIn? signIn = null) -> void
+Pondhawk.Phone.PhoneStartup.StartAsync() -> System.Threading.Tasks.Task!
+Pondhawk.Phone.RecordingState
+Pondhawk.Phone.RecordingState.Paused = 3 -> Pondhawk.Phone.RecordingState
+Pondhawk.Phone.RecordingState.Ready = 1 -> Pondhawk.Phone.RecordingState
+Pondhawk.Phone.RecordingState.Recording = 2 -> Pondhawk.Phone.RecordingState
+Pondhawk.Phone.RecordingState.Unavailable = 0 -> Pondhawk.Phone.RecordingState
+Pondhawk.Phone.RecordingState.Unknown = 4 -> Pondhawk.Phone.RecordingState
+Pondhawk.Phone.RegistrationChanged
+Pondhawk.Phone.RegistrationChanged.Deconstruct(out Pondhawk.Phone.RegistrationSnapshot! Registration) -> void
+Pondhawk.Phone.RegistrationChanged.Equals(Pondhawk.Phone.RegistrationChanged? other) -> bool
+Pondhawk.Phone.RegistrationChanged.Registration.get -> Pondhawk.Phone.RegistrationSnapshot!
+Pondhawk.Phone.RegistrationChanged.Registration.init -> void
+Pondhawk.Phone.RegistrationChanged.RegistrationChanged(Pondhawk.Phone.RegistrationSnapshot! Registration) -> void
+Pondhawk.Phone.RegistrationRequest
+Pondhawk.Phone.RegistrationRequest.<Clone>$() -> Pondhawk.Phone.RegistrationRequest!
+Pondhawk.Phone.RegistrationRequest.AccountId.get -> Pondhawk.Phone.AccountId
+Pondhawk.Phone.RegistrationRequest.AccountId.init -> void
+Pondhawk.Phone.RegistrationRequest.AuthorizationName.get -> string?
+Pondhawk.Phone.RegistrationRequest.AuthorizationName.init -> void
+Pondhawk.Phone.RegistrationRequest.Deconstruct(out Pondhawk.Phone.AccountId AccountId, out string! UserName, out string! Domain, out string! Password, out string? DisplayName, out string? AuthorizationName) -> void
+Pondhawk.Phone.RegistrationRequest.DisplayName.get -> string?
+Pondhawk.Phone.RegistrationRequest.DisplayName.init -> void
+Pondhawk.Phone.RegistrationRequest.Domain.get -> string!
+Pondhawk.Phone.RegistrationRequest.Domain.init -> void
+Pondhawk.Phone.RegistrationRequest.Equals(Pondhawk.Phone.RegistrationRequest? other) -> bool
+Pondhawk.Phone.RegistrationRequest.IsCurrent.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Pondhawk.Phone.RegistrationRequest.IsCurrent.init -> void
+Pondhawk.Phone.RegistrationRequest.Password.get -> string!
+Pondhawk.Phone.RegistrationRequest.Password.init -> void
+Pondhawk.Phone.RegistrationRequest.RegistrationRequest(Pondhawk.Phone.AccountId AccountId, string! UserName, string! Domain, string! Password, string? DisplayName = null, string? AuthorizationName = null) -> void
+Pondhawk.Phone.RegistrationRequest.Server.get -> System.Uri?
+Pondhawk.Phone.RegistrationRequest.Server.init -> void
+Pondhawk.Phone.RegistrationRequest.UserName.get -> string!
+Pondhawk.Phone.RegistrationRequest.UserName.init -> void
+Pondhawk.Phone.RegistrationSnapshot
+Pondhawk.Phone.RegistrationSnapshot.<Clone>$() -> Pondhawk.Phone.RegistrationSnapshot!
+Pondhawk.Phone.RegistrationSnapshot.AccountId.get -> Pondhawk.Phone.AccountId
+Pondhawk.Phone.RegistrationSnapshot.AccountId.init -> void
+Pondhawk.Phone.RegistrationSnapshot.Deconstruct(out Pondhawk.Phone.AccountId AccountId, out Pondhawk.Phone.RegistrationState State, out string! Identity, out System.DateTimeOffset Timestamp, out int? RetryAttempt, out System.DateTimeOffset? NextRetryAt, out Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.RegistrationSnapshot.Equals(Pondhawk.Phone.RegistrationSnapshot? other) -> bool
+Pondhawk.Phone.RegistrationSnapshot.Failure.get -> Pondhawk.Phone.PhoneFailure?
+Pondhawk.Phone.RegistrationSnapshot.Failure.init -> void
+Pondhawk.Phone.RegistrationSnapshot.Identity.get -> string!
+Pondhawk.Phone.RegistrationSnapshot.Identity.init -> void
+Pondhawk.Phone.RegistrationSnapshot.NextRetryAt.get -> System.DateTimeOffset?
+Pondhawk.Phone.RegistrationSnapshot.NextRetryAt.init -> void
+Pondhawk.Phone.RegistrationSnapshot.RegistrationSnapshot(Pondhawk.Phone.AccountId AccountId, Pondhawk.Phone.RegistrationState State, string! Identity, System.DateTimeOffset Timestamp, int? RetryAttempt, System.DateTimeOffset? NextRetryAt, Pondhawk.Phone.PhoneFailure? Failure) -> void
+Pondhawk.Phone.RegistrationSnapshot.RetryAttempt.get -> int?
+Pondhawk.Phone.RegistrationSnapshot.RetryAttempt.init -> void
+Pondhawk.Phone.RegistrationSnapshot.State.get -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationSnapshot.State.init -> void
+Pondhawk.Phone.RegistrationSnapshot.Timestamp.get -> System.DateTimeOffset
+Pondhawk.Phone.RegistrationSnapshot.Timestamp.init -> void
+Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Failed = 8 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Refreshing = 5 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Registered = 4 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Registering = 3 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Retrying = 6 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Starting = 1 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Stopped = 0 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Stopping = 9 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Unregistered = 2 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RegistrationState.Unregistering = 7 -> Pondhawk.Phone.RegistrationState
+Pondhawk.Phone.RemoteParty
+Pondhawk.Phone.RemoteParty.<Clone>$() -> Pondhawk.Phone.RemoteParty!
+Pondhawk.Phone.RemoteParty.Deconstruct(out string! Number, out string? DisplayName, out string? Uri) -> void
+Pondhawk.Phone.RemoteParty.DisplayName.get -> string?
+Pondhawk.Phone.RemoteParty.DisplayName.init -> void
+Pondhawk.Phone.RemoteParty.Equals(Pondhawk.Phone.RemoteParty? other) -> bool
+Pondhawk.Phone.RemoteParty.Number.get -> string!
+Pondhawk.Phone.RemoteParty.Number.init -> void
+Pondhawk.Phone.RemoteParty.RemoteParty(string! Number, string? DisplayName, string? Uri) -> void
+Pondhawk.Phone.RemoteParty.Uri.get -> string?
+Pondhawk.Phone.RemoteParty.Uri.init -> void
+Pondhawk.Phone.ThirdCallPolicy
+Pondhawk.Phone.ThirdCallPolicy.IgnoreAndLetProviderTimeout = 1 -> Pondhawk.Phone.ThirdCallPolicy
+Pondhawk.Phone.ThirdCallPolicy.RejectBusy = 0 -> Pondhawk.Phone.ThirdCallPolicy
+Pondhawk.Phone.ThirdCallPolicy.RejectTemporarilyUnavailable = 2 -> Pondhawk.Phone.ThirdCallPolicy
+Pondhawk.Phone.TransferId
+Pondhawk.Phone.TransferId.Deconstruct(out System.Guid Value) -> void
+Pondhawk.Phone.TransferId.Equals(Pondhawk.Phone.TransferId other) -> bool
+Pondhawk.Phone.TransferId.TransferId() -> void
+Pondhawk.Phone.TransferId.TransferId(System.Guid Value) -> void
+Pondhawk.Phone.TransferId.Value.get -> System.Guid
+Pondhawk.Phone.TransferId.Value.init -> void
+Pondhawk.Phone.TwoLinePolicy
+Pondhawk.Phone.TwoLinePolicy.<Clone>$() -> Pondhawk.Phone.TwoLinePolicy!
+Pondhawk.Phone.TwoLinePolicy.AutoHoldWhenAnsweringSecondCall.get -> bool
+Pondhawk.Phone.TwoLinePolicy.AutoHoldWhenAnsweringSecondCall.init -> void
+Pondhawk.Phone.TwoLinePolicy.AutoHoldWhenSwitchingCalls.get -> bool
+Pondhawk.Phone.TwoLinePolicy.AutoHoldWhenSwitchingCalls.init -> void
+Pondhawk.Phone.TwoLinePolicy.Equals(Pondhawk.Phone.TwoLinePolicy? other) -> bool
+Pondhawk.Phone.TwoLinePolicy.MaximumCalls.get -> int
+Pondhawk.Phone.TwoLinePolicy.MaximumCalls.init -> void
+Pondhawk.Phone.TwoLinePolicy.TerminalCallRetention.get -> System.TimeSpan
+Pondhawk.Phone.TwoLinePolicy.TerminalCallRetention.init -> void
+Pondhawk.Phone.TwoLinePolicy.ThirdCallPolicy.get -> Pondhawk.Phone.ThirdCallPolicy
+Pondhawk.Phone.TwoLinePolicy.ThirdCallPolicy.init -> void
+Pondhawk.Phone.TwoLinePolicy.TwoLinePolicy() -> void
+Pondhawk.Phone.WrapUpEnded
+Pondhawk.Phone.WrapUpEnded.Deconstruct(out Pondhawk.Phone.WrapUpSnapshot! WrapUp) -> void
+Pondhawk.Phone.WrapUpEnded.Equals(Pondhawk.Phone.WrapUpEnded? other) -> bool
+Pondhawk.Phone.WrapUpEnded.WrapUp.get -> Pondhawk.Phone.WrapUpSnapshot!
+Pondhawk.Phone.WrapUpEnded.WrapUp.init -> void
+Pondhawk.Phone.WrapUpEnded.WrapUpEnded(Pondhawk.Phone.WrapUpSnapshot! WrapUp) -> void
+Pondhawk.Phone.WrapUpExtended
+Pondhawk.Phone.WrapUpExtended.Deconstruct(out Pondhawk.Phone.WrapUpSnapshot! WrapUp) -> void
+Pondhawk.Phone.WrapUpExtended.Equals(Pondhawk.Phone.WrapUpExtended? other) -> bool
+Pondhawk.Phone.WrapUpExtended.WrapUp.get -> Pondhawk.Phone.WrapUpSnapshot!
+Pondhawk.Phone.WrapUpExtended.WrapUp.init -> void
+Pondhawk.Phone.WrapUpExtended.WrapUpExtended(Pondhawk.Phone.WrapUpSnapshot! WrapUp) -> void
+Pondhawk.Phone.WrapUpSnapshot
+Pondhawk.Phone.WrapUpSnapshot.<Clone>$() -> Pondhawk.Phone.WrapUpSnapshot!
+Pondhawk.Phone.WrapUpSnapshot.CallId.get -> Pondhawk.Phone.CallId
+Pondhawk.Phone.WrapUpSnapshot.CallId.init -> void
+Pondhawk.Phone.WrapUpSnapshot.Deconstruct(out Pondhawk.Phone.CallId CallId, out System.DateTimeOffset EndsAt, out int Refused) -> void
+Pondhawk.Phone.WrapUpSnapshot.EndsAt.get -> System.DateTimeOffset
+Pondhawk.Phone.WrapUpSnapshot.EndsAt.init -> void
+Pondhawk.Phone.WrapUpSnapshot.Equals(Pondhawk.Phone.WrapUpSnapshot? other) -> bool
+Pondhawk.Phone.WrapUpSnapshot.Refused.get -> int
+Pondhawk.Phone.WrapUpSnapshot.Refused.init -> void
+Pondhawk.Phone.WrapUpSnapshot.WrapUpSnapshot(Pondhawk.Phone.CallId CallId, System.DateTimeOffset EndsAt, int Refused = 0) -> void
+Pondhawk.Phone.WrapUpStarted
+Pondhawk.Phone.WrapUpStarted.Deconstruct(out Pondhawk.Phone.WrapUpSnapshot! WrapUp) -> void
+Pondhawk.Phone.WrapUpStarted.Equals(Pondhawk.Phone.WrapUpStarted? other) -> bool
+Pondhawk.Phone.WrapUpStarted.WrapUp.get -> Pondhawk.Phone.WrapUpSnapshot!
+Pondhawk.Phone.WrapUpStarted.WrapUp.init -> void
+Pondhawk.Phone.WrapUpStarted.WrapUpStarted(Pondhawk.Phone.WrapUpSnapshot! WrapUp) -> void
+static Pondhawk.Phone.AccountId.operator !=(Pondhawk.Phone.AccountId left, Pondhawk.Phone.AccountId right) -> bool
+static Pondhawk.Phone.AccountId.operator ==(Pondhawk.Phone.AccountId left, Pondhawk.Phone.AccountId right) -> bool
+static Pondhawk.Phone.AccountId.Primary.get -> Pondhawk.Phone.AccountId
+static Pondhawk.Phone.AttendedTransferSnapshot.operator !=(Pondhawk.Phone.AttendedTransferSnapshot? left, Pondhawk.Phone.AttendedTransferSnapshot? right) -> bool
+static Pondhawk.Phone.AttendedTransferSnapshot.operator ==(Pondhawk.Phone.AttendedTransferSnapshot? left, Pondhawk.Phone.AttendedTransferSnapshot? right) -> bool
+static Pondhawk.Phone.AudioDevice.operator !=(Pondhawk.Phone.AudioDevice? left, Pondhawk.Phone.AudioDevice? right) -> bool
+static Pondhawk.Phone.AudioDevice.operator ==(Pondhawk.Phone.AudioDevice? left, Pondhawk.Phone.AudioDevice? right) -> bool
+static Pondhawk.Phone.AudioDevicesChanged.operator !=(Pondhawk.Phone.AudioDevicesChanged? left, Pondhawk.Phone.AudioDevicesChanged? right) -> bool
+static Pondhawk.Phone.AudioDevicesChanged.operator ==(Pondhawk.Phone.AudioDevicesChanged? left, Pondhawk.Phone.AudioDevicesChanged? right) -> bool
+static Pondhawk.Phone.AudioDeviceSelection.operator !=(Pondhawk.Phone.AudioDeviceSelection? left, Pondhawk.Phone.AudioDeviceSelection? right) -> bool
+static Pondhawk.Phone.AudioDeviceSelection.operator ==(Pondhawk.Phone.AudioDeviceSelection? left, Pondhawk.Phone.AudioDeviceSelection? right) -> bool
+static Pondhawk.Phone.AudioLevels.Clamped(double input, double output) -> Pondhawk.Phone.AudioLevels
+static Pondhawk.Phone.AudioLevels.operator !=(Pondhawk.Phone.AudioLevels left, Pondhawk.Phone.AudioLevels right) -> bool
+static Pondhawk.Phone.AudioLevels.operator ==(Pondhawk.Phone.AudioLevels left, Pondhawk.Phone.AudioLevels right) -> bool
+static Pondhawk.Phone.AudioLevels.Silent.get -> Pondhawk.Phone.AudioLevels
+static Pondhawk.Phone.BlindTransferSnapshot.operator !=(Pondhawk.Phone.BlindTransferSnapshot? left, Pondhawk.Phone.BlindTransferSnapshot? right) -> bool
+static Pondhawk.Phone.BlindTransferSnapshot.operator ==(Pondhawk.Phone.BlindTransferSnapshot? left, Pondhawk.Phone.BlindTransferSnapshot? right) -> bool
+static Pondhawk.Phone.CallActivity.operator !=(Pondhawk.Phone.CallActivity? left, Pondhawk.Phone.CallActivity? right) -> bool
+static Pondhawk.Phone.CallActivity.operator ==(Pondhawk.Phone.CallActivity? left, Pondhawk.Phone.CallActivity? right) -> bool
+static Pondhawk.Phone.CallAnswered.operator !=(Pondhawk.Phone.CallAnswered? left, Pondhawk.Phone.CallAnswered? right) -> bool
+static Pondhawk.Phone.CallAnswered.operator ==(Pondhawk.Phone.CallAnswered? left, Pondhawk.Phone.CallAnswered? right) -> bool
+static Pondhawk.Phone.CallEnded.operator !=(Pondhawk.Phone.CallEnded? left, Pondhawk.Phone.CallEnded? right) -> bool
+static Pondhawk.Phone.CallEnded.operator ==(Pondhawk.Phone.CallEnded? left, Pondhawk.Phone.CallEnded? right) -> bool
+static Pondhawk.Phone.CallHeld.operator !=(Pondhawk.Phone.CallHeld? left, Pondhawk.Phone.CallHeld? right) -> bool
+static Pondhawk.Phone.CallHeld.operator ==(Pondhawk.Phone.CallHeld? left, Pondhawk.Phone.CallHeld? right) -> bool
+static Pondhawk.Phone.CallId.New() -> Pondhawk.Phone.CallId
+static Pondhawk.Phone.CallId.operator !=(Pondhawk.Phone.CallId left, Pondhawk.Phone.CallId right) -> bool
+static Pondhawk.Phone.CallId.operator ==(Pondhawk.Phone.CallId left, Pondhawk.Phone.CallId right) -> bool
+static Pondhawk.Phone.CallMuted.operator !=(Pondhawk.Phone.CallMuted? left, Pondhawk.Phone.CallMuted? right) -> bool
+static Pondhawk.Phone.CallMuted.operator ==(Pondhawk.Phone.CallMuted? left, Pondhawk.Phone.CallMuted? right) -> bool
+static Pondhawk.Phone.CallQuality.operator !=(Pondhawk.Phone.CallQuality? left, Pondhawk.Phone.CallQuality? right) -> bool
+static Pondhawk.Phone.CallQuality.operator ==(Pondhawk.Phone.CallQuality? left, Pondhawk.Phone.CallQuality? right) -> bool
+static Pondhawk.Phone.CallRecordingPaused.operator !=(Pondhawk.Phone.CallRecordingPaused? left, Pondhawk.Phone.CallRecordingPaused? right) -> bool
+static Pondhawk.Phone.CallRecordingPaused.operator ==(Pondhawk.Phone.CallRecordingPaused? left, Pondhawk.Phone.CallRecordingPaused? right) -> bool
+static Pondhawk.Phone.CallRecordingResumed.operator !=(Pondhawk.Phone.CallRecordingResumed? left, Pondhawk.Phone.CallRecordingResumed? right) -> bool
+static Pondhawk.Phone.CallRecordingResumed.operator ==(Pondhawk.Phone.CallRecordingResumed? left, Pondhawk.Phone.CallRecordingResumed? right) -> bool
+static Pondhawk.Phone.CallRecordingSnapshot.operator !=(Pondhawk.Phone.CallRecordingSnapshot? left, Pondhawk.Phone.CallRecordingSnapshot? right) -> bool
+static Pondhawk.Phone.CallRecordingSnapshot.operator ==(Pondhawk.Phone.CallRecordingSnapshot? left, Pondhawk.Phone.CallRecordingSnapshot? right) -> bool
+static Pondhawk.Phone.CallRecordingStarted.operator !=(Pondhawk.Phone.CallRecordingStarted? left, Pondhawk.Phone.CallRecordingStarted? right) -> bool
+static Pondhawk.Phone.CallRecordingStarted.operator ==(Pondhawk.Phone.CallRecordingStarted? left, Pondhawk.Phone.CallRecordingStarted? right) -> bool
+static Pondhawk.Phone.CallRecordingStopped.operator !=(Pondhawk.Phone.CallRecordingStopped? left, Pondhawk.Phone.CallRecordingStopped? right) -> bool
+static Pondhawk.Phone.CallRecordingStopped.operator ==(Pondhawk.Phone.CallRecordingStopped? left, Pondhawk.Phone.CallRecordingStopped? right) -> bool
+static Pondhawk.Phone.CallResumed.operator !=(Pondhawk.Phone.CallResumed? left, Pondhawk.Phone.CallResumed? right) -> bool
+static Pondhawk.Phone.CallResumed.operator ==(Pondhawk.Phone.CallResumed? left, Pondhawk.Phone.CallResumed? right) -> bool
+static Pondhawk.Phone.CallRinging.operator !=(Pondhawk.Phone.CallRinging? left, Pondhawk.Phone.CallRinging? right) -> bool
+static Pondhawk.Phone.CallRinging.operator ==(Pondhawk.Phone.CallRinging? left, Pondhawk.Phone.CallRinging? right) -> bool
+static Pondhawk.Phone.CallStarted.operator !=(Pondhawk.Phone.CallStarted? left, Pondhawk.Phone.CallStarted? right) -> bool
+static Pondhawk.Phone.CallStarted.operator ==(Pondhawk.Phone.CallStarted? left, Pondhawk.Phone.CallStarted? right) -> bool
+static Pondhawk.Phone.CallTransferCancelled.operator !=(Pondhawk.Phone.CallTransferCancelled? left, Pondhawk.Phone.CallTransferCancelled? right) -> bool
+static Pondhawk.Phone.CallTransferCancelled.operator ==(Pondhawk.Phone.CallTransferCancelled? left, Pondhawk.Phone.CallTransferCancelled? right) -> bool
+static Pondhawk.Phone.CallTransferFailed.operator !=(Pondhawk.Phone.CallTransferFailed? left, Pondhawk.Phone.CallTransferFailed? right) -> bool
+static Pondhawk.Phone.CallTransferFailed.operator ==(Pondhawk.Phone.CallTransferFailed? left, Pondhawk.Phone.CallTransferFailed? right) -> bool
+static Pondhawk.Phone.CallTransferred.operator !=(Pondhawk.Phone.CallTransferred? left, Pondhawk.Phone.CallTransferred? right) -> bool
+static Pondhawk.Phone.CallTransferred.operator ==(Pondhawk.Phone.CallTransferred? left, Pondhawk.Phone.CallTransferred? right) -> bool
+static Pondhawk.Phone.CallTransferStarted.operator !=(Pondhawk.Phone.CallTransferStarted? left, Pondhawk.Phone.CallTransferStarted? right) -> bool
+static Pondhawk.Phone.CallTransferStarted.operator ==(Pondhawk.Phone.CallTransferStarted? left, Pondhawk.Phone.CallTransferStarted? right) -> bool
+static Pondhawk.Phone.CallUnmuted.operator !=(Pondhawk.Phone.CallUnmuted? left, Pondhawk.Phone.CallUnmuted? right) -> bool
+static Pondhawk.Phone.CallUnmuted.operator ==(Pondhawk.Phone.CallUnmuted? left, Pondhawk.Phone.CallUnmuted? right) -> bool
+static Pondhawk.Phone.CommandId.New() -> Pondhawk.Phone.CommandId
+static Pondhawk.Phone.CommandId.operator !=(Pondhawk.Phone.CommandId left, Pondhawk.Phone.CommandId right) -> bool
+static Pondhawk.Phone.CommandId.operator ==(Pondhawk.Phone.CommandId left, Pondhawk.Phone.CommandId right) -> bool
+static Pondhawk.Phone.CommandResult.Accepted(Pondhawk.Phone.CommandId commandId) -> Pondhawk.Phone.CommandResult!
+static Pondhawk.Phone.CommandResult.Accepted<T>(Pondhawk.Phone.CommandId commandId, T value) -> Pondhawk.Phone.CommandResult<T>!
+static Pondhawk.Phone.CommandResult.operator !=(Pondhawk.Phone.CommandResult? left, Pondhawk.Phone.CommandResult? right) -> bool
+static Pondhawk.Phone.CommandResult.operator ==(Pondhawk.Phone.CommandResult? left, Pondhawk.Phone.CommandResult? right) -> bool
+static Pondhawk.Phone.CommandResult.Rejected(Pondhawk.Phone.CommandId commandId, Pondhawk.Phone.PhoneFailure! failure) -> Pondhawk.Phone.CommandResult!
+static Pondhawk.Phone.CommandResult.Rejected<T>(Pondhawk.Phone.CommandId commandId, Pondhawk.Phone.PhoneFailure! failure) -> Pondhawk.Phone.CommandResult<T>!
+static Pondhawk.Phone.CommandResult<T>.operator !=(Pondhawk.Phone.CommandResult<T>? left, Pondhawk.Phone.CommandResult<T>? right) -> bool
+static Pondhawk.Phone.CommandResult<T>.operator ==(Pondhawk.Phone.CommandResult<T>? left, Pondhawk.Phone.CommandResult<T>? right) -> bool
+static Pondhawk.Phone.Core.CoordinatorOptions.operator !=(Pondhawk.Phone.Core.CoordinatorOptions? left, Pondhawk.Phone.Core.CoordinatorOptions? right) -> bool
+static Pondhawk.Phone.Core.CoordinatorOptions.operator ==(Pondhawk.Phone.Core.CoordinatorOptions? left, Pondhawk.Phone.Core.CoordinatorOptions? right) -> bool
+static Pondhawk.Phone.Core.DoNotDisturbPolicy.operator !=(Pondhawk.Phone.Core.DoNotDisturbPolicy? left, Pondhawk.Phone.Core.DoNotDisturbPolicy? right) -> bool
+static Pondhawk.Phone.Core.DoNotDisturbPolicy.operator ==(Pondhawk.Phone.Core.DoNotDisturbPolicy? left, Pondhawk.Phone.Core.DoNotDisturbPolicy? right) -> bool
+static Pondhawk.Phone.Core.OperationDeadlines.operator !=(Pondhawk.Phone.Core.OperationDeadlines? left, Pondhawk.Phone.Core.OperationDeadlines? right) -> bool
+static Pondhawk.Phone.Core.OperationDeadlines.operator ==(Pondhawk.Phone.Core.OperationDeadlines? left, Pondhawk.Phone.Core.OperationDeadlines? right) -> bool
+static Pondhawk.Phone.Core.RecordingPolicy.operator !=(Pondhawk.Phone.Core.RecordingPolicy? left, Pondhawk.Phone.Core.RecordingPolicy? right) -> bool
+static Pondhawk.Phone.Core.RecordingPolicy.operator ==(Pondhawk.Phone.Core.RecordingPolicy? left, Pondhawk.Phone.Core.RecordingPolicy? right) -> bool
+static Pondhawk.Phone.Core.WrapUpPolicy.operator !=(Pondhawk.Phone.Core.WrapUpPolicy? left, Pondhawk.Phone.Core.WrapUpPolicy? right) -> bool
+static Pondhawk.Phone.Core.WrapUpPolicy.operator ==(Pondhawk.Phone.Core.WrapUpPolicy? left, Pondhawk.Phone.Core.WrapUpPolicy? right) -> bool
+static Pondhawk.Phone.DialRequest.operator !=(Pondhawk.Phone.DialRequest? left, Pondhawk.Phone.DialRequest? right) -> bool
+static Pondhawk.Phone.DialRequest.operator ==(Pondhawk.Phone.DialRequest? left, Pondhawk.Phone.DialRequest? right) -> bool
+static Pondhawk.Phone.DoNotDisturbChanged.operator !=(Pondhawk.Phone.DoNotDisturbChanged? left, Pondhawk.Phone.DoNotDisturbChanged? right) -> bool
+static Pondhawk.Phone.DoNotDisturbChanged.operator ==(Pondhawk.Phone.DoNotDisturbChanged? left, Pondhawk.Phone.DoNotDisturbChanged? right) -> bool
+static Pondhawk.Phone.DtmfTone.IsValid(System.TimeSpan? duration) -> bool
+static Pondhawk.Phone.EffectiveAudioDevices.operator !=(Pondhawk.Phone.EffectiveAudioDevices? left, Pondhawk.Phone.EffectiveAudioDevices? right) -> bool
+static Pondhawk.Phone.EffectiveAudioDevices.operator ==(Pondhawk.Phone.EffectiveAudioDevices? left, Pondhawk.Phone.EffectiveAudioDevices? right) -> bool
+static Pondhawk.Phone.EventSequence.None.get -> Pondhawk.Phone.EventSequence
+static Pondhawk.Phone.EventSequence.operator !=(Pondhawk.Phone.EventSequence left, Pondhawk.Phone.EventSequence right) -> bool
+static Pondhawk.Phone.EventSequence.operator <(Pondhawk.Phone.EventSequence left, Pondhawk.Phone.EventSequence right) -> bool
+static Pondhawk.Phone.EventSequence.operator <=(Pondhawk.Phone.EventSequence left, Pondhawk.Phone.EventSequence right) -> bool
+static Pondhawk.Phone.EventSequence.operator ==(Pondhawk.Phone.EventSequence left, Pondhawk.Phone.EventSequence right) -> bool
+static Pondhawk.Phone.EventSequence.operator >(Pondhawk.Phone.EventSequence left, Pondhawk.Phone.EventSequence right) -> bool
+static Pondhawk.Phone.EventSequence.operator >=(Pondhawk.Phone.EventSequence left, Pondhawk.Phone.EventSequence right) -> bool
+static Pondhawk.Phone.HostInstanceId.New() -> Pondhawk.Phone.HostInstanceId
+static Pondhawk.Phone.HostInstanceId.operator !=(Pondhawk.Phone.HostInstanceId left, Pondhawk.Phone.HostInstanceId right) -> bool
+static Pondhawk.Phone.HostInstanceId.operator ==(Pondhawk.Phone.HostInstanceId left, Pondhawk.Phone.HostInstanceId right) -> bool
+static Pondhawk.Phone.ListenerFellBehind.operator !=(Pondhawk.Phone.ListenerFellBehind? left, Pondhawk.Phone.ListenerFellBehind? right) -> bool
+static Pondhawk.Phone.ListenerFellBehind.operator ==(Pondhawk.Phone.ListenerFellBehind? left, Pondhawk.Phone.ListenerFellBehind? right) -> bool
+static Pondhawk.Phone.PhoneActivity.operator !=(Pondhawk.Phone.PhoneActivity? left, Pondhawk.Phone.PhoneActivity? right) -> bool
+static Pondhawk.Phone.PhoneActivity.operator ==(Pondhawk.Phone.PhoneActivity? left, Pondhawk.Phone.PhoneActivity? right) -> bool
+static Pondhawk.Phone.PhoneCallSnapshot.operator !=(Pondhawk.Phone.PhoneCallSnapshot? left, Pondhawk.Phone.PhoneCallSnapshot? right) -> bool
+static Pondhawk.Phone.PhoneCallSnapshot.operator ==(Pondhawk.Phone.PhoneCallSnapshot? left, Pondhawk.Phone.PhoneCallSnapshot? right) -> bool
+static Pondhawk.Phone.PhoneFailure.Create(Pondhawk.Phone.PhoneFailureReason reason, string! message) -> Pondhawk.Phone.PhoneFailure!
+static Pondhawk.Phone.PhoneFailure.operator !=(Pondhawk.Phone.PhoneFailure? left, Pondhawk.Phone.PhoneFailure? right) -> bool
+static Pondhawk.Phone.PhoneFailure.operator ==(Pondhawk.Phone.PhoneFailure? left, Pondhawk.Phone.PhoneFailure? right) -> bool
+static Pondhawk.Phone.PhoneLineSnapshot.operator !=(Pondhawk.Phone.PhoneLineSnapshot? left, Pondhawk.Phone.PhoneLineSnapshot? right) -> bool
+static Pondhawk.Phone.PhoneLineSnapshot.operator ==(Pondhawk.Phone.PhoneLineSnapshot? left, Pondhawk.Phone.PhoneLineSnapshot? right) -> bool
+static Pondhawk.Phone.PhoneLogin.operator !=(Pondhawk.Phone.PhoneLogin? left, Pondhawk.Phone.PhoneLogin? right) -> bool
+static Pondhawk.Phone.PhoneLogin.operator ==(Pondhawk.Phone.PhoneLogin? left, Pondhawk.Phone.PhoneLogin? right) -> bool
+static Pondhawk.Phone.PhoneNotice.operator !=(Pondhawk.Phone.PhoneNotice? left, Pondhawk.Phone.PhoneNotice? right) -> bool
+static Pondhawk.Phone.PhoneNotice.operator ==(Pondhawk.Phone.PhoneNotice? left, Pondhawk.Phone.PhoneNotice? right) -> bool
+static Pondhawk.Phone.PhoneServiceCollectionExtensions.AddPhone(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Pondhawk.Phone.PhoneOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Pondhawk.Phone.PhoneSnapshot.operator !=(Pondhawk.Phone.PhoneSnapshot? left, Pondhawk.Phone.PhoneSnapshot? right) -> bool
+static Pondhawk.Phone.PhoneSnapshot.operator ==(Pondhawk.Phone.PhoneSnapshot? left, Pondhawk.Phone.PhoneSnapshot? right) -> bool
+static Pondhawk.Phone.RegistrationChanged.operator !=(Pondhawk.Phone.RegistrationChanged? left, Pondhawk.Phone.RegistrationChanged? right) -> bool
+static Pondhawk.Phone.RegistrationChanged.operator ==(Pondhawk.Phone.RegistrationChanged? left, Pondhawk.Phone.RegistrationChanged? right) -> bool
+static Pondhawk.Phone.RegistrationRequest.operator !=(Pondhawk.Phone.RegistrationRequest? left, Pondhawk.Phone.RegistrationRequest? right) -> bool
+static Pondhawk.Phone.RegistrationRequest.operator ==(Pondhawk.Phone.RegistrationRequest? left, Pondhawk.Phone.RegistrationRequest? right) -> bool
+static Pondhawk.Phone.RegistrationSnapshot.operator !=(Pondhawk.Phone.RegistrationSnapshot? left, Pondhawk.Phone.RegistrationSnapshot? right) -> bool
+static Pondhawk.Phone.RegistrationSnapshot.operator ==(Pondhawk.Phone.RegistrationSnapshot? left, Pondhawk.Phone.RegistrationSnapshot? right) -> bool
+static Pondhawk.Phone.RemoteParty.operator !=(Pondhawk.Phone.RemoteParty? left, Pondhawk.Phone.RemoteParty? right) -> bool
+static Pondhawk.Phone.RemoteParty.operator ==(Pondhawk.Phone.RemoteParty? left, Pondhawk.Phone.RemoteParty? right) -> bool
+static Pondhawk.Phone.TransferId.New() -> Pondhawk.Phone.TransferId
+static Pondhawk.Phone.TransferId.operator !=(Pondhawk.Phone.TransferId left, Pondhawk.Phone.TransferId right) -> bool
+static Pondhawk.Phone.TransferId.operator ==(Pondhawk.Phone.TransferId left, Pondhawk.Phone.TransferId right) -> bool
+static Pondhawk.Phone.TwoLinePolicy.operator !=(Pondhawk.Phone.TwoLinePolicy? left, Pondhawk.Phone.TwoLinePolicy? right) -> bool
+static Pondhawk.Phone.TwoLinePolicy.operator ==(Pondhawk.Phone.TwoLinePolicy? left, Pondhawk.Phone.TwoLinePolicy? right) -> bool
+static Pondhawk.Phone.WrapUpEnded.operator !=(Pondhawk.Phone.WrapUpEnded? left, Pondhawk.Phone.WrapUpEnded? right) -> bool
+static Pondhawk.Phone.WrapUpEnded.operator ==(Pondhawk.Phone.WrapUpEnded? left, Pondhawk.Phone.WrapUpEnded? right) -> bool
+static Pondhawk.Phone.WrapUpExtended.operator !=(Pondhawk.Phone.WrapUpExtended? left, Pondhawk.Phone.WrapUpExtended? right) -> bool
+static Pondhawk.Phone.WrapUpExtended.operator ==(Pondhawk.Phone.WrapUpExtended? left, Pondhawk.Phone.WrapUpExtended? right) -> bool
+static Pondhawk.Phone.WrapUpSnapshot.operator !=(Pondhawk.Phone.WrapUpSnapshot? left, Pondhawk.Phone.WrapUpSnapshot? right) -> bool
+static Pondhawk.Phone.WrapUpSnapshot.operator ==(Pondhawk.Phone.WrapUpSnapshot? left, Pondhawk.Phone.WrapUpSnapshot? right) -> bool
+static Pondhawk.Phone.WrapUpStarted.operator !=(Pondhawk.Phone.WrapUpStarted? left, Pondhawk.Phone.WrapUpStarted? right) -> bool
+static Pondhawk.Phone.WrapUpStarted.operator ==(Pondhawk.Phone.WrapUpStarted? left, Pondhawk.Phone.WrapUpStarted? right) -> bool
+static readonly Pondhawk.Phone.DtmfTone.DefaultDuration -> System.TimeSpan
+static readonly Pondhawk.Phone.DtmfTone.MaximumDuration -> System.TimeSpan
+static readonly Pondhawk.Phone.DtmfTone.MinimumDuration -> System.TimeSpan
+virtual Pondhawk.Phone.CallActivity.Equals(Pondhawk.Phone.CallActivity? other) -> bool
+virtual Pondhawk.Phone.CommandResult.<Clone>$() -> Pondhawk.Phone.CommandResult!
+virtual Pondhawk.Phone.CommandResult.EqualityContract.get -> System.Type!
+virtual Pondhawk.Phone.CommandResult.Equals(Pondhawk.Phone.CommandResult? other) -> bool
+virtual Pondhawk.Phone.CommandResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Pondhawk.Phone.PhoneActivity.EqualityContract.get -> System.Type!
+virtual Pondhawk.Phone.PhoneActivity.Equals(Pondhawk.Phone.PhoneActivity? other) -> bool
+virtual Pondhawk.Phone.PhoneActivity.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override Pondhawk.Phone.AccountId.Equals(object obj) -> bool
+~override Pondhawk.Phone.AudioLevels.Equals(object obj) -> bool
+~override Pondhawk.Phone.AudioLevels.ToString() -> string
+~override Pondhawk.Phone.CallId.Equals(object obj) -> bool
+~override Pondhawk.Phone.CommandId.Equals(object obj) -> bool
+~override Pondhawk.Phone.EventSequence.Equals(object obj) -> bool
+~override Pondhawk.Phone.HostInstanceId.Equals(object obj) -> bool
+~override Pondhawk.Phone.TransferId.Equals(object obj) -> bool
