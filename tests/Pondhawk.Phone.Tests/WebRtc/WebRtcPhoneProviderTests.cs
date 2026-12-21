@@ -103,6 +103,116 @@ public sealed class WebRtcPhoneProviderTests : IAsyncDisposable
         Events().OfType<RegistrationStateChangedEvent>().Count().ShouldBe(1);
     }
 
+    // ---------------------------------------------------------------------
+    // Is this still the newest sign-in?
+    // ---------------------------------------------------------------------
+
+    [Fact]
+    public async Task Every_registration_after_the_first_asks_the_app_first()
+    {
+        var asked = 0;
+        await RegisterAsync(isCurrent: _ => { Interlocked.Increment(ref asked); return Task.FromResult(true); });
+        asked.ShouldBe(0, "the login was just given");
+        LastRegistration().State.ShouldBe(RegistrationState.Registered);
+
+        // The minute's check, JsSIP's renewal, a new connection, and the page waking up.
+        _time.Advance(TimeSpan.FromMinutes(1));
+        await UntilAsync(() => Refreshes() == 2);
+
+        foreach (var type in new[] { "expiring", "connected", "wake" })
+        {
+            var before = Refreshes();
+            _engine.Report(new EngineEvent { Type = type });
+            await UntilAsync(() => Refreshes() == before + 1);
+        }
+
+        asked.ShouldBe(4);
+        LastRegistration().State.ShouldBe(RegistrationState.Registered);
+    }
+
+    [Fact]
+    public async Task A_newer_sign_in_elsewhere_stops_this_phone()
+    {
+        var current = true;
+        await RegisterAsync(isCurrent: _ => Task.FromResult(current));
+
+        current = false;
+        _time.Advance(TimeSpan.FromMinutes(1));
+        await UntilAsync(() => LastRegistration().State == RegistrationState.Failed);
+
+        LastRegistration().Failure!.Reason.ShouldBe(PhoneFailureReason.InUseElsewhere);
+        _engine.Operations.ShouldContain("unregister");
+        _engine.Operations.Count(o => o == "refresh").ShouldBe(1, "it never takes the extension back");
+
+        _engine.Report(new EngineEvent { Type = "connected" });
+        _time.Advance(TimeSpan.FromMinutes(10));
+        _engine.Operations.Count(o => o == "refresh").ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task When_the_app_cannot_answer_the_phone_keeps_its_calls(bool slow)
+    {
+        // An app server that is down, or slow, must not stop the calls.
+        await RegisterAsync(isCurrent: async token =>
+        {
+            if (!slow)
+            {
+                throw new HttpRequestException("The app's server cannot be reached.");
+            }
+
+            await Task.Delay(Timeout.Infinite, token);
+            return false;
+        });
+
+        _time.Advance(TimeSpan.FromMinutes(1));
+
+        if (slow)
+        {
+            await Task.Delay(50, Token);
+            Refreshes().ShouldBe(1, "still waiting for the answer");
+            _time.Advance(TimeSpan.FromSeconds(5));
+        }
+
+        await UntilAsync(() => Refreshes() == 2);
+        LastRegistration().State.ShouldBe(RegistrationState.Registered);
+    }
+
+    [Fact]
+    public async Task The_address_in_the_login_comes_first()
+    {
+        await RegisterAsync(server: "wss://other.example.test:8089/ws");
+        _engine.Registered!.Server.ShouldBe("wss://other.example.test:8089/ws");
+    }
+
+    [Fact]
+    public async Task A_login_without_an_address_is_refused()
+    {
+        await using var provider = new WebRtcPhoneProvider(_engine, new WebRtcPhoneOptions(), _time);
+        await provider.StartAsync(new ProviderStartOptions(), Token);
+
+        var result = await provider.RegisterAsync(
+            AccountId.Primary,
+            new ProviderRegistrationOptions { UserName = "110", Domain = "pbx.example.test", Password = "secret" },
+            Token);
+
+        result.Accepted.ShouldBeFalse();
+        _engine.Operations.ShouldBeEmpty();
+    }
+
+    private int Refreshes() => _engine.Operations.Count(o => o == "refresh");
+
+    private static async Task UntilAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 500 && !condition(); i++)
+        {
+            await Task.Delay(10, Token);
+        }
+
+        condition().ShouldBeTrue();
+    }
+
     [Fact]
     public async Task A_phone_open_in_another_tab_or_without_a_microphone_says_so()
     {
@@ -356,7 +466,10 @@ public sealed class WebRtcPhoneProviderTests : IAsyncDisposable
 
     private Task StartAsync() => _provider.StartAsync(new ProviderStartOptions(), Token);
 
-    private async Task RegisterAsync(int maximumRetries = 0)
+    private async Task RegisterAsync(
+        int maximumRetries = 0,
+        Func<CancellationToken, Task<bool>>? isCurrent = null,
+        string? server = null)
     {
         await StartAsync();
 
@@ -369,6 +482,8 @@ public sealed class WebRtcPhoneProviderTests : IAsyncDisposable
                 Password = "secret",
                 RetryInterval = RetryInterval,
                 MaximumRetries = maximumRetries,
+                IsCurrent = isCurrent,
+                ServerAddress = server,
             },
             Token);
 

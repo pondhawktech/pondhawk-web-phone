@@ -15,4 +15,7 @@ internal static partial class WebRtcLog
 
     [LoggerMessage(EventId = 5002, Level = LogLevel.Error, Message = "Dropped a {EventType}: the runtime is not reading events.")]
     public static partial void Dropped(ILogger logger, string eventType);
+
+    [LoggerMessage(EventId = 5003, Level = LogLevel.Warning, Message = "The app could not say whether this is still the newest sign-in. Registering anyway.")]
+    public static partial void CurrentCheckFailed(ILogger logger, Exception exception);
 }

@@ -1,6 +1,6 @@
 # Plan: automatic provisioning
 
-Status: **decided with the owner 2026-12-21; not started.** Each agent gets a web phone extension without anyone typing a
+Status: **decided with the owner 2026-12-21; step 2 done.** Each agent gets a web phone extension without anyone typing a
 login, and loses it when they stop being an agent. The host app controls all of it.
 
 ## Decisions
@@ -47,10 +47,16 @@ short-lived tokens. That is why each user has their own extension, and why it is
 ## Changes
 
 **`Pondhawk.Phone` (version 0.2.0: the registration API changes)**
-- A `PhoneLogin` (address, extension, domain, password, display name, sign-in id), and a login source the app supplies:
-  a function that returns the current login. The phone calls it when it starts and as in steps 3 and 4.
-- The address moves from `WebRtcPhoneOptions.Server` into the login.
-- A registration state for "in use elsewhere", and its text in the Blazor package.
+- Done: `PhoneLogin` (address, extension, domain, password, display name, sign-in id) and `IPhoneLoginSource`, which the
+  app implements: `GetLoginAsync`, and `IsCurrentAsync` for step 3. `PhoneSignIn` registers with it, and asks for the
+  login once more after a refusal (step 4), only trying a login that differs.
+- Done: the address comes with the login (`RegistrationRequest.Server`). `WebRtcPhoneOptions.Server` stays, optional, for
+  an app with one PBX.
+- Done: the failure reason `InUseElsewhere`, shown as "In use on another computer".
+- Done: every registration after the first goes through the provider, which asks first: the minute's check, JsSIP's
+  renewal, a new connection after a dropped one, and the page waking up. JsSIP no longer registers by itself. If the app
+  can't answer within 5 s, the phone registers anyway.
+- The simulator can renew a registration (`RenewRegistrationAsync`), which asks the same question.
 
 **`Pondhawk.Phone.Provisioning` (new, for the app's ASP.NET Core server)**
 - Create and delete an agent's extension through the PBX service, signed with the server's IAM role.
@@ -69,8 +75,8 @@ short-lived tokens. That is why each user has their own extension, and why it is
 
 ## Steps
 
-1. Issue on pondhawk-pbx for the provisioning service and the test range. It can be built while steps 2 and 3 go on.
-2. The phone: login source, address in the login, one more try after a refusal, "in use elsewhere". Tested with the
+1. Issue on pondhawk-pbx for the provisioning service and the test range: pondhawk-pbx issue 16.
+2. Done: the phone: login source, address in the login, one more try after a refusal, "in use elsewhere". Tested with the
    simulator.
 3. The provisioning package, tested against a fake PBX service.
 4. The demo's server, then the full test on the PBX: create, sign in, second computer takes over, delete.

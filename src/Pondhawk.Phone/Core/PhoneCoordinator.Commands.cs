@@ -149,6 +149,8 @@ public sealed partial class PhoneCoordinator
             Password = request.Password,
             DisplayName = request.DisplayName,
             AuthorizationName = request.AuthorizationName,
+            ServerAddress = request.Server?.AbsoluteUri,
+            IsCurrent = request.IsCurrent,
         };
 
         _metrics.RegistrationAttempted();

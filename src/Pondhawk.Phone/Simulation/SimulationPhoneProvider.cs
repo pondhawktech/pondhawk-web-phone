@@ -35,6 +35,7 @@ public sealed partial class SimulationPhoneProvider : IPhoneProvider, IAudioDevi
     private readonly Lock _gate = new();
     private readonly Dictionary<string, SimulatedCall> _calls = new(StringComparer.Ordinal);
     private readonly List<SimulatedFault> _faults = [];
+    private readonly Dictionary<AccountId, ProviderRegistrationOptions> _logins = [];
     private readonly List<ITimer> _timers = [];
     private readonly List<SimulationHistoryEntry> _history = [];
 
@@ -180,6 +181,11 @@ public sealed partial class SimulationPhoneProvider : IPhoneProvider, IAudioDevi
     {
         ArgumentNullException.ThrowIfNull(options);
         Record("Register", null, accountId.Value);
+
+        lock (_gate)
+        {
+            _logins[accountId] = options;
+        }
 
         if (TryFault(SimulatedOperation.Register, out var fault))
         {

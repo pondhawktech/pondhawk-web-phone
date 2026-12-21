@@ -98,7 +98,12 @@ internal sealed class FakeEngine : IWebRtcEngine
     {
         switch (operation)
         {
-            case "register" or "refresh":
+            // phone.js connects, and the provider then asks for the registration.
+            case "register":
+                Report(new EngineEvent { Type = "connected" });
+                break;
+
+            case "refresh":
                 Report(new EngineEvent { Type = "registered" });
                 break;
 

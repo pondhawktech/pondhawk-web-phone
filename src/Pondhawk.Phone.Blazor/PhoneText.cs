@@ -50,6 +50,8 @@ internal static class PhoneText
             RegistrationState.Registered or RegistrationState.Refreshing => "Ready",
             RegistrationState.Starting or RegistrationState.Registering => "Connecting…",
             RegistrationState.Retrying => "No connection. Trying again…",
+            RegistrationState.Failed when registration.Failure?.Reason == PhoneFailureReason.InUseElsewhere =>
+                "In use on another computer",
             RegistrationState.Failed => registration.Failure?.Message ?? "Could not connect",
             _ => "Not connected",
         },

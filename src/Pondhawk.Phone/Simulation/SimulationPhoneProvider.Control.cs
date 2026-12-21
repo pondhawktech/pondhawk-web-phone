@@ -90,6 +90,51 @@ public sealed partial class SimulationPhoneProvider
         EmitRegistration(accountId, state, failure);
     }
 
+    /// <summary>
+    /// Registers again, as the real phone does each minute. With <see cref="RegistrationRequest.IsCurrent"/>, it asks
+    /// first, and stops with <see cref="PhoneFailureReason.InUseElsewhere"/> when the app says no.
+    /// </summary>
+    /// <param name="accountId">The identity.</param>
+    public async Task RenewRegistrationAsync(AccountId accountId)
+    {
+        Control("RenewRegistration", null, accountId.Value);
+        ProviderRegistrationOptions? login;
+
+        lock (_gate)
+        {
+            login = _logins.GetValueOrDefault(accountId);
+        }
+
+        if (login?.IsCurrent is not { } isCurrent)
+        {
+            return;
+        }
+
+        bool current;
+
+        try
+        {
+            current = await isCurrent(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            current = true; // As the real phone: an app that cannot answer does not stop the calls.
+        }
+
+        if (!current)
+        {
+            lock (_gate)
+            {
+                _logins.Remove(accountId);
+            }
+
+            EmitRegistration(
+                accountId,
+                RegistrationState.Failed,
+                Failure(PhoneFailureReason.InUseElsewhere, "This phone is in use on another computer."));
+        }
+    }
+
     /// <summary>Replaces the set of audio devices, as a plug or an unplug would.</summary>
     /// <param name="devices">The devices now present.</param>
     public void SetAudioDevices(IReadOnlyList<AudioDevice> devices)

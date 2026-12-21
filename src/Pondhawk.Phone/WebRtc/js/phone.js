@@ -186,7 +186,7 @@ export function createPhone(dotnet) {
         authorization_user: options.authorizationUser ?? undefined,
         display_name: options.displayName ?? undefined,
         user_agent: options.userAgent ?? undefined,
-        register: true,
+        register: false, // every registration goes through the provider, which may ask the app first
         register_expires: options.expires,
         connection_recovery_min_interval: 2,
         connection_recovery_max_interval: Math.max(2, options.retry),
@@ -201,6 +201,11 @@ export function createPhone(dotnet) {
 
     const on = (name, handler) => ua.on(name, e => { if (mine === generation) handler(e); });
     let reconnected = false;
+    // JsSIP registers by itself on a new connection once it has registered. Turning that off here, before it
+    // does, sends nothing: the closed connection already ended the registration.
+    on('connected', () => { ua.unregister(); emit({ type: 'connected' }); });
+    // With a listener, JsSIP leaves renewing to it.
+    on('registrationExpiring', () => emit({ type: 'expiring' }));
     on('registered', () => {
       emit({ type: 'registered' });
       if (reconnected) announceCalls();
@@ -339,7 +344,7 @@ export function createPhone(dotnet) {
   // ---- Page events ----
 
   const onDevices = () => devicesChanged().catch(() => {});
-  const onWake = () => { if (document.visibilityState === 'visible' && ua) operations.refresh(); };
+  const onWake = () => { if (document.visibilityState === 'visible' && ua) emit({ type: 'wake' }); };
   const onLeave = () => ua?.stop();
   navigator.mediaDevices?.addEventListener('devicechange', onDevices);
   document.addEventListener('visibilitychange', onWake);

@@ -82,7 +82,22 @@ public sealed record RegistrationRequest(
     string Domain,
     [property: Sensitive] string Password,
     string? DisplayName = null,
-    string? AuthorizationName = null);
+    string? AuthorizationName = null)
+{
+    /// <summary>
+    /// Where the PBX is: for WebRTC, its secure WebSocket, such as <c>wss://pbx.example.com:8089/ws</c>.
+    /// <see langword="null"/> uses the provider's own setting.
+    /// </summary>
+    public Uri? Server { get; init; }
+
+    /// <summary>
+    /// Asked before each registration after the first: is this still the user's newest sign-in? When it says no, the
+    /// phone unregisters and fails with <see cref="PhoneFailureReason.InUseElsewhere"/>, so that two computers do
+    /// not take the extension from each other. When it cannot answer, the phone registers: an app server that is
+    /// down must not stop the calls. <see langword="null"/> never asks.
+    /// </summary>
+    public Func<CancellationToken, Task<bool>>? IsCurrent { get; init; }
+}
 
 /// <summary>
 /// How registration is kept alive.

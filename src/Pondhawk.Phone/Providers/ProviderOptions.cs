@@ -108,7 +108,9 @@ public sealed record ProviderRegistrationOptions
     /// <summary>The SIP domain.</summary>
     public required string Domain { get; init; }
 
-    /// <summary>The registrar to use, when it differs from the domain.</summary>
+    /// <summary>
+    /// The registrar to use, when it differs from the domain. For WebRTC, the PBX's secure WebSocket.
+    /// </summary>
     public string? ServerAddress { get; init; }
 
     /// <summary>The registrar port, or zero for the default.</summary>
@@ -123,6 +125,11 @@ public sealed record ProviderRegistrationOptions
 
     /// <summary>The display name presented to called parties.</summary>
     public string? DisplayName { get; init; }
+
+    /// <summary>
+    /// Asked before each registration after the first. See <see cref="RegistrationRequest.IsCurrent"/>.
+    /// </summary>
+    public Func<CancellationToken, Task<bool>>? IsCurrent { get; init; }
 
     /// <summary>How long a registration should last before it is refreshed.</summary>
     public TimeSpan Expiry { get; init; } = TimeSpan.FromMinutes(5);

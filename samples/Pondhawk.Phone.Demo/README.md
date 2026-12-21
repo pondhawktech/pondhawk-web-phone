@@ -26,10 +26,29 @@ packages), then one package. It brings `Pondhawk.Phone`, which makes the calls:
 ```csharp
 builder.Services.AddPhoneUi();
 builder.Services.AddSingleton<IPhoneClient>(services => new InProcessPhoneClient(new WebRtcPhoneProvider(
-    services.GetRequiredService<IJSRuntime>(), new WebRtcPhoneOptions { Server = new Uri("wss://…/ws") })));
+    services.GetRequiredService<IJSRuntime>(), new WebRtcPhoneOptions())));
 ```
 
-After the app is built, connect and register (see `StartPhoneAsync` in `Program.cs`). Then, in the layout and outside the page body:
+After the app is built, connect, and sign the phone in with the login your app's server gives for the signed-in user:
+
+```csharp
+await phone.ConnectAsync();
+await new PhoneSignIn(phone, loginSource).StartAsync();
+```
+
+`loginSource` is an `IPhoneLoginSource` the app writes (the demo's is `DemoLogin` in `Program.cs`):
+
+- `GetLoginAsync` returns the PBX's address, the extension, its password and a sign-in id, or null when the user has no
+  phone. Ask the app's server for it; don't keep it in the browser.
+- `IsCurrentAsync` says whether that sign-in is still the user's newest. The phone asks before each registration after the
+  first, and stops with "In use on another computer" when it isn't, so that two computers don't take turns with the calls.
+  Throw when the server can't be reached: the phone then keeps its calls.
+- When the PBX refuses the login, the phone asks for it once more. A different login is tried; the same one is not, because
+  the PBX blocks an address that repeats a refused login.
+
+See [docs/provisioning-plan.md](../../docs/provisioning-plan.md) for how the app's server makes the logins.
+
+Then, in the layout and outside the page body:
 
 ```razor
 <SoftPhone OnIncomingCall="call => Navigation.NavigateTo($"caller/{call.RemoteParty.Number}")" />

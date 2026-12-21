@@ -42,7 +42,7 @@ if (login is null)
 else
 {
     builder.Services.AddSingleton<IPhoneClient>(services => new InProcessPhoneClient(new WebRtcPhoneProvider(
-        services.GetRequiredService<IJSRuntime>(), new WebRtcPhoneOptions { Server = login.Server }), options));
+        services.GetRequiredService<IJSRuntime>(), new WebRtcPhoneOptions()), options));
 }
 
 builder.Services.AddSingleton(services => new Recordings(
@@ -69,13 +69,26 @@ static async Task<Login?> LoadLoginAsync(Uri address)
 static async Task StartPhoneAsync(IPhoneClient phone, Login? login)
 {
     await phone.ConnectAsync();
-    await phone.RegisterAsync(new RegistrationRequest(
-        AccountId.Primary, login?.Extension ?? "110", login?.Domain ?? "simulated", login?.Password ?? "none"));
+    await new PhoneSignIn(phone, new DemoLogin(login)).StartAsync();
 }
 
 namespace Pondhawk.Phone.Demo
 {
     internal sealed record Login(Uri Server, string Domain, string Extension, string Password, bool RecordIncoming);
+
+    /// <summary>
+    /// The login from serve.mjs, which has one user and one sign-in. A real app asks its server, which knows who is
+    /// signed in and which of their sign-ins is the newest.
+    /// </summary>
+    internal sealed class DemoLogin(Login? login) : IPhoneLoginSource
+    {
+        public Task<PhoneLogin?> GetLoginAsync(CancellationToken cancellationToken) => Task.FromResult<PhoneLogin?>(
+            login is null
+                ? new PhoneLogin(new Uri("wss://simulated.invalid/ws"), "110", "simulated", "none")
+                : new PhoneLogin(login.Server, login.Extension, login.Domain, login.Password));
+
+        public Task<bool> IsCurrentAsync(PhoneLogin current, CancellationToken cancellationToken) => Task.FromResult(true);
+    }
 
     [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
     [JsonSerializable(typeof(Login))]

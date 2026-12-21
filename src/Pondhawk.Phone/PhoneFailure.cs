@@ -80,7 +80,10 @@ public enum PhoneFailureReason
     OriginalCallRecoveryFailed = 20,
 
     /// <summary>The failure could not be normalized.</summary>
-    Unknown = 21
+    Unknown = 21,
+
+    /// <summary>The same user signed in on another computer, which now takes the calls.</summary>
+    InUseElsewhere = 22
 }
 
 /// <summary>

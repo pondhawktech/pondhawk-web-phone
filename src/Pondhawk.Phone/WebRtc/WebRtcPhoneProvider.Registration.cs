@@ -8,9 +8,10 @@ namespace Pondhawk.Phone.WebRtc;
 /// Registration, and the retry loop that belongs to the provider (D-2).
 /// </summary>
 /// <remarks>
-/// JsSIP connects the WebSocket again by itself, and registers when it does. What it does not do is
-/// register again after the PBX answers with an error, or notice a connection that is dead but not
-/// closed. Both are here.
+/// JsSIP connects the WebSocket again by itself. What it does not do is register again after the PBX
+/// answers with an error, or notice a connection that is dead but not closed. Both are here. Every
+/// registration after the first also comes here (<see cref="Renew"/>), because the app may have to
+/// say first whether this is still the user's newest sign-in.
 /// </remarks>
 public sealed partial class WebRtcPhoneProvider
 {
@@ -25,6 +26,14 @@ public sealed partial class WebRtcPhoneProvider
         public RegistrationState State { get; set; } = RegistrationState.Unregistered;
 
         public int Attempts { get; set; }
+
+        /// <summary>Whether the PBX has accepted this login once, after which the app is asked first.</summary>
+        public bool Accepted { get; set; }
+
+        public bool Asking { get; set; }
+
+        /// <summary>Changes with each register and unregister, so that a late answer from the app is ignored.</summary>
+        public int Generation { get; set; }
     }
 
     /// <inheritdoc />
@@ -41,12 +50,24 @@ public sealed partial class WebRtcPhoneProvider
             _registration.Options = options;
             _registration.Wanted = true;
             _registration.Attempts = 0;
+            _registration.Accepted = false;
+            _registration.Generation++;
             _registration.State = RegistrationState.Registering;
             SetTimer(null);
         }
 
+        if ((options.ServerAddress ?? _options.Server?.AbsoluteUri) is not { } server)
+        {
+            lock (_gate)
+            {
+                GiveUp(PhoneFailure.Create(PhoneFailureReason.InvalidState, "The login does not say where the PBX is."));
+            }
+
+            return ProviderOperationResult.Refused(PhoneFailureReason.InvalidState, "The login does not say where the PBX is.");
+        }
+
         var request = new EngineRegistration(
-            _options.Server.AbsoluteUri,
+            server,
             options.Domain,
             options.UserName,
             options.Password,
@@ -76,6 +97,7 @@ public sealed partial class WebRtcPhoneProvider
         lock (_gate)
         {
             _registration.Wanted = false;
+            _registration.Generation++;
             SetTimer(null);
         }
 
@@ -98,8 +120,13 @@ public sealed partial class WebRtcPhoneProvider
 
         switch (e.Type)
         {
+            case "connected" or "expiring" or "wake":
+                Renew();
+                break;
+
             case "registered":
                 _registration.Attempts = 0;
+                _registration.Accepted = true;
                 SetTimer(_options.ConnectionCheckInterval);
 
                 // Also reported each time the registration is renewed, which is not news.
@@ -187,15 +214,75 @@ public sealed partial class WebRtcPhoneProvider
     {
         lock (_gate)
         {
-            if (!_registration.Wanted)
-            {
-                return;
-            }
+            // Both a retry and a check: registering again is how a SIP phone asks "are you there?".
+            // The reply, or the lack of one, arrives as an event and sets the timer again.
+            Renew();
+        }
+    }
+
+    /// <summary>Registers again, after asking the app whether this is still the user's newest sign-in.</summary>
+    private void Renew()
+    {
+        var registration = _registration;
+
+        if (!registration.Wanted || registration.Asking)
+        {
+            return;
         }
 
-        // Both a retry and a check: registering again is how a SIP phone asks "are you there?".
-        // The reply, or the lack of one, arrives as an event and sets the timer again.
-        Send("refresh");
+        if (!registration.Accepted || registration.Options?.IsCurrent is not { } isCurrent)
+        {
+            Send("refresh");
+            return;
+        }
+
+        registration.Asking = true;
+        var generation = registration.Generation;
+        _ = Task.Run(async () =>
+        {
+            var current = await AskAsync(isCurrent).ConfigureAwait(false);
+
+            lock (_gate)
+            {
+                registration.Asking = false;
+
+                if (!registration.Wanted || generation != registration.Generation || current is null)
+                {
+                    return;
+                }
+
+                if (current.Value)
+                {
+                    Send("refresh");
+                }
+                else
+                {
+                    GiveUp(PhoneFailure.Create(PhoneFailureReason.InUseElsewhere, "This phone is in use on another computer."));
+                    Send("unregister");
+                }
+            }
+        });
+    }
+
+    /// <returns>The app's answer; true when it cannot answer; null when the phone is stopping.</returns>
+    private async Task<bool?> AskAsync(Func<CancellationToken, Task<bool>> isCurrent)
+    {
+        using var timeout = new CancellationTokenSource(_options.CurrentCheckTimeout, _time);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token, timeout.Token);
+
+        try
+        {
+            return await isCurrent(deadline.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (_shutdown.IsCancellationRequested)
+        {
+            return null;
+        }
+        catch (Exception exception)
+        {
+            WebRtcLog.CurrentCheckFailed(_logger, exception);
+            return true;
+        }
     }
 
     private void SetTimer(TimeSpan? delay) =>
