@@ -11,7 +11,11 @@ namespace Pondhawk.Phone.Provisioning;
 /// <param name="AccessKey">The access key id.</param>
 /// <param name="SecretKey">The secret access key.</param>
 /// <param name="SessionToken">The session token of temporary credentials, such as a role's.</param>
-internal sealed record AwsCredentials(string AccessKey, string SecretKey, string? SessionToken);
+internal sealed record AwsCredentials(string AccessKey, string SecretKey, string? SessionToken)
+{
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => "AwsCredentials { *** }";
+}
 
 /// <summary>
 /// The proof the PBX's provisioning service asks for: a signed <c>sts:GetCallerIdentity</c> request, which the service

@@ -11,7 +11,8 @@ namespace Pondhawk.Phone.Provisioning;
 
 /// <summary>
 /// The two addresses the browser's phone calls, for the user who is signed in to the app:
-/// <c>POST {prefix}/sign-in</c> gives the login, and <c>GET {prefix}/sign-in/{id}</c> says whether it is still the newest:
+/// <c>POST {prefix}/sign-in</c> gives the login, <c>POST {prefix}/sign-in/{id}/claim</c> makes it the newest once its
+/// phone has registered, and <c>GET {prefix}/sign-in/{id}</c> says whether it is still the newest:
 /// 404 when the user no longer has an extension, so that the phone is refused by the PBX and stops for that reason.
 /// </summary>
 /// <remarks>
@@ -28,7 +29,12 @@ public static class PhoneLoginEndpoints
         this IServiceCollection services,
         Action<PhoneProvisioningOptions> configure)
     {
-        services.Configure(configure);
+        services.AddOptions<PhoneProvisioningOptions>()
+            .Configure(configure)
+            .Validate(o => o.Server is { Scheme: "wss" }, "Phone: Server must be the PBX's wss:// address.")
+            .Validate(o => !string.IsNullOrWhiteSpace(o.Domain), "Phone: Domain must be set.")
+            .Validate(o => new PasswordProtector(o.MasterKeys, o.CurrentMasterKey) is not null, "Phone: the master keys are not usable.")
+            .ValidateOnStart();
         services.AddSingleton<AgentPhones>();
         return services;
     }
@@ -64,6 +70,11 @@ public static class PhoneLoginEndpoints
             await phones.SignInAsync(userId(http.User)!, displayName(http.User), cancellationToken).ConfigureAwait(false) is { } login
                 ? Results.Json(login, ProvisioningJson.Default.PhoneLoginResponse)
                 : Results.NoContent());
+
+        group.MapPost("/sign-in/{id}/claim", async (string id, HttpContext http, AgentPhones phones, CancellationToken cancellationToken) =>
+            await phones.ClaimAsync(userId(http.User)!, id, cancellationToken).ConfigureAwait(false)
+                ? Results.NoContent()
+                : Results.NotFound());
 
         group.MapGet("/sign-in/{id}", async (string id, HttpContext http, AgentPhones phones, CancellationToken cancellationToken) =>
             await phones.IsNewestAsync(userId(http.User)!, id, cancellationToken).ConfigureAwait(false) is { } newest

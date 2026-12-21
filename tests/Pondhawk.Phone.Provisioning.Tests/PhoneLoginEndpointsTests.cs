@@ -42,9 +42,13 @@ public sealed class PhoneLoginEndpointsTests : IAsyncDisposable
         first.UserName.ShouldBe("900");
         first.Password.ShouldBe(_pbx.Extensions["900"].Password);
         first.DisplayName.ShouldBe("Ann Lee");
+        await source.ClaimAsync(first, Token);
         (await source.IsCurrentAsync(first, Token)).ShouldBeTrue();
 
         var second = (await source.GetLoginAsync(Token))!;
+        (await source.IsCurrentAsync(first, Token)).ShouldBeTrue("a second tab that never registers takes nothing");
+
+        await source.ClaimAsync(second, Token);
         (await source.IsCurrentAsync(first, Token)).ShouldBeFalse();
         (await source.IsCurrentAsync(second, Token)).ShouldBeTrue();
     }

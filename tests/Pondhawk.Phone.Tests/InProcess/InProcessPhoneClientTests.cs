@@ -146,4 +146,17 @@ public sealed class InProcessPhoneClientTests : IAsyncDisposable
         await phone.DisposeAsync();
         await Should.NotThrowAsync(async () => await phone.DisposeAsync());
     }
+
+    [Fact]
+    public async Task An_event_handler_that_throws_does_not_stop_the_phone()
+    {
+        await using var provider = new SimulationPhoneProvider();
+        await using var phone = new InProcessPhoneClient(provider);
+        phone.SnapshotChanged += (_, _) => throw new InvalidOperationException("The app's handler is broken.");
+        await phone.ConnectAsync(TestContext.Current.CancellationToken);
+
+        (await phone.SetDoNotDisturbAsync(true, TestContext.Current.CancellationToken)).IsAccepted.ShouldBeTrue();
+        (await phone.SetDoNotDisturbAsync(false, TestContext.Current.CancellationToken)).IsAccepted.ShouldBeTrue();
+        phone.CurrentSnapshot!.DoNotDisturb.ShouldBeFalse();
+    }
 }

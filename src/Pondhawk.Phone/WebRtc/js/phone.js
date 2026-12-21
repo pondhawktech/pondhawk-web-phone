@@ -41,7 +41,7 @@ function microphoneProblem(error) {
 export function createPhone(dotnet) {
   const calls = new Map();
   const chosen = { input: DEFAULT, output: DEFAULT };
-  let ua, socket, generation = 0, releaseTab, stopped = false;
+  let ua, socket, generation = 0, releaseTab, stopped = false, current;
 
   const emit = event => {
     if (!stopped) dotnet.invokeMethodAsync('Receive', JSON.stringify(event)).catch(() => {});
@@ -150,6 +150,7 @@ export function createPhone(dotnet) {
     generation++;
     const old = ua;
     ua = undefined;
+    current = undefined;
     old?.stop(); // ends every call and unregisters
     releaseTab?.();
     releaseTab = undefined;
@@ -164,6 +165,7 @@ export function createPhone(dotnet) {
     if (!release) return fail('InvalidState', 'The phone is already open in another tab.');
     if (mine !== generation) return release();
     releaseTab = release;
+    current = options;
 
     // Before registering, because Chrome hides this computer's address until the microphone is allowed, and a
     // call made then has no audio. The tracks are stopped so that the microphone is in use only during calls.
@@ -357,10 +359,27 @@ export function createPhone(dotnet) {
   // Each returns null when accepted, or why not. Accepted is not done: events report what happens.
   const operations = {
     register(options) {
+      // The same extension with a new password or name keeps the user agent, and with it every call in progress.
+      const same = ua && current && ['server', 'user', 'domain', 'authorizationUser'].every(k => current[k] === options[k]);
+      if (same) {
+        ua.set('password', options.password);
+        if (options.displayName) ua.set('display_name', options.displayName);
+        current = options;
+        if (ua.isConnected()) emit({ type: 'connected' });
+        return null;
+      }
       startUa(options).catch(error => emit({ type: 'registration-refused', reason: 'ProviderFault', message: String(error) }));
       return null;
     },
     unregister() { stopUa(); return null; },
+    // After a refused login, or when another computer took over: no more registering, but calls in progress go on.
+    // Unregistering sends nothing unless this phone is registered. With no call, the phone stops altogether.
+    standDown() {
+      if (!ua) return null;
+      if (calls.size === 0) { stopUa(); return null; }
+      if (ua.isRegistered()) ua.unregister();
+      return null;
+    },
     refresh() { if (ua?.isConnected()) ua.register(); return null; },
 
     // For a connection that is dead but not closed, as when the VPN drops. JsSIP then connects again.

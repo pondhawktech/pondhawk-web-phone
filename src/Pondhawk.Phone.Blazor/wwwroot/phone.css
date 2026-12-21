@@ -46,7 +46,7 @@
 .pondhawk-phone .phone-launcher { min-height: 52px; min-width: 52px; border-radius: 26px; padding: 0 17px; background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
 .pondhawk-phone .phone-launcher.busy { background: var(--answer); color: var(--on-answer); }
 .pondhawk-phone .phone-panel { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.pondhawk-phone.floating .phone-panel { max-height: calc(100vh - 40px); overflow-y: auto; box-shadow: 0 8px 32px rgb(0 0 0 / .25); }
+.pondhawk-phone.floating .phone-panel { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; box-shadow: 0 8px 32px rgb(0 0 0 / .25); }
 
 .pondhawk-phone .phone-bar { display: flex; align-items: center; gap: 8px; }
 .pondhawk-phone .phone-bar button { min-height: 32px; padding: 6px; background: transparent; }
@@ -70,9 +70,10 @@
 .pondhawk-phone .phone-state { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .pondhawk-phone .phone-wrap-up > div:first-child { display: flex; justify-content: space-between; gap: 12px; }
 .pondhawk-phone .phone-timer { font-variant-numeric: tabular-nums; }
-.pondhawk-phone .phone-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pondhawk-phone .phone-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pondhawk-phone .phone-actions button { flex-direction: column; gap: 4px; padding: 8px 2px; font-size: .86em; }
 .pondhawk-phone .phone-actions.wide { grid-template-columns: 1fr 1fr; }
+.pondhawk-phone .phone-actions.one { grid-template-columns: 1fr; margin-top: 6px; }
 .pondhawk-phone .phone-actions.wide button { flex-direction: row; gap: 8px; font-size: 1em; padding: 6px 8px; }
 
 .pondhawk-phone .phone-recording { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -93,3 +94,5 @@
 .pondhawk-phone label :is(input, select) { color: var(--text); }
 
 .pondhawk-phone-link { font: inherit; color: var(--phone-accent, var(--kendo-color-primary, #1f6feb)); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.pondhawk-phone .phone-launcher .phone-muted { font-weight: 600; text-decoration: underline; }
+.pondhawk-phone .phone-remedy { margin-left: auto; white-space: nowrap; }

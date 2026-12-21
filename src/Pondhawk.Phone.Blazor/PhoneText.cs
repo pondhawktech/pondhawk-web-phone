@@ -42,7 +42,7 @@ internal static class PhoneText
 
     public static string Of(PhoneConnectionState connection, RegistrationSnapshot? registration) => connection switch
     {
-        PhoneConnectionState.Incompatible => "This app and the phone are different versions",
+        PhoneConnectionState.Incompatible => "The phone needs an update. Reload the page.",
         PhoneConnectionState.Disconnected => "Phone off",
         PhoneConnectionState.Connecting or PhoneConnectionState.Reconnecting => "Starting…",
         _ => registration?.State switch
@@ -56,6 +56,27 @@ internal static class PhoneText
             _ => "Not connected",
         },
     };
+
+    /// <summary>What the sign-in has to say, when the phone is not registered.</summary>
+    public static string? Of(PhoneSignInState? signIn) => signIn switch
+    {
+        PhoneSignInState.NoPhone => "You have no phone extension",
+        PhoneSignInState.AppUnreachable => "Cannot reach the app. Trying again…",
+        PhoneSignInState.Starting => "Starting…",
+        _ => null,
+    };
+
+    /// <summary>For a phone that stopped and will not start by itself: what the agent can do.</summary>
+    public static (string Help, string Action)? Remedy(RegistrationSnapshot? registration, bool canSignIn) =>
+        registration is { State: RegistrationState.Failed, Failure.Reason: var reason }
+            ? reason switch
+            {
+                PhoneFailureReason.InUseElsewhere when canSignIn => ("Calls go to your other computer.", "Use the phone here"),
+                PhoneFailureReason.Unauthorized or PhoneFailureReason.Forbidden or PhoneFailureReason.NotFound =>
+                    ("Ask your supervisor to check your phone extension.", canSignIn ? "Try again" : "Reload"),
+                _ => ("", canSignIn ? "Try again" : "Reload"),
+            }
+            : null;
 
     public static string Of(CallRecordingSnapshot recording) => recording switch
     {
@@ -72,6 +93,8 @@ internal static class PhoneText
         { Availability: PhoneAvailability.DoNotDisturb, MissedWhileDoNotDisturb: 0 } => "Do not disturb",
         { Availability: PhoneAvailability.DoNotDisturb, MissedWhileDoNotDisturb: 1 } => "Do not disturb, 1 call refused",
         { Availability: PhoneAvailability.DoNotDisturb } => $"Do not disturb, {snapshot.MissedWhileDoNotDisturb} calls refused",
+        { Availability: PhoneAvailability.WrapUp, WrapUp.Refused: 1 } => "Wrap-up, 1 call refused",
+        { Availability: PhoneAvailability.WrapUp, WrapUp.Refused: > 1 } => $"Wrap-up, {snapshot.WrapUp!.Refused} calls refused",
         { Availability: PhoneAvailability.WrapUp } => "Wrap-up",
         _ => "Ready",
     };

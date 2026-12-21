@@ -8,7 +8,7 @@ namespace Pondhawk.Phone;
 
 /// <summary>
 /// Gets the phone login from the app's server, from the addresses <c>Pondhawk.Phone.Provisioning</c> maps:
-/// <c>POST {path}sign-in</c> and <c>GET {path}sign-in/{id}</c>. The browser's sign-in to the app goes with each request.
+/// <c>POST {path}sign-in</c>, <c>POST {path}sign-in/{id}/claim</c> and <c>GET {path}sign-in/{id}</c>. The browser's sign-in to the app goes with each request.
 /// </summary>
 /// <param name="http">A client whose base address is the app's server.</param>
 /// <param name="path">Where the addresses are, ending with <c>/</c>.</param>
@@ -36,6 +36,23 @@ public sealed class HttpPhoneLoginSource(HttpClient http, string path = "phone/"
     }
 
     /// <inheritdoc />
+    public async Task ClaimAsync(PhoneLogin login, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(login);
+
+        if (login.SignInId is null)
+        {
+            return;
+        }
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post, new Uri(path + "sign-in/" + Uri.EscapeDataString(login.SignInId) + "/claim", UriKind.Relative));
+        request.Headers.Add(Header, "1");
+        using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <inheritdoc />
     public async Task<bool> IsCurrentAsync(PhoneLogin login, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(login);
@@ -58,7 +75,11 @@ public sealed class HttpPhoneLoginSource(HttpClient http, string path = "phone/"
     }
 }
 
-internal sealed record LoginReply(Uri Server, string UserName, string Domain, string Password, string? DisplayName, string SignInId);
+internal sealed record LoginReply(Uri Server, string UserName, string Domain, string Password, string? DisplayName, string SignInId)
+{
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => $"LoginReply {{ Server = {Server}, UserName = {UserName}, Password = *** }}";
+}
 
 internal sealed record SignInReply(bool Current);
 

@@ -9,9 +9,9 @@ const suites = {
     await p.picture('closed');
     await p.press('A customer calls');           // The first click also allows sound.
     await p.shows('an incoming call opens the phone', 'Incoming call');
-    await p.until('the app opens the page of the caller', `location.pathname === '/caller/%2B18135550100' && document.querySelector('h1').innerText === 'Example customer'`);
     await p.playing('it rings'); await p.picture('incoming');
     await p.press('Answer'); await p.shows('it is answered', 'Connected'); await p.quiet('the ringing stops');
+    await p.until('the app opens the page of the caller', `location.pathname === '/caller/%2B18135550100' && document.querySelector('h1').innerText === 'Example customer'`);
     await p.press('Record'); await p.shows('the call is recorded', 'Pause recording'); await p.picture('recording');
     await p.press('Pause recording'); await p.shows('and paused', 'Recording paused');
     await p.press('Keypad'); await p.press('5'); await p.until('a key is sent', `document.querySelector('.phone-digits')?.innerText === '5'`); await p.press('Keypad');
@@ -32,6 +32,8 @@ const suites = {
     await p.press('Do not disturb'); await p.press('A customer calls'); await p.until('do not disturb refuses a call', `${status} === 'Do not disturb, 1 call refused'`); await p.picture('do-not-disturb');
     await p.press('Do not disturb'); await p.press('A customer calls'); await p.shows('the next call rings', 'Incoming call');
     await p.press('Decline'); await p.shows('declining starts no wrap-up', 'Declined'); if (await p.run(`!!${waits}`)) throw new Error('wrap-up started after a declined call');
+    // The app opens a caller's page on answer; the last call answered was 101's.
+    await p.run(`Blazor.navigateTo('/caller/%2B18135550100')`);
     await p.until('the customer has the recording', `document.querySelectorAll('.recordings li').length === 1`);
     await plays(p); await p.picture('recordings');
     await p.go('/caller/8135550100'); await p.until('after a reload it is still there', `document.querySelectorAll('.recordings audio').length === 1`, 30); await p.press('Open the phone');

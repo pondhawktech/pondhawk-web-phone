@@ -133,7 +133,8 @@ public enum PhoneAvailability
 /// <summary>The time an agent has after a call to finish its work, with no new calls.</summary>
 /// <param name="CallId">The call that ended.</param>
 /// <param name="EndsAt">When the phone takes calls again by itself.</param>
-public sealed record WrapUpSnapshot(CallId CallId, DateTimeOffset EndsAt);
+/// <param name="Refused">Calls refused during this wrap-up: callers who waited.</param>
+public sealed record WrapUpSnapshot(CallId CallId, DateTimeOffset EndsAt, int Refused = 0);
 
 /// <summary>
 /// The complete authoritative state of the phone at one instant.

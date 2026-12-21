@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { serve } from './serve.mjs';
 
-export const find = text => `[...document.querySelectorAll('button')].find(b => !b.disabled && (b.innerText.trim() === ${JSON.stringify(text)} || b.ariaLabel === ${JSON.stringify(text)}))`;
+export const find = text => `[...document.querySelectorAll('button')].find(b => !b.disabled && (b.innerText.trim() === ${JSON.stringify(text)} || b.ariaLabel === ${JSON.stringify(text)} || b.ariaLabel?.startsWith(${JSON.stringify(text + ':')})))`;
 export const pause = ms => new Promise(r => setTimeout(r, ms));
 const watch = `window.players = []; window.peers = [];
   window.Audio = class extends Audio { constructor(...a) { super(...a); players.push(this); } };
@@ -17,7 +17,7 @@ const watch = `window.players = []; window.peers = [];
   WebSocket.prototype.send = function (data) { if (typeof data === 'string' && data.startsWith('REGISTER ')) registers++; line('>', data); return send.call(this, data); };
   const Socket = window.WebSocket; window.WebSocket = class extends Socket { constructor(...a) { super(...a); sip.push(stamp() + ' socket opened'); this.addEventListener('message', m => line('<', m.data)); this.addEventListener('close', () => sip.push(stamp() + ' socket closed')); } };
   window.signIns = 0; const get = window.fetch;
-  window.fetch = function (input, init) { if (String(input?.url ?? input).endsWith('/phone/sign-in')) signIns++; return get.call(this, input, init); };`;
+  window.fetch = function (input, init) { if (String(input?.url ?? input).endsWith('/phone/sign-in')) { signIns++; window.sip?.push((performance.now() / 1000).toFixed(2) + ' app: sign-in'); } else if (String(input?.url ?? input).includes('/phone/sign-in/')) window.sip?.push((performance.now() / 1000).toFixed(2) + ' app: ' + String(input?.url ?? input).split('/phone/')[1].replace(/[0-9a-f]{32}/, 'id')); return get.call(this, input, init); };`;
 
 // A page of the demo in its own headless Chrome, with its own profile. Served by serve.mjs, or by the server at `base`.
 export async function open(name, simulated, phone, base) {

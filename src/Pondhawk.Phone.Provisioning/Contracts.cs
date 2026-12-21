@@ -13,17 +13,34 @@ public sealed record AgentPhone(
     string UserId,
     string Extension,
     [property: Sensitive] string ProtectedPassword,
-    string? NewestSignIn = null);
+    string? NewestSignIn = null)
+{
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => $"AgentPhone {{ UserId = {UserId}, Extension = {Extension}, ProtectedPassword = ***, NewestSignIn = {NewestSignIn} }}";
+}
 
 /// <summary>Where the app keeps each agent's extension: usually a table, or columns of its users table.</summary>
-/// <remarks>Every server of the app must see the same store, because a sign-in may reach any of them.</remarks>
+/// <remarks>
+/// Every server of the app must see the same store, because a sign-in may reach any of them. Each write is
+/// conditional, so that the store decides races between servers: in SQL, a unique key on the user, and
+/// <c>UPDATE … WHERE</c>. Never write the whole record back.
+/// </remarks>
 public interface IAgentPhoneStore
 {
     /// <summary>The user's extension, or <see langword="null"/> when they have none.</summary>
     Task<AgentPhone?> FindAsync(string userId, CancellationToken cancellationToken);
 
-    /// <summary>Adds or replaces the user's extension.</summary>
-    Task SaveAsync(AgentPhone phone, CancellationToken cancellationToken);
+    /// <summary>Adds the user's extension, unless they have one.</summary>
+    /// <returns>False when the user already has one: nothing is changed.</returns>
+    Task<bool> AddAsync(AgentPhone phone, CancellationToken cancellationToken);
+
+    /// <summary>Sets the user's newest sign-in.</summary>
+    /// <returns>False when the user has no extension: nothing is changed.</returns>
+    Task<bool> SetNewestSignInAsync(string userId, string signInId, CancellationToken cancellationToken);
+
+    /// <summary>Replaces the user's encrypted password, only if it is still <paramref name="expected"/>.</summary>
+    /// <returns>False when it is not, or the user has no extension: nothing is changed.</returns>
+    Task<bool> ReplacePasswordAsync(string userId, string expected, string protectedPassword, CancellationToken cancellationToken);
 
     /// <summary>Forgets the user's extension. Does nothing when there is none.</summary>
     Task DeleteAsync(string userId, CancellationToken cancellationToken);
@@ -32,7 +49,11 @@ public interface IAgentPhoneStore
 /// <summary>A new extension for one agent.</summary>
 /// <param name="DisplayName">The name other phones show.</param>
 /// <param name="Password">The password the app made up for it.</param>
-public sealed record NewExtension(string DisplayName, [property: Sensitive] string Password);
+public sealed record NewExtension(string DisplayName, [property: Sensitive] string Password)
+{
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => $"NewExtension {{ DisplayName = {DisplayName}, Password = *** }}";
+}
 
 /// <summary>The PBX's provisioning service, which creates and deletes web phone extensions in the app's range.</summary>
 public interface IPbxExtensions
@@ -117,7 +138,11 @@ public sealed record PhoneLoginResponse(
     string Domain,
     [property: Sensitive] string Password,
     string? DisplayName,
-    string SignInId);
+    string SignInId)
+{
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => $"PhoneLoginResponse {{ Server = {Server}, UserName = {UserName}, Domain = {Domain}, Password = ***, SignInId = {SignInId} }}";
+}
 
 /// <summary>Whether a sign-in is still the user's newest.</summary>
 /// <param name="Current">True when it is.</param>

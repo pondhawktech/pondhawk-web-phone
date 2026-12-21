@@ -54,8 +54,15 @@ tests on the PBX's test range.
 Then, in the layout and outside the page body:
 
 ```razor
-<SoftPhone OnIncomingCall="call => Navigation.NavigateTo($"caller/{call.RemoteParty.Number}")" />
+<SoftPhone OnCallAnswered="call => Navigation.NavigateTo($"caller/{call.RemoteParty.Number}")" />
 ```
+
+`OnCallAnswered` opens the caller's page when the agent answers. `OnIncomingCall` is raised when a call starts to ring,
+also during another call: navigating then would take the agent away from the page of the call they are on.
+
+Register the app's `PhoneSignIn` as a service (`AddSingleton`), and start it once the phone is connected. The phone then
+says when the user has no extension or the app cannot be reached, and offers "Use the phone here" after another computer
+took over, and "Try again" after a refusal.
 
 - On any page: `<PhoneLink Number="(813) 555-0100" />`, or `await PhoneUi.CallAsync(number)` from code.
 - **Colors, corners, font and text size follow the app's Telerik theme**, light or dark, with nothing to set up. Without

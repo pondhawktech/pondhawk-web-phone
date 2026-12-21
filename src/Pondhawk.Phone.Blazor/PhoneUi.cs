@@ -17,13 +17,45 @@ public sealed class PhoneUi
 {
     private readonly IPhoneClient _phone;
     private readonly HashSet<CallId> _announced = [];
+    private readonly HashSet<CallId> _answered = [];
+    private PhoneSignIn? _signIn;
 
     /// <summary>Creates the shared state for one phone.</summary>
     /// <param name="phone">The phone.</param>
-    public PhoneUi(IPhoneClient phone) => _phone = phone;
+    /// <param name="signIn">The app's sign-in, when the app registers one as a service.</param>
+    public PhoneUi(IPhoneClient phone, PhoneSignIn? signIn = null)
+    {
+        _phone = phone;
+        SignIn = signIn;
+    }
 
     /// <summary>Raised when anything here changes.</summary>
     public event Action? Changed;
+
+    /// <summary>
+    /// The app's sign-in, when the app's server gives the login. With it, the phone says when the user has no phone or
+    /// the app cannot be reached, and offers "Use the phone here" and "Try again".
+    /// </summary>
+    public PhoneSignIn? SignIn
+    {
+        get => _signIn;
+        set
+        {
+            if (_signIn is not null)
+            {
+                _signIn.StateChanged -= OnSignInChanged;
+            }
+
+            _signIn = value;
+
+            if (value is not null)
+            {
+                value.StateChanged += OnSignInChanged;
+            }
+
+            Changed?.Invoke();
+        }
+    }
 
     /// <summary>Whether the phone panel is open.</summary>
     public bool IsOpen { get; private set; }
@@ -78,7 +110,7 @@ public sealed class PhoneUi
         catch (Exception exception) when (exception is not OperationCanceledException)
 #pragma warning restore CA1031
         {
-            Show($"The phone did not respond. {exception.Message}", PhoneNoticeSeverity.Error);
+            Show("The phone did not respond. Try again, or reload the page.", PhoneNoticeSeverity.Error);
             return false;
         }
     }
@@ -105,7 +137,26 @@ public sealed class PhoneUi
     /// </remarks>
     internal bool TryAnnounce(CallId call) => _announced.Add(call);
 
-    internal void Forget(CallId call) => _announced.Remove(call);
+    internal void Forget(CallId call)
+    {
+        _announced.Remove(call);
+        _answered.Remove(call);
+    }
+
+    /// <summary>Whether this call's answer still has to be announced. True once for each call.</summary>
+    internal bool TryAnnounceAnswer(CallId call) => _answered.Add(call);
+
+    /// <summary>Signs in again: on this computer, after another one took over, or after a refusal.</summary>
+    internal async Task SignInAgainAsync()
+    {
+        if (_signIn is { } signIn)
+        {
+            Dismiss();
+            await signIn.StartAsync();
+        }
+    }
+
+    private void OnSignInChanged(object? sender, EventArgs e) => Changed?.Invoke();
 
     private void SetOpen(bool open)
     {

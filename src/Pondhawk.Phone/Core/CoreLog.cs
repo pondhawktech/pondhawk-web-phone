@@ -86,4 +86,12 @@ internal static partial class CoreLog
     [LoggerMessage(EventId = 2014, Level = LogLevel.Debug,
         Message = "Provider diagnostic [{Category}]: {Message}")]
     public static partial void ProviderDiagnostic(ILogger logger, string category, string message);
+
+    [LoggerMessage(EventId = 2015, Level = LogLevel.Error,
+        Message = "The phone could not handle {Message}. It goes on with the next one.")]
+    public static partial void DispatchFailed(ILogger logger, string message, Exception exception);
+
+    [LoggerMessage(EventId = 2016, Level = LogLevel.Error,
+        Message = "A handler of the phone's events threw. The phone goes on.")]
+    public static partial void HandlerFailed(ILogger logger, Exception exception);
 }

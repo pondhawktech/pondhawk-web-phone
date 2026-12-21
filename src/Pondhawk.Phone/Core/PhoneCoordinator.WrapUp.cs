@@ -88,6 +88,11 @@ public sealed partial class PhoneCoordinator
         Emit(new CallAddedEvent(call.ToSnapshot()));
         EndCall(call, CallDisposition.RefusedWrapUp, failure: null);
         RefuseAtProvider(providerCallId, _options.DoNotDisturb.RefuseWith);
+
+        if (_wrapUp is { } wrapUp)
+        {
+            SetWrapUp(wrapUp with { Refused = wrapUp.Refused + 1 });
+        }
     }
 
     private bool IsOutside(string number) =>

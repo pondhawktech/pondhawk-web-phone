@@ -10,4 +10,4 @@
 }
 
 @* Outside the page body, so a call goes on while the pages change. *@
-<SoftPhone OnIncomingCall="call => Navigation.NavigateTo(Contacts.PageFor(call.RemoteParty.Number))" />
+<SoftPhone OnCallAnswered="call => Navigation.NavigateTo(Contacts.PageFor(call.RemoteParty.Number))" />

@@ -68,6 +68,10 @@ public partial class CallCard
         }
     }
 
+    private bool IsConnected => Call.State == CallState.Connected;
+
+    private Task EnterAsync() => Destination.Length > 0 && HasFreeLine ? AskFirst() : Task.CompletedTask;
+
     private async Task AskFirst()
     {
         if (await Run(async phone => await phone.BeginAttendedTransferAsync(Call.Id, Destination)))

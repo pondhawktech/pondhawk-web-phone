@@ -26,7 +26,7 @@ const base = `http://localhost:${port}`;
 for (let i = 0; i < 100 && !(await fetch(`${base}/demo-server.json`).then(r => r.ok, () => false)); i++) await pause(200);
 
 const api = async (method, path) => {
-  const started = Date.now(), response = await fetch(base + path, { method });
+  const started = Date.now(), response = await fetch(base + path, { method, headers: { 'X-Pondhawk-Phone': '1' } });
   const body = await response.text();
   log(`      ${method} ${path}: ${response.status} ${body} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
   return { status: response.status, body: body ? JSON.parse(body) : null };
@@ -89,6 +89,12 @@ try {
   await pause(1500); await a.press('Resume recording'); await a.shows('recording on again', 'Pause recording'); log('      recording on again');
   await pause(1500); await p110.press('Hang up'); await over(a); await over(p110);
 
+  // What a second tab of the same browser does before the tab lock refuses it: it gets a login, and never registers.
+  await a.run(`fetch('/phone/sign-in', { method: 'POST', headers: { 'X-Pondhawk-Phone': '1' } }).then(r => r.status)`);
+  await wake(a); await pause(3000);
+  need(await a.run(`document.querySelector('.pondhawk-phone').innerText.includes('Ready')`),
+    'a login fetched by a second tab that never registers does not stop the phone in use');
+
   const b = await agent('900 second', 'ann');
   await b.shows('a second computer signs in as the same agent', 'Ready', 20);
   await wake(a); await a.shows('the first one stops', 'In use on another computer', 20);
@@ -143,14 +149,19 @@ try {
   log('== Test 4');
   const c = await agent('901', 'bob');
   await c.shows('901 registers', 'Ready', 20);
+  // During a call: the refusal must not end it.
+  await dial(c, '110'); await p110.shows('110 rings', 'Incoming call', 20); await p110.press('Answer'); await c.shows('901 to 110 connects', 'Connected');
   const [registers4, signIns4] = [await c.run('registers'), await c.run('signIns')];
   const changed = await api('PUT', '/demo/agents/bob/password');
-  need(changed.status === 204, 'the password of 901 is changed');
+  need(changed.status === 204, 'the password of 901 is changed during its call');
   await wake(c);
   await c.until('the old password is refused', `signIns > ${signIns4}`, 30);
-  await c.shows('and the new one registers', 'Ready', 30);
-  need(await c.run('signIns') === signIns4 + 1, 'one more login was asked for');
+  await c.until('and the new one registers', `registers >= ${registers4 + 4} && document.querySelector('.phone-status').innerText === 'Ready'`, 30);
+  if (await c.run('signIns') !== signIns4 + 1) console.log((await c.run('sip')).slice(-30).join('\n'));
+  need(await c.run('signIns') === signIns4 + 1, `one more login was asked for (${await c.run('signIns') - signIns4})`);
   need(await c.run('registers') - registers4 === 4, `two REGISTER messages refused, two with the new password (${await c.run('registers') - registers4} sent)`);
+  need(await p110.run(`document.querySelector('.pondhawk-phone').innerText.includes('Connected')`), 'the call went on through the refusal');
+  await audio(c, 'the call after the password change, at 901'); await c.press('Hang up'); await over(c); await over(p110);
   await dial(c, '110'); await p110.shows('110 rings', 'Incoming call', 20); await p110.press('Answer'); await c.shows('901 to 110 connects', 'Connected');
   await audio(c, '901 with its new password calling 110'); await c.press('Hang up'); await over(c); await over(p110);
 } catch (e) {

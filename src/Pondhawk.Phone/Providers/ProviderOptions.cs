@@ -102,6 +102,9 @@ public sealed record ProviderStartOptions
 /// </remarks>
 public sealed record ProviderRegistrationOptions
 {
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => $"ProviderRegistrationOptions {{ UserName = {UserName}, Domain = {Domain}, ServerAddress = {ServerAddress}, Password = *** }}";
+
     /// <summary>The SIP user name.</summary>
     public required string UserName { get; init; }
 

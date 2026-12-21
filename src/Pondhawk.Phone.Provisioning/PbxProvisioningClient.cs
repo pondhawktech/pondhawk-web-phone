@@ -95,6 +95,12 @@ internal sealed class PbxProvisioningClient : IPbxExtensions
         return content;
     }
 
+    // "…/v1" and "…/v1/" both mean the service: without the slash, a relative path would replace "v1".
+    internal static Uri BaseAddress(Uri? address) =>
+        address is null ? throw new InvalidOperationException("PbxServiceOptions.Address is not set.")
+        : address.AbsoluteUri.EndsWith('/') ? address
+        : new Uri(address.AbsoluteUri + "/");
+
     private static string Number(string extension) =>
         extension.All(char.IsAsciiDigit) && extension.Length is > 0 and < 10
             ? extension
@@ -106,7 +112,7 @@ internal sealed class PbxProvisioningClient : IPbxExtensions
         HttpContent? content,
         CancellationToken cancellationToken)
     {
-        var address = _options.Address ?? throw new InvalidOperationException("PbxServiceOptions.Address is not set.");
+        var address = BaseAddress(_options.Address);
         var credentials = await _credentials(cancellationToken).ConfigureAwait(false);
 
         using var request = new HttpRequestMessage(method, new Uri(address, path)) { Content = content };
@@ -122,6 +128,11 @@ internal sealed class PbxProvisioningClient : IPbxExtensions
         catch (HttpRequestException exception)
         {
             throw new PbxProvisioningException(PbxRefusal.Unavailable, "The PBX's provisioning service cannot be reached.", exception);
+        }
+        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            // The client's own timeout. The PBX may still finish the change.
+            throw new PbxProvisioningException(PbxRefusal.Unavailable, "The PBX's provisioning service did not answer in time.", exception);
         }
 
         if (response.IsSuccessStatusCode)
@@ -177,17 +188,31 @@ public static class PbxProvisioningServices
         this IServiceCollection services,
         Action<PbxServiceOptions> configure)
     {
-        services.Configure(configure);
-        services.AddHttpClient<IPbxExtensions, PbxProvisioningClient>(http => http.Timeout = TimeSpan.FromSeconds(60));
+        services.AddOptions<PbxServiceOptions>()
+            .Configure(configure)
+            .Validate(o => o.Address is { Scheme: "https" }, "Pbx: Address must be the service's https address.")
+            .Validate(o => !string.IsNullOrWhiteSpace(o.ServerId) && !string.IsNullOrWhiteSpace(o.Region), "Pbx: ServerId and Region must be set.")
+            .ValidateOnStart();
+
+        // A change takes about 4 s; past 30 s the PBX is in trouble.
+        services.AddHttpClient<IPbxExtensions, PbxProvisioningClient>(http => http.Timeout = TimeSpan.FromSeconds(30));
         return services;
     }
 }
 
-internal sealed record CreateRequest(string Name, string Password);
+internal sealed record CreateRequest(string Name, string Password)
+{
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => $"CreateRequest {{ Name = {Name}, Password = *** }}";
+}
 
 internal sealed record CreateReply(string Number);
 
-internal sealed record PasswordRequest(string Password);
+internal sealed record PasswordRequest(string Password)
+{
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => "PasswordRequest { Password = *** }";
+}
 
 internal sealed record ExtensionReply(string Number, string? Name);
 

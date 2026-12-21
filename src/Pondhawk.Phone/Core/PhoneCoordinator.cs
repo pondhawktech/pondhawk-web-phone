@@ -367,7 +367,21 @@ public sealed partial class PhoneCoordinator : IAsyncDisposable
         {
             await foreach (var message in _mailbox.Reader.ReadAllAsync(cancellationToken).ConfigureAwait(false))
             {
-                Dispatch(message);
+                // One fault, such as an app's event handler that throws, must not stop the phone for good.
+                try
+                {
+                    Dispatch(message);
+                }
+                catch (Exception exception) when (exception is not OutOfMemoryException)
+                {
+                    CoreLog.DispatchFailed(_logger, message.GetType().Name, exception);
+
+                    if (message is SubmitCommandMessage submit)
+                    {
+                        submit.Completion.TrySetResult(CommandResult.Rejected(
+                            submit.Command.Id, PhoneFailure.Create(PhoneFailureReason.ProviderFault, "The phone could not do that.")));
+                    }
+                }
             }
         }
         catch (OperationCanceledException)

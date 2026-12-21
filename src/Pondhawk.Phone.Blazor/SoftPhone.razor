@@ -1,6 +1,7 @@
 @inject IPhoneClient Phone
 @inject PhoneUi Ui
 @inject IJSRuntime JavaScript
+@inject NavigationManager Navigation
 @implements IAsyncDisposable
 
 <link rel="stylesheet" href="_content/Pondhawk.Phone.Blazor/phone.css" />
@@ -8,15 +9,19 @@
 <div class="pondhawk-phone @(Floating ? "floating" : "")">
     @if (Floating && !Ui.IsOpen)
     {
-        <button type="button" class="phone-launcher @(LiveCalls.Any() ? "busy" : "")" aria-label="Open the phone" @onclick="Ui.Open">
+        <button type="button" class="phone-launcher @(LiveCalls.Any() ? "busy" : "")" aria-label="@LauncherLabel" @onclick="Ui.Open">
             <PhoneIcon Name="call" />
             @if (LiveCalls.FirstOrDefault(c => c.ConnectedAt is not null) is { ConnectedAt: { } since })
             {
                 <CallTimer Since="since" />
-                @if (LiveCalls.Any(c => c.Recording.State == RecordingState.Recording))
+                @foreach (var note in CallNotes)
                 {
-                    <span>Recording</span>
+                    <span class="@(note == "Muted" ? "phone-muted" : "")">@note</span>
                 }
+            }
+            else if (LiveCalls.Any(c => c.State == CallState.IncomingRinging))
+            {
+                <span>Incoming call</span>
             }
             else if (!TakesCalls)
             {
@@ -49,6 +54,14 @@
             @if (_soundBlocked)
             {
                 <p class="phone-message">Click anywhere on the page to turn on the ringtone.</p>
+            }
+
+            @if (!IsReady && PhoneText.Remedy(Registration, Ui.SignIn is not null) is { } remedy)
+            {
+                <p class="phone-message problem">
+                    <span>@remedy.Help</span>
+                    <button type="button" class="phone-remedy" @onclick="RemedyAsync">@remedy.Action</button>
+                </p>
             }
 
             @if (Ui.Message is { } message)

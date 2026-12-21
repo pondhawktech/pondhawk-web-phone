@@ -23,6 +23,7 @@ namespace Pondhawk.Phone.InProcess;
 /// </remarks>
 public sealed class InProcessPhoneClient : IPhoneClient
 {
+    private readonly ILogger _logger;
     private readonly PhoneCoordinator _coordinator;
     private readonly IAudioLevelProvider? _levels;
     private readonly InProcessPhoneClientOptions _options;
@@ -49,6 +50,7 @@ public sealed class InProcessPhoneClient : IPhoneClient
         ArgumentNullException.ThrowIfNull(provider);
 
         _options = options ?? new InProcessPhoneClientOptions();
+        _logger = (ILogger?)logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
         _levels = provider.Capabilities.Supports(PhoneFeatures.AudioLevels) ? provider as IAudioLevelProvider : null;
         _coordinator = new PhoneCoordinator(
             provider,
@@ -426,11 +428,24 @@ public sealed class InProcessPhoneClient : IPhoneClient
     {
         if (_options.NotificationContext is { } context)
         {
-            context.Post(_ => action(), null);
+            context.Post(_ => Guarded(action), null);
             return;
         }
 
-        action();
+        Guarded(action);
+    }
+
+    // The app's handlers run here. One that throws is logged, and the phone goes on.
+    private void Guarded(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            CoreLog.HandlerFailed(_logger, exception);
+        }
     }
 
     private static PhoneResynchronizedEvent Resynchronization(

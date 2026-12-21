@@ -9,27 +9,52 @@ internal sealed class FakeStore : IAgentPhoneStore
 {
     public ConcurrentDictionary<string, AgentPhone> Phones { get; } = new(StringComparer.Ordinal);
 
-    public bool FailSaving { get; set; }
+    /// <summary>Every write throws, as when the database is down.</summary>
+    public bool FailWrites { get; set; }
+
+    /// <summary>Runs just before a write, for races.</summary>
+    public Action<string>? BeforeWrite { get; set; }
 
     public Task<AgentPhone?> FindAsync(string userId, CancellationToken cancellationToken) =>
         Task.FromResult(Phones.GetValueOrDefault(userId));
 
-    public Task SaveAsync(AgentPhone phone, CancellationToken cancellationToken)
+    public Task<bool> AddAsync(AgentPhone phone, CancellationToken cancellationToken)
     {
-        if (FailSaving)
-        {
-            throw new InvalidOperationException("The database is down.");
-        }
+        Write("add");
+        return Task.FromResult(Phones.TryAdd(phone.UserId, phone));
+    }
 
-        Phones[phone.UserId] = phone;
-        return Task.CompletedTask;
+    public Task<bool> SetNewestSignInAsync(string userId, string signInId, CancellationToken cancellationToken)
+    {
+        Write("sign-in");
+        return Task.FromResult(Update(userId, p => true, p => p with { NewestSignIn = signInId }));
+    }
+
+    public Task<bool> ReplacePasswordAsync(string userId, string expected, string protectedPassword, CancellationToken cancellationToken)
+    {
+        Write("password");
+        return Task.FromResult(Update(userId, p => p.ProtectedPassword == expected, p => p with { ProtectedPassword = protectedPassword }));
     }
 
     public Task DeleteAsync(string userId, CancellationToken cancellationToken)
     {
+        Write("delete");
         Phones.TryRemove(userId, out _);
         return Task.CompletedTask;
     }
+
+    private void Write(string what)
+    {
+        BeforeWrite?.Invoke(what);
+
+        if (FailWrites)
+        {
+            throw new InvalidOperationException("The database is down.");
+        }
+    }
+
+    private bool Update(string userId, Func<AgentPhone, bool> when, Func<AgentPhone, AgentPhone> change) =>
+        Phones.TryGetValue(userId, out var phone) && when(phone) && Phones.TryUpdate(userId, change(phone), phone);
 }
 
 /// <summary>The PBX's provisioning service, with the range 900 to 902.</summary>
@@ -38,6 +63,12 @@ internal sealed class FakePbx : IPbxExtensions
     public ConcurrentDictionary<string, NewExtension> Extensions { get; } = new(StringComparer.Ordinal);
 
     public int Creates { get; private set; }
+
+    /// <summary>Deletes and password changes throw <see cref="PbxRefusal.Unavailable"/>.</summary>
+    public bool Down { get; set; }
+
+    /// <summary>Answers 404 to everything, as a wrong address does.</summary>
+    public bool WrongAddress { get; set; }
 
     public async Task<string> CreateAsync(NewExtension extension, CancellationToken cancellationToken)
     {
@@ -50,13 +81,18 @@ internal sealed class FakePbx : IPbxExtensions
         return number;
     }
 
-    public Task DeleteAsync(string extension, CancellationToken cancellationToken) =>
-        Extensions.TryRemove(extension, out _)
+    public Task DeleteAsync(string extension, CancellationToken cancellationToken)
+    {
+        Check();
+        return Extensions.TryRemove(extension, out _)
             ? Task.CompletedTask
             : throw new PbxProvisioningException(PbxRefusal.NotFound, $"No extension {extension}.");
+    }
 
     public Task ChangePasswordAsync(string extension, string password, CancellationToken cancellationToken)
     {
+        Check();
+
         if (!Extensions.TryGetValue(extension, out var old))
         {
             throw new PbxProvisioningException(PbxRefusal.NotFound, $"No extension {extension}.");
@@ -66,8 +102,24 @@ internal sealed class FakePbx : IPbxExtensions
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<string>> ListAsync(CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<string>>([.. Extensions.Keys.Order(StringComparer.Ordinal)]);
+    public Task<IReadOnlyList<string>> ListAsync(CancellationToken cancellationToken)
+    {
+        Check();
+        return Task.FromResult<IReadOnlyList<string>>([.. Extensions.Keys.Order(StringComparer.Ordinal)]);
+    }
+
+    private void Check()
+    {
+        if (WrongAddress)
+        {
+            throw new PbxProvisioningException(PbxRefusal.NotFound, "Not found.");
+        }
+
+        if (Down)
+        {
+            throw new PbxProvisioningException(PbxRefusal.Unavailable, "The PBX cannot be reached.");
+        }
+    }
 }
 
 internal static class Fakes

@@ -6,7 +6,9 @@
 // pondhawk-pbx-provisioning-test (see check.mjs in the demo). It serves this computer only.
 //
 // Not like a real app: anyone at this computer can sign in as anyone (/demo/sign-in-as/{user}), and the
-// /demo/agents addresses, which make and remove agents, have no sign-in at all. They are for the checks.
+// /demo/agents addresses, which make and remove agents, have no sign-in at all. They are for the checks. Only
+// localhost is answered, and /demo/agents and /demo/extensions need the header X-Pondhawk-Phone, so that another
+// web page open in the browser cannot use them.
 
 using System.Collections.Concurrent;
 using System.Security.Claims;
@@ -47,14 +49,16 @@ app.MapGet("/demo/sign-in-as/{user}", async (string user, HttpContext http) =>
     return Results.Redirect("/");
 });
 
-var agents = app.MapGroup("/demo/agents/{user}");
+var admin = app.MapGroup("/demo").AddEndpointFilter(async (context, next) =>
+    context.HttpContext.Request.Headers.ContainsKey(PhoneLoginEndpoints.Header) ? await next(context) : Results.BadRequest());
+var agents = admin.MapGroup("/agents/{user}");
 agents.MapPost("/", async (string user, AgentPhones phones) => Results.Ok(new { (await phones.ProvideAsync(user, $"Demo {user}")).Extension }));
 agents.MapDelete("/", async (string user, AgentPhones phones) => { await phones.RemoveAsync(user); return Results.NoContent(); });
 agents.MapPut("/password", async (string user, AgentPhones phones) =>
     await phones.ChangePasswordAsync(user) ? Results.NoContent() : Results.NotFound());
 
-app.MapGet("/demo/extensions", async (IPbxExtensions pbx) => Results.Ok(await pbx.ListAsync(CancellationToken.None)));
-app.MapDelete("/demo/extensions/{number}", async (string number, IPbxExtensions pbx) =>
+admin.MapGet("/extensions", async (IPbxExtensions pbx) => Results.Ok(await pbx.ListAsync(CancellationToken.None)));
+admin.MapDelete("/extensions/{number}", async (string number, IPbxExtensions pbx) =>
 {
     await pbx.DeleteAsync(number, CancellationToken.None);
     return Results.NoContent();
@@ -90,7 +94,7 @@ app.MapFallback(() => Results.File(files.GetFileInfo("index.html").CreateReadStr
 
 app.Run();
 
-/// <summary>Kept in memory: a real app keeps it in its database.</summary>
+/// <summary>Kept in memory: a real app keeps it in its database, with a unique key on the user.</summary>
 internal sealed class MemoryStore : IAgentPhoneStore
 {
     private readonly ConcurrentDictionary<string, AgentPhone> _phones = new(StringComparer.Ordinal);
@@ -98,11 +102,17 @@ internal sealed class MemoryStore : IAgentPhoneStore
     public Task<AgentPhone?> FindAsync(string userId, CancellationToken cancellationToken) =>
         Task.FromResult(_phones.GetValueOrDefault(userId));
 
-    public Task SaveAsync(AgentPhone phone, CancellationToken cancellationToken)
-    {
-        _phones[phone.UserId] = phone;
-        return Task.CompletedTask;
-    }
+    public Task<bool> AddAsync(AgentPhone phone, CancellationToken cancellationToken) =>
+        Task.FromResult(_phones.TryAdd(phone.UserId, phone));
+
+    public Task<bool> SetNewestSignInAsync(string userId, string signInId, CancellationToken cancellationToken) =>
+        Task.FromResult(_phones.TryGetValue(userId, out var phone)
+            && _phones.TryUpdate(userId, phone with { NewestSignIn = signInId }, phone));
+
+    public Task<bool> ReplacePasswordAsync(string userId, string expected, string protectedPassword, CancellationToken cancellationToken) =>
+        Task.FromResult(_phones.TryGetValue(userId, out var phone)
+            && phone.ProtectedPassword == expected
+            && _phones.TryUpdate(userId, phone with { ProtectedPassword = protectedPassword }, phone));
 
     public Task DeleteAsync(string userId, CancellationToken cancellationToken)
     {

@@ -42,7 +42,7 @@ public sealed class WebRtcPhoneProviderTests : IAsyncDisposable
         var last = LastRegistration();
         last.State.ShouldBe(RegistrationState.Failed);
         last.Failure!.Reason.ShouldBe(PhoneFailureReason.Unauthorized);
-        _engine.Operations.ShouldBe(["register", "unregister"]);
+        _engine.Operations.ShouldBe(["register", "standDown"]);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class WebRtcPhoneProviderTests : IAsyncDisposable
         }
 
         LastRegistration().State.ShouldBe(RegistrationState.Failed);
-        _engine.Operations.ShouldContain("unregister");
+        _engine.Operations.ShouldContain("standDown");
     }
 
     [Fact]
@@ -131,6 +131,26 @@ public sealed class WebRtcPhoneProviderTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_new_registration_while_the_app_is_still_asking_registers_once_the_answer_comes()
+    {
+        var answer = new TaskCompletionSource<bool>();
+        await RegisterAsync(isCurrent: _ => answer.Task);
+        _time.Advance(TimeSpan.FromMinutes(1)); // the minute check asks, and waits
+
+        var again = await _provider.RegisterAsync(
+            AccountId.Primary,
+            new ProviderRegistrationOptions { UserName = "110", Domain = "pbx.example.test", Password = "new", RetryInterval = RetryInterval },
+            Token);
+        again.Accepted.ShouldBeTrue();
+        var refreshes = _engine.Operations.Count(o => o == "refresh");
+
+        answer.SetResult(true);
+        await UntilAsync(() => _engine.Operations.Count(o => o == "refresh") > refreshes);
+
+        LastRegistration().State.ShouldBe(RegistrationState.Registered);
+    }
+
+    [Fact]
     public async Task A_newer_sign_in_elsewhere_stops_this_phone()
     {
         var current = true;
@@ -141,7 +161,7 @@ public sealed class WebRtcPhoneProviderTests : IAsyncDisposable
         await UntilAsync(() => LastRegistration().State == RegistrationState.Failed);
 
         LastRegistration().Failure!.Reason.ShouldBe(PhoneFailureReason.InUseElsewhere);
-        _engine.Operations.ShouldContain("unregister");
+        _engine.Operations.ShouldContain("standDown");
         _engine.Operations.Count(o => o == "refresh").ShouldBe(1, "it never takes the extension back");
 
         _engine.Report(new EngineEvent { Type = "connected" });

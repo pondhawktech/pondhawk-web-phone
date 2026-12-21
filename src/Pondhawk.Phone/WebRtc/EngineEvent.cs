@@ -67,7 +67,11 @@ internal sealed record EngineRegistration(
     string? DisplayName,
     string? UserAgent,
     int Expires,
-    int Retry);
+    int Retry)
+{
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => $"EngineRegistration {{ Server = {Server}, User = {User}, Domain = {Domain}, Password = *** }}";
+}
 
 /// <summary>Generated, because reflection does not survive trimming in a published browser app.</summary>
 [JsonSourceGenerationOptions(

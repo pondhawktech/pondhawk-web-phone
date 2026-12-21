@@ -1,6 +1,6 @@
 # Plan: automatic provisioning
 
-Status: **decided with the owner 2026-12-21; steps 1 to 4 done 2026-12-21.** P-14 done 2026-12-21. Published as 0.2.0 on 2026-12-21 (P-16). Each agent gets a web phone extension without anyone typing a
+Status: **decided with the owner 2026-12-21; steps 1 to 4 done 2026-12-21.** P-14 done 2026-12-21. Published as 0.2.0 on 2026-12-21 (P-16). The review fixes of 2026-12-21 (conditional store writes, claiming after registration) change the store and the login source: 0.3.0, not yet released. Each agent gets a web phone extension without anyone typing a
 login, and loses it when they stop being an agent. The host app controls all of it.
 
 ## Decisions
@@ -63,12 +63,20 @@ short-lived tokens. That is why each user has their own extension, and why it is
 
 **`Pondhawk.Phone.Provisioning` (new, for the app's ASP.NET Core server)**
 - Done: `AgentPhones.ProvideAsync(userId, name)` gives a user an extension, once; `RemoveAsync` takes it away. The app
-  calls them when a user becomes, or stops being, an agent. The password is 32 random letters and digits, encrypted with
-  ASP.NET Core Data Protection before the app's store sees it. If saving fails, the extension is deleted again.
+  calls them when a user becomes, or stops being, an agent. The password is 32 random letters and digits, encrypted
+  under a master key from the app's settings (P-14) before the app's store sees it. If saving fails, the extension is
+  deleted again. Removing forgets the record first, then deletes the extension, so that a record can never outlive its
+  extension and act on the next agent's. A password change that the store cannot save is undone on the PBX.
 - Done: `IAgentPhoneStore`, which the app implements to keep the extension, the encrypted password and the newest
-  sign-in with its user. Every server of the app must share it, and share Data Protection's keys.
-- Done: `AddPhoneProvisioning` and `MapPhoneLogin`: `POST /phone/sign-in` gives the signed-in user's login and makes it
-  their newest sign-in; `GET /phone/sign-in/{id}` says whether it still is. Both need the header `X-Pondhawk-Phone: 1`,
+  sign-in with its user. Every server of the app must share it, and the same `Phone:MasterKeys`. Its writes are
+  conditional (add only if absent, update only if present, replace a password only if unchanged), so the store
+  decides races between servers. In Postgres: a table keyed by user id, and `UPDATE … WHERE`. Never write the whole
+  record back.
+- Done: `AddPhoneProvisioning` and `MapPhoneLogin`: `POST /phone/sign-in` gives the signed-in user's login;
+  `POST /phone/sign-in/{id}/claim` makes it their newest sign-in once its phone has registered, so that a second tab
+  blocked by the tab lock, or a phone that asks again after a refusal, takes nothing from the phone in use;
+  `GET /phone/sign-in/{id}` says whether it still is the newest. Bad settings (`ws://`, `http://`, unusable master keys)
+  stop the server at start. Both need the header `X-Pondhawk-Phone: 1`,
   so another site cannot sign the user's phone in and stop their open one. Neither is cached.
 - Done, in `Pondhawk.Phone`: `HttpPhoneLoginSource`, the browser's side of those two addresses.
 - Done: `AddPbxProvisioningService`, the client of the PBX's service (pondhawk-pbx `infra/provisioning/README.md`).

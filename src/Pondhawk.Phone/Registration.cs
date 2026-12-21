@@ -84,6 +84,9 @@ public sealed record RegistrationRequest(
     string? DisplayName = null,
     string? AuthorizationName = null)
 {
+    /// <summary>Without the secret, which must never reach a log.</summary>
+    public override string ToString() => $"RegistrationRequest {{ AccountId = {AccountId}, UserName = {UserName}, Domain = {Domain}, Password = *** }}";
+
     /// <summary>
     /// Where the PBX is: for WebRTC, its secure WebSocket, such as <c>wss://pbx.example.com:8089/ws</c>.
     /// <see langword="null"/> uses the provider's own setting.

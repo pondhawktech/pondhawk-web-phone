@@ -147,7 +147,7 @@ public sealed partial class WebRtcPhoneProvider
 
             case "registration-failed" when FailureMap.IsRefusedLogin(e):
                 GiveUp(FailureMap.Create(e with { Message = "The PBX refused this login." }));
-                Send("unregister");
+                Send("standDown");
                 break;
 
             case "registration-failed" when e.Cause == "Request Timeout":
@@ -183,7 +183,7 @@ public sealed partial class WebRtcPhoneProvider
         if (_registration.Options!.MaximumRetries is > 0 and var maximum && _registration.Attempts > maximum)
         {
             GiveUp(failure);
-            Send("unregister");
+            Send("standDown");
             return;
         }
 
@@ -246,7 +246,14 @@ public sealed partial class WebRtcPhoneProvider
             {
                 registration.Asking = false;
 
-                if (!registration.Wanted || generation != registration.Generation || current is null)
+                if (generation != registration.Generation)
+                {
+                    // A new registration began while this one asked, and its own renewal waited for the answer.
+                    Renew();
+                    return;
+                }
+
+                if (!registration.Wanted || current is null)
                 {
                     return;
                 }
@@ -258,7 +265,7 @@ public sealed partial class WebRtcPhoneProvider
                 else
                 {
                     GiveUp(PhoneFailure.Create(PhoneFailureReason.InUseElsewhere, "This phone is in use on another computer."));
-                    Send("unregister");
+                    Send("standDown");
                 }
             }
         });

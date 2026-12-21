@@ -36,6 +36,47 @@ public sealed class PhoneSignInTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task The_login_is_claimed_only_once_the_phone_has_registered()
+    {
+        using var signIn = await SignInAsync();
+
+        await UntilAsync(RegistrationState.Registered);
+        await WaitAsync(() => _source.Claims.Count == 1);
+        _source.Claims.ShouldBe(["first"]);
+        signIn.State.ShouldBe(PhoneSignInState.SignedIn);
+
+        // Each change of the phone is a new snapshot. None of them is a reason to ask for the login again.
+        await _phone.SetDoNotDisturbAsync(true, Token);
+        await _phone.SetDoNotDisturbAsync(false, Token);
+        await Task.Delay(200, Token);
+        _source.Gets.ShouldBe(1);
+        _source.Claims.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task An_app_that_cannot_be_reached_is_asked_again_until_it_answers()
+    {
+        var time = new Microsoft.Extensions.Time.Testing.FakeTimeProvider();
+        _source.Unreachable = 2;
+        await _phone.ConnectAsync(Token);
+        using var signIn = new PhoneSignIn(_phone, _source, time: time);
+
+        var started = signIn.StartAsync(Token);
+        await WaitAsync(() => signIn.State == PhoneSignInState.AppUnreachable);
+        Registers.ShouldBe(0);
+
+        for (var i = 0; i < 10 && !started.IsCompleted; i++)
+        {
+            time.Advance(TimeSpan.FromSeconds(10));
+            await Task.Delay(20, Token);
+        }
+
+        (await started).IsAccepted.ShouldBeTrue();
+        _source.Gets.ShouldBe(3);
+        signIn.State.ShouldBe(PhoneSignInState.SignedIn);
+    }
+
+    [Fact]
     public async Task A_user_without_a_phone_is_not_registered()
     {
         _source.Logins.Clear();
@@ -47,6 +88,7 @@ public sealed class PhoneSignInTests : IAsyncDisposable
 
         result.IsAccepted.ShouldBeFalse();
         result.Failure!.Reason.ShouldBe(PhoneFailureReason.NotFound);
+        signIn.State.ShouldBe(PhoneSignInState.NoPhone);
         Registers.ShouldBe(0);
     }
 
@@ -145,6 +187,16 @@ public sealed class PhoneSignInTests : IAsyncDisposable
     private static PhoneLogin Login(string password) => new(
         new Uri("wss://pbx.example.test:8089/ws"), "110", "pbx.example.test", password, SignInId: password);
 
+    private static async Task WaitAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 500 && !condition(); i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        condition().ShouldBeTrue();
+    }
+
     private sealed class Source : IPhoneLoginSource
     {
         public Queue<PhoneLogin?> Logins { get; } = new([Login("first")]);
@@ -155,10 +207,32 @@ public sealed class PhoneSignInTests : IAsyncDisposable
 
         public List<string?> AskedAbout { get; } = [];
 
+        public List<string?> Claims { get; } = [];
+
+        /// <summary>How many more asks for a login fail, as when the app's server is down.</summary>
+        public int Unreachable { get; set; }
+
         public Task<PhoneLogin?> GetLoginAsync(CancellationToken cancellationToken)
         {
             Gets++;
+
+            if (Unreachable > 0)
+            {
+                Unreachable--;
+                throw new HttpRequestException("The app's server cannot be reached.");
+            }
+
             return Task.FromResult(Logins.Count > 0 ? Logins.Dequeue() : null);
+        }
+
+        public Task ClaimAsync(PhoneLogin login, CancellationToken cancellationToken)
+        {
+            lock (Claims)
+            {
+                Claims.Add(login.SignInId);
+            }
+
+            return Task.CompletedTask;
         }
 
         public Task<bool> IsCurrentAsync(PhoneLogin login, CancellationToken cancellationToken)

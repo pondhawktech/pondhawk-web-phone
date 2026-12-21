@@ -3,6 +3,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Pondhawk.Phone.Provisioning.Tests;
@@ -169,6 +170,46 @@ public sealed class PbxProvisioningClientTests : IDisposable
     }
 
     [Fact]
+    public async Task A_service_that_does_not_answer_in_time_is_worth_trying_again()
+    {
+        _handler.Slow = true;
+
+        (await Should.ThrowAsync<PbxProvisioningException>(() => _client.ListAsync(Token))).Reason.ShouldBe(PbxRefusal.Unavailable);
+    }
+
+    [Theory]
+    [InlineData("https://pbx.example.test:8443/v1")]
+    [InlineData("https://pbx.example.test:8443/v1/")]
+    public void The_address_works_with_or_without_its_last_slash(string address) =>
+        new Uri(PbxProvisioningClient.BaseAddress(new Uri(address)), "extensions").AbsoluteUri
+            .ShouldBe("https://pbx.example.test:8443/v1/extensions");
+
+    [Fact]
+    public void Secrets_never_reach_a_log_through_ToString()
+    {
+        Role.ToString().ShouldNotContain(Role.SecretKey);
+        new NewExtension("Ann", "Secret123").ToString().ShouldNotContain("Secret123");
+        new AgentPhone("ann", "900", "v1.k1.cipher").ToString().ShouldNotContain("cipher");
+        new PhoneLoginResponse(new Uri("wss://x/ws"), "900", "x", "Secret123", null, "id").ToString().ShouldNotContain("Secret123");
+        new PhoneLogin(new Uri("wss://x/ws"), "900", "x", "Secret123").ToString().ShouldNotContain("Secret123");
+    }
+
+    [Fact]
+    public void A_server_with_unusable_settings_does_not_start()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddPbxProvisioningService(o => o.Address = new Uri("http://pbx.example.test:8443/v1/"));
+        services.AddPhoneProvisioning(o => o.Server = new Uri("ws://pbx.example.test:8089/ws"));
+        using var provider = services.BuildServiceProvider();
+
+        var pbx = Should.Throw<Microsoft.Extensions.Options.OptionsValidationException>(
+            () => provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<PbxServiceOptions>>().Value);
+        pbx.Message.ShouldContain("https");
+        Should.Throw<Exception>(() => provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<PhoneProvisioningOptions>>().Value)
+            .Message.ShouldContain("Phone");
+    }
+
+    [Fact]
     public async Task Only_a_number_goes_into_an_address()
     {
         await Should.ThrowAsync<ArgumentException>(() => _client.DeleteAsync("../110", Token));
@@ -191,6 +232,8 @@ public sealed class PbxProvisioningClientTests : IDisposable
 
         public bool Fail { get; set; }
 
+        public bool Slow { get; set; }
+
         public void Answer(HttpStatusCode status, string? json = null) => _answers.Enqueue(new HttpResponseMessage(status)
         {
             Content = json is null ? null : new StringContent(json, Encoding.UTF8, "application/json"),
@@ -201,6 +244,12 @@ public sealed class PbxProvisioningClientTests : IDisposable
             if (Fail)
             {
                 throw new HttpRequestException("Connection refused");
+            }
+
+            if (Slow)
+            {
+                // What HttpClient throws when its own timeout passes.
+                throw new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout.");
             }
 
             Requests.Add(new Sent(

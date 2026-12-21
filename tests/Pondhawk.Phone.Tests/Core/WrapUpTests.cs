@@ -54,6 +54,7 @@ public sealed class WrapUpTests
         refused.Call.Disposition.ShouldBe(CallDisposition.RefusedWrapUp);
         refused.Call.LineNumber.ShouldBeNull();
         harness.Snapshot.MissedWhileDoNotDisturb.ShouldBe(0);
+        await harness.WaitForAsync(s => s.WrapUp?.Refused == 1, "the agent sees that a caller waited");
 
         await harness.AdvanceAsync(Minute);
         await harness.WaitForAsync(s => s.Availability == PhoneAvailability.Available, "the time should run out");

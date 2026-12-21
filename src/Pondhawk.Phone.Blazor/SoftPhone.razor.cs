@@ -31,8 +31,18 @@ public partial class SoftPhone
     /// Raised once for each incoming call when it starts to ring. Use it to show who is calling.
     /// </summary>
     /// <remarks>A call the phone refuses by itself, because both lines are busy, is not announced.</remarks>
+    /// <remarks>
+    /// It is also raised while the agent is on another call. To open the caller's page, use
+    /// <see cref="OnCallAnswered"/>, which does not take the agent away from the page of the call they are on.
+    /// </remarks>
     [Parameter]
     public EventCallback<PhoneCallSnapshot> OnIncomingCall { get; set; }
+
+    /// <summary>
+    /// Raised once for each incoming call when the agent answers it: the time to open the caller's page.
+    /// </summary>
+    [Parameter]
+    public EventCallback<PhoneCallSnapshot> OnCallAnswered { get; set; }
 
     /// <summary>
     /// Whether the phone floats in the corner behind a button. When off, it is always open and sits
@@ -50,7 +60,49 @@ public partial class SoftPhone
         Phone.ConnectionState == PhoneConnectionState.Connected &&
         Registration?.State is RegistrationState.Registered or RegistrationState.Refreshing;
 
-    private string Status => IsReady ? PhoneText.Of(Snapshot!) : PhoneText.Of(Phone.ConnectionState, Registration);
+    private string Status =>
+        IsReady ? PhoneText.Of(Snapshot!)
+        : Registration?.State is null or RegistrationState.Unregistered && PhoneText.Of(Ui.SignIn?.State) is { } signIn ? signIn
+        : PhoneText.Of(Phone.ConnectionState, Registration);
+
+    // What the closed phone shows beside the timer. Muted first: an agent who forgot it talks to nobody.
+    private IEnumerable<string> CallNotes
+    {
+        get
+        {
+            if (Snapshot?.IsMuted == true)
+            {
+                yield return "Muted";
+            }
+
+            if (LiveCalls.Any(c => c.HoldState.HasFlag(HoldState.LocalHeld)))
+            {
+                yield return "On hold";
+            }
+
+            if (LiveCalls.Any(c => c.Recording.State == RecordingState.Recording))
+            {
+                yield return "Recording";
+            }
+        }
+    }
+
+    // The button's name says what it shows, so that a screen reader says the same.
+    private string LauncherLabel =>
+        LiveCalls.Any(c => c.ConnectedAt is not null) ? $"Open the phone: on a call{string.Concat(CallNotes.Select(n => ", " + n))}"
+        : LiveCalls.Any(c => c.State == CallState.IncomingRinging) ? "Open the phone: incoming call"
+        : $"Open the phone: {Status}";
+
+    private async Task RemedyAsync()
+    {
+        if (Ui.SignIn is null)
+        {
+            Navigation.Refresh(forceReload: true);
+            return;
+        }
+
+        await Ui.SignInAgainAsync();
+    }
 
     private bool TakesCalls => IsReady && Snapshot!.Availability == PhoneAvailability.Available;
 
@@ -188,6 +240,11 @@ public partial class SoftPhone
                 await AnnounceAsync(added.Call);
                 break;
 
+            case CallChangedEvent { Call: { Direction: CallDirection.Incoming, State: CallState.Connected } answered }
+                when Ui.TryAnnounceAnswer(answered.Id):
+                await InvokeAppAsync(OnCallAnswered, answered);
+                break;
+
             case CallRemovedEvent removed:
                 Ui.Forget(removed.CallId);
                 break;
@@ -237,10 +294,14 @@ public partial class SoftPhone
         }
 
         Ui.Open();
+        await InvokeAppAsync(OnIncomingCall, call);
+    }
 
+    private async Task InvokeAppAsync(EventCallback<PhoneCallSnapshot> callback, PhoneCallSnapshot call)
+    {
         try
         {
-            await OnIncomingCall.InvokeAsync(call);
+            await callback.InvokeAsync(call);
         }
 #pragma warning disable CA1031 // The app's own code failed. The app must hear of it, and the phone must go on.
         catch (Exception exception)

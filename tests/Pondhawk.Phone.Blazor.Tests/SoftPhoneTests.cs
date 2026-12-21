@@ -127,7 +127,7 @@ public sealed class SoftPhoneTests : IAsyncLifetime
         _far.InjectIncomingCall("+18135550100");
 
         WaitForText(phone, "Incoming call");
-        phone.Find(".phone-party strong").TextContent.ShouldBe("(813) 555-0100");
+        phone.WaitForElement(".phone-party strong", Patience).TextContent.ShouldBe("(813) 555-0100");
         WaitForSound("ring", "room");
         phone.WaitForAssertion(() => announced.ShouldBe(["+18135550100"]), Patience);
 
@@ -185,7 +185,7 @@ public sealed class SoftPhoneTests : IAsyncLifetime
 
         Press(phone, "Transfer");
         phone.Find(".phone-transfer input").Input("813-555-0100");
-        phone.Find(".phone-transfer").Submit();
+        Press(phone, "Transfer now");
 
         phone.WaitForAssertion(
             () => phone.Find(".phone-message").TextContent.ShouldContain("Transferred to (813) 555-0100."), Patience);
@@ -201,7 +201,7 @@ public sealed class SoftPhoneTests : IAsyncLifetime
 
         Press(phone, "Transfer");
         phone.Find(".phone-transfer input").Input("2002");
-        Press(phone, "Talk to them first");
+        phone.Find(".phone-transfer").Submit(); // Enter: a blind transfer takes its own click
 
         phone.WaitForAssertion(
             () => phone.Find(".phone-transfer-bar").TextContent.ShouldContain("Ringing. The first caller is on hold."), Patience);
@@ -210,9 +210,10 @@ public sealed class SoftPhoneTests : IAsyncLifetime
         _far.RemoteAnswer(_far.FindByRemoteNumber("2002")!.Value);
         phone.WaitForAssertion(() => Button(phone, "Complete transfer").HasAttribute("disabled").ShouldBeFalse(), Patience);
 
-        // The two calls belong to the transfer now, so neither can be resumed or sent elsewhere.
-        Buttons(phone).ShouldNotContain("Resume");
-        Buttons(phone).ShouldNotContain("Transfer");
+        // The two calls belong to the transfer now, so neither can be resumed or sent elsewhere. The buttons keep
+        // their places.
+        phone.FindAll("button").Where(b => b.TextContent.Trim() is "Resume" or "Transfer")
+            .ShouldAllBe(b => b.HasAttribute("disabled"));
 
         Press(phone, "Complete transfer");
         phone.WaitForAssertion(() => phone.Find(".phone-message").TextContent.ShouldContain("Transferred to 2002."), Patience);
@@ -329,6 +330,72 @@ public sealed class SoftPhoneTests : IAsyncLifetime
         phone.WaitForAssertion(() => phone.Markup.ShouldContain("turn on the ringtone"), Patience);
         _ = phone.InvokeAsync(phone.Instance.SoundAllowed);
         phone.WaitForAssertion(() => phone.Markup.ShouldNotContain("turn on the ringtone"), Patience);
+    }
+
+    [Fact]
+    public void The_app_hears_of_an_answered_call_once_and_the_timer_is_not_read_aloud()
+    {
+        var answered = new List<string>();
+        Ui.Open();
+        var phone = _page.Render<SoftPhone>(p => p.Add(x => x.OnCallAnswered, call => answered.Add(call.RemoteParty.Number)));
+        WaitForReady(phone);
+
+        _far.InjectIncomingCall("2001");
+        WaitForText(phone, "Incoming call");
+        answered.ShouldBeEmpty("ringing is not answering");
+        Press(phone, "Answer");
+        WaitForText(phone, "Connected");
+
+        phone.WaitForAssertion(() => answered.ShouldBe(["2001"]), Patience);
+        phone.FindAll(".phone-call [role=status] time").ShouldBeEmpty();
+        phone.FindAll(".phone-call .phone-state time").ShouldNotBeEmpty();
+        phone.Find(".phone-call .phone-state [role=status]").TextContent.Trim().ShouldBe("Connected");
+    }
+
+    [Fact]
+    public void The_call_buttons_keep_their_places_on_hold()
+    {
+        var phone = Open();
+        WaitForReady(phone);
+        Receive(phone, "2001");
+        var before = Buttons(phone).ToList();
+
+        Press(phone, "Hold");
+        WaitForButton(phone, "Resume");
+
+        var after = Buttons(phone).ToList();
+        after.IndexOf("Hang up").ShouldBe(before.IndexOf("Hang up"));
+        after.IndexOf("Keypad").ShouldBe(before.IndexOf("Keypad"));
+        after.IndexOf("Resume").ShouldBe(before.IndexOf("Hold"));
+        Button(phone, "Keypad").HasAttribute("disabled").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_closed_phone_says_the_agent_is_muted()
+    {
+        var phone = Open();
+        WaitForReady(phone);
+        Receive(phone, "2001");
+        Press(phone, "Mute");
+        phone.WaitForAssertion(() => _phone.CurrentSnapshot!.IsMuted.ShouldBeTrue(), Patience);
+
+        phone.InvokeAsync(Ui.Close);
+
+        phone.WaitForAssertion(() => phone.Find(".phone-launcher").TextContent.ShouldContain("Muted"), Patience);
+        phone.Find(".phone-launcher").GetAttribute("aria-label")!.ShouldStartWith("Open the phone: on a call, Muted");
+    }
+
+    [Theory]
+    [InlineData(PhoneFailureReason.InUseElsewhere, true, "Use the phone here")]
+    [InlineData(PhoneFailureReason.Unauthorized, true, "Try again")]
+    [InlineData(PhoneFailureReason.Unauthorized, false, "Reload")]
+    [InlineData(PhoneFailureReason.AudioDeviceUnavailable, true, "Try again")]
+    public void A_phone_that_stopped_offers_a_way_out(PhoneFailureReason reason, bool signIn, string action)
+    {
+        var registration = new RegistrationSnapshot(
+            AccountId.Primary, RegistrationState.Failed, "110@x", DateTimeOffset.UnixEpoch, null, null, PhoneFailure.Create(reason, "x"));
+
+        PhoneText.Remedy(registration, signIn)!.Value.Action.ShouldBe(action);
     }
 
     private IRenderedComponent<SoftPhone> Open()

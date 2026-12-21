@@ -54,11 +54,14 @@ builder.Services.AddSingleton(services => new Recordings(
     new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) },
     simulated: login is null && !provisioned));
 
+// One sign-in for the app. The phone's user interface finds it, and offers "Use the phone here" and "Try again".
+builder.Services.AddSingleton(services => new PhoneSignIn(
+    services.GetRequiredService<IPhoneClient>(),
+    provisioned ? new HttpPhoneLoginSource(new HttpClient { BaseAddress = address }) : new DemoLogin(login)));
+
 var app = builder.Build();
 await app.Services.GetRequiredService<Recordings>().StartAsync();
-_ = StartPhoneAsync(
-    app.Services.GetRequiredService<IPhoneClient>(),
-    provisioned ? new HttpPhoneLoginSource(new HttpClient { BaseAddress = address }) : new DemoLogin(login));
+_ = StartPhoneAsync(app.Services.GetRequiredService<IPhoneClient>(), app.Services.GetRequiredService<PhoneSignIn>());
 await app.RunAsync();
 
 static async Task<Login?> LoadLoginAsync(Uri address)
@@ -71,10 +74,10 @@ static async Task<Login?> LoadLoginAsync(Uri address)
 }
 
 // In the background, so the app can be used before the phone is ready. The phone shows its own state.
-static async Task StartPhoneAsync(IPhoneClient phone, IPhoneLoginSource source)
+static async Task StartPhoneAsync(IPhoneClient phone, PhoneSignIn signIn)
 {
     await phone.ConnectAsync();
-    await new PhoneSignIn(phone, source).StartAsync();
+    await signIn.StartAsync();
 }
 
 static async Task<bool> IsProvisionedAsync(Uri address)
