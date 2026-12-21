@@ -36,4 +36,12 @@
     <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <PackageIcon>pht-small-logo.png</PackageIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\pht-small-logo.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
 </Project>
