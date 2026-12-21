@@ -20,9 +20,12 @@
   <PropertyGroup>
     <Product>Pondhawk Web Phone</Product>
     <Company>Pond Hawk Technologies Inc.</Company>
-    <Copyright>Copyright (c) Pond Hawk Technologies Inc. All rights reserved.</Copyright>
+    <Copyright>Copyright (c) 2026 Pond Hawk Technologies Inc.</Copyright>
     <RepositoryUrl>https://github.com/pondhawktech/pondhawk-web-phone</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
+    <Authors>Pond Hawk Technologies Inc.</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/pondhawktech/pondhawk-web-phone</PackageProjectUrl>
   </PropertyGroup>
 
 </Project>

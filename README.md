@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://github.com/pondhawktech/pondhawk-web-phone/actions/workflows/build.yml"><img src="https://github.com/pondhawktech/pondhawk-web-phone/actions/workflows/build.yml/badge.svg" alt="Build" /></a>
   <img src="https://img.shields.io/badge/.NET-10.0-512bd4" alt=".NET 10" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
   <a href="https://www.nuget.org/packages/Pondhawk.Phone"><img src="https://img.shields.io/nuget/v/Pondhawk.Phone?label=Phone" alt="Pondhawk.Phone on NuGet" /></a>
   <a href="https://www.nuget.org/packages/Pondhawk.Phone.Blazor"><img src="https://img.shields.io/nuget/v/Pondhawk.Phone.Blazor?label=Phone.Blazor" alt="Pondhawk.Phone.Blazor on NuGet" /></a>
   <a href="https://www.nuget.org/packages/Pondhawk.Phone.Provisioning"><img src="https://img.shields.io/nuget/v/Pondhawk.Phone.Provisioning?label=Phone.Provisioning" alt="Pondhawk.Phone.Provisioning on NuGet" /></a>
