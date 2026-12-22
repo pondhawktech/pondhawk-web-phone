@@ -18,8 +18,7 @@ same folder.
 
 ## Adding the phone to an app
 
-Add the private feed `https://nuget.pkg.github.com/pondhawktech/index.json` (it needs a GitHub token that can read
-packages), then one package. It brings `Pondhawk.Phone`, which makes the calls:
+Add one package from nuget.org. It brings `Pondhawk.Phone`, which makes the calls:
 
     dotnet add package Pondhawk.Phone.Blazor
 

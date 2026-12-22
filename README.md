@@ -50,8 +50,6 @@ More: [the demo](samples/Pondhawk.Phone.Demo/README.md) ·
 - **A current Chrome or Edge.** The phone is tested in Chrome.
 - **One phone per agent.** A second computer that signs in takes the calls; the first says "In use on another
   computer" and offers to take them back.
-- **Reading the private feed.** Add `https://nuget.pkg.github.com/pondhawktech/index.json` to the app's NuGet sources,
-  with a GitHub token that can read packages.
 
 ## Add the phone to a Blazor app
 
@@ -572,5 +570,8 @@ goes in `PublicAPI.Unshipped.txt`; at a release, its lines move to `PublicAPI.Sh
 
 1. Run `scripts/pack.sh 0.3.0 artifacts/packages` to pack, and to build the demo from the packages alone.
 2. Move the lines of each `PublicAPI.Unshipped.txt` to `PublicAPI.Shipped.txt`, and commit.
-3. Push the commit to `main`, then a version tag such as `v0.3.0`. GitHub tests, packs and publishes to the private
-   feed.
+3. Push the commit to `main`, then a version tag such as `v0.3.0` on it. GitHub tests, packs and publishes to
+   nuget.org, and mirrors the packages to GitHub Packages (`.github/workflows/publish.yml`).
+
+A version on nuget.org is permanent: it can be unlisted, never replaced or deleted. Publishing uses nuget.org Trusted
+Publishing (a policy for this repository, `publish.yml` and the `nuget.org` environment), so there is no API key.

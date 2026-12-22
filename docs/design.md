@@ -16,7 +16,7 @@ Made with the owner 2026-12-19, and W-11 and W-12 on 2026-12-20.
 | W-4 | The pilot is a **standalone demo app** in this repository. |
 | W-5 | First release: call, answer, reject, hang up, mute, hold, keypad, device selection, **two lines, blind and attended transfer, click-to-call and screen-pop**. The voicemail indicator is out. |
 | W-6 | **One user, one extension.** The login comes from local configuration and never enters the repository. |
-| W-7 | Packages go to **GitHub Packages** (private). |
+| W-7 | Packages go to **GitHub Packages** (private). Changed 2026-12-22: the repository is public, and packages go to **nuget.org** (MIT), mirrored to GitHub Packages. |
 | W-8 | **JsSIP**, not SIP.js. JsSIP released 3.15.1 on 2026-12-17; SIP.js last published to npm in October 2022. |
 | W-9 | **Blazor WebAssembly first.** On Blazor Server a lost circuit would also lose call control. |
 | W-10 | **G.711 first**, matching the Telnyx trunk, so Asterisk does not transcode. |
